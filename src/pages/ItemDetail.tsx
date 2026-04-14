@@ -11,6 +11,16 @@ import { useClaimChat } from "@/hooks/useClaimChat";
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Heart, ArrowLeft, Send, MessageCircle, Clock, Users, Lock, Info } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import tokenIcon from "@/assets/logo.png";
 import { useState, useRef, useEffect } from "react";
 import type { Item } from "@/hooks/useItems";
@@ -45,6 +55,7 @@ const ItemDetail = () => {
   const [chatOpen, setChatOpen] = useState(false);
   const [questionInput, setQuestionInput] = useState("");
   const [answerInputs, setAnswerInputs] = useState<Record<string, string>>({});
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   const isOwner = user?.id === item?.user_id;
@@ -82,6 +93,11 @@ const ItemDetail = () => {
       navigate("/login");
       return;
     }
+    setConfirmOpen(true);
+  };
+
+  const handleConfirmClaim = () => {
+    setConfirmOpen(false);
     createClaim();
   };
 
@@ -329,6 +345,19 @@ const ItemDetail = () => {
           </div>
         </div>
       </main>
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("item.confirm_title")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("item.confirm_desc")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("item.confirm_cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmClaim}>{t("item.confirm_yes")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
