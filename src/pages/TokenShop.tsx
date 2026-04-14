@@ -123,7 +123,6 @@ const TokenShop = () => {
                     size="sm"
                     className="w-full mt-2 rounded-lg text-xs"
                     onClick={() => handlePurchase(pkg.amount)}
-                    >
                   >
                     <ShoppingCart className="w-3.5 h-3.5 mr-1" />
                     {t("shop.buy")}
