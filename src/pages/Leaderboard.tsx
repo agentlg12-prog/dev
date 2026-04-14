@@ -21,6 +21,7 @@ const getRankIcon = (index: number) => {
 const Leaderboard = () => {
   const { t } = useI18n();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [selectedCity, setSelectedCity] = useState("all");
   const { data: entries = [], isLoading } = useLeaderboard(selectedCity);
   const { data: cities = [] } = useAvailableCities();
