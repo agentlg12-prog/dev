@@ -55,6 +55,7 @@ export type Database = {
       items: {
         Row: {
           address: string | null
+          category: string | null
           created_at: string
           description: string | null
           id: string
@@ -68,6 +69,7 @@ export type Database = {
         }
         Insert: {
           address?: string | null
+          category?: string | null
           created_at?: string
           description?: string | null
           id?: string
@@ -81,6 +83,7 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          category?: string | null
           created_at?: string
           description?: string | null
           id?: string
