@@ -35,7 +35,7 @@ function getBasePrice(symbol: string): number {
 
 const TokenShop = () => {
   const { user } = useAuth();
-  const { balance, purchaseTokens } = useUserTokens();
+  const { balance } = useUserTokens();
   const navigate = useNavigate();
   const { t } = useI18n();
   const { symbol } = getLocalCurrency();
