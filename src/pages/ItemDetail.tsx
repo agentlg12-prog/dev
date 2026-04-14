@@ -167,7 +167,7 @@ const ItemDetail = () => {
             </div>
           )}
 
-          {!isOwner && !userClaim && (
+          {!isOwner && !userClaim && !isUserClaimer && !isUserInQueue && (
             <Button
               variant="claim"
               className="w-full rounded-lg gap-2"
@@ -179,7 +179,7 @@ const ItemDetail = () => {
             </Button>
           )}
 
-          {!isOwner && !userClaim && (
+          {!isOwner && !userClaim && !isUserClaimer && !isUserInQueue && (
             <p className="text-xs text-muted-foreground text-center">{t("item.use_qa_hint")}</p>
           )}
 
