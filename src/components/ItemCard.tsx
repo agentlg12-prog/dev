@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { MapPin } from "lucide-react";
+import { useI18n } from "@/i18n/I18nContext";
 
 interface ItemCardProps {
   title: string;
@@ -8,6 +9,8 @@ interface ItemCardProps {
 }
 
 const ItemCard = ({ title, distance, imageUrl }: ItemCardProps) => {
+  const { t } = useI18n();
+
   return (
     <div className="group cursor-pointer">
       <div className="aspect-[4/3] rounded-xl overflow-hidden mb-4 bg-secondary">
@@ -27,7 +30,7 @@ const ItemCard = ({ title, distance, imageUrl }: ItemCardProps) => {
           </p>
         </div>
         <Button variant="claim" size="sm" className="rounded-lg shrink-0">
-          €0,99
+          {t("items.token")}
         </Button>
       </div>
     </div>

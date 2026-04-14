@@ -3,11 +3,14 @@ import { Plus, Search, Menu, X, LogOut } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { useI18n } from "@/i18n/I18nContext";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const { t } = useI18n();
 
   const handleAuth = () => {
     if (user) {
@@ -30,21 +33,22 @@ const Header = () => {
         <nav className="hidden sm:flex items-center gap-6">
           <a href="/" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
             <Search className="w-4 h-4" />
-            Esplora
+            {t("nav.explore")}
           </a>
           {user && (
             <a href="/publish" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
               <Plus className="w-4 h-4" />
-              Pubblica
+              {t("nav.publish")}
             </a>
           )}
+          <LanguageSwitcher />
           {user ? (
             <Button variant="ghost" size="sm" onClick={handleAuth} className="gap-1.5">
               <LogOut className="w-4 h-4" />
-              Esci
+              {t("nav.logout")}
             </Button>
           ) : (
-            <Button size="default" className="rounded-lg" onClick={handleAuth}>Accedi</Button>
+            <Button size="default" className="rounded-lg" onClick={handleAuth}>{t("nav.login")}</Button>
           )}
         </nav>
 
@@ -57,16 +61,19 @@ const Header = () => {
         <div className="sm:hidden border-t border-border px-4 py-4 flex flex-col gap-3 bg-background">
           <a href="/" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
             <Search className="w-4 h-4" />
-            Esplora
+            {t("nav.explore")}
           </a>
           {user && (
             <a href="/publish" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
               <Plus className="w-4 h-4" />
-              Pubblica
+              {t("nav.publish")}
             </a>
           )}
+          <div className="flex items-center justify-between py-2">
+            <LanguageSwitcher />
+          </div>
           <Button className="rounded-lg w-full" onClick={handleAuth}>
-            {user ? "Esci" : "Accedi"}
+            {user ? t("nav.logout") : t("nav.login")}
           </Button>
         </div>
       )}

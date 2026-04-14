@@ -1,29 +1,20 @@
 import { Search, CreditCard, PackageCheck } from "lucide-react";
-
-const steps = [
-  {
-    icon: Search,
-    title: "Trova",
-    description: "Esplora gli oggetti disponibili nella tua zona.",
-  },
-  {
-    icon: CreditCard,
-    title: "Reclama",
-    description: "Paga un gettone da €0,99 e l'oggetto è tuo.",
-  },
-  {
-    icon: PackageCheck,
-    title: "Ritira",
-    description: "Il proprietario conferma entro 3 giorni e tu lo ritiri.",
-  },
-];
+import { useI18n } from "@/i18n/I18nContext";
 
 const HowItWorks = () => {
+  const { t } = useI18n();
+
+  const steps = [
+    { icon: Search, titleKey: "how.step1.title", descKey: "how.step1.desc" },
+    { icon: CreditCard, titleKey: "how.step2.title", descKey: "how.step2.desc" },
+    { icon: PackageCheck, titleKey: "how.step3.title", descKey: "how.step3.desc" },
+  ];
+
   return (
     <section className="py-12 sm:py-16 px-4 bg-secondary">
       <div className="max-w-6xl mx-auto">
         <h3 className="text-2xl sm:text-3xl font-bold text-foreground text-center mb-10">
-          Come funziona
+          {t("how.title")}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
           {steps.map((step, i) => (
@@ -31,8 +22,8 @@ const HowItWorks = () => {
               <div className="w-14 h-14 rounded-full bg-accent flex items-center justify-center mx-auto mb-4">
                 <step.icon className="w-6 h-6 text-primary" />
               </div>
-              <h4 className="text-lg font-semibold text-foreground mb-2">{step.title}</h4>
-              <p className="text-muted-foreground">{step.description}</p>
+              <h4 className="text-lg font-semibold text-foreground mb-2">{t(step.titleKey)}</h4>
+              <p className="text-muted-foreground">{t(step.descKey)}</p>
             </div>
           ))}
         </div>
