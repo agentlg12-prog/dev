@@ -51,7 +51,7 @@ const ItemCard = ({ id, title, distance, imageUrl }: ItemCardProps) => {
           <span className="text-xs text-muted-foreground">{likesCount} ♥</span>
           <Button variant="claim" size="sm" className="rounded-lg text-xs gap-1.5" onClick={(e) => e.stopPropagation()}>
             <img src={tokenIcon} alt="" width={16} height={16} className="w-4 h-4" />
-            1 = {currency.label}
+            1 Token
           </Button>
         </div>
       </div>
