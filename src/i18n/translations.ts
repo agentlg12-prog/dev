@@ -163,6 +163,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "leaderboard.save": "Salva",
     "leaderboard.profile_saved": "Profilo aggiornato!",
     "leaderboard.save_error": "Errore nel salvataggio",
+    "leaderboard.cta_text": "Pubblica un oggetto e partecipa alla sfida! Ogni scambio ti fa guadagnare punti 🔥",
   },
   en: {
     "nav.explore": "Explore",
@@ -318,6 +319,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "leaderboard.save": "Save",
     "leaderboard.profile_saved": "Profile updated!",
     "leaderboard.save_error": "Error saving profile",
+    "leaderboard.cta_text": "Publish an item and join the challenge! Every swap earns you points 🔥",
   },
   de: {
     "nav.explore": "Entdecken",
@@ -473,6 +475,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "leaderboard.save": "Speichern",
     "leaderboard.profile_saved": "Profil aktualisiert!",
     "leaderboard.save_error": "Fehler beim Speichern",
+    "leaderboard.cta_text": "Veröffentliche einen Gegenstand und nimm an der Challenge teil! Jeder Tausch bringt dir Punkte 🔥",
   },
   es: {
     "nav.explore": "Explorar",
@@ -628,6 +631,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "leaderboard.save": "Guardar",
     "leaderboard.profile_saved": "¡Perfil actualizado!",
     "leaderboard.save_error": "Error al guardar",
+    "leaderboard.cta_text": "¡Publica un objeto y únete al desafío! Cada intercambio te da puntos 🔥",
   },
   fr: {
     "nav.explore": "Explorer",
@@ -783,6 +787,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "leaderboard.save": "Enregistrer",
     "leaderboard.profile_saved": "Profil mis à jour !",
     "leaderboard.save_error": "Erreur lors de la sauvegarde",
+    "leaderboard.cta_text": "Publie un objet et participe au défi ! Chaque échange te rapporte des points 🔥",
   },
 };
 
