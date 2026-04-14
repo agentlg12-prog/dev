@@ -73,6 +73,7 @@ export const useItemClaim = (itemId: string) => {
     mutationFn: async () => {
       if (!user) throw new Error("Not authenticated");
       if (balance < 1) {
+        toast({ title: "Token insufficienti", description: "Acquista token per poter scambiare questo oggetto.", variant: "destructive" });
         navigate("/tokens");
         throw new Error("redirect");
       }
