@@ -142,7 +142,8 @@ const ItemDetail = () => {
           </button>
         </div>
 
-        {/* Claim / Status bar */}
+        {/* Claim / Status bar — hide entirely if owner with no claims */}
+        {(!isOwner || isInNegotiation) && (
         <div className="rounded-xl border border-border p-4 mb-6 space-y-3">
           {/* Info box: what happens when you exchange a token */}
           {!isOwner && !userClaim && (
@@ -216,6 +217,7 @@ const ItemDetail = () => {
             </div>
           )}
         </div>
+        )}
 
         {/* Private Chat (only for active claimer + owner, toggled) */}
         {showChat && chatOpen && (
