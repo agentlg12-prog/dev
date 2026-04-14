@@ -3,6 +3,7 @@ import { useLeaderboard, useAvailableCities, useMyProfile } from "@/hooks/useLea
 import { useI18n } from "@/i18n/I18nContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Trophy, Crown, Medal, Star, MapPin, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,6 +21,7 @@ const getRankIcon = (index: number) => {
 const Leaderboard = () => {
   const { t } = useI18n();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [selectedCity, setSelectedCity] = useState("all");
   const { data: entries = [], isLoading } = useLeaderboard(selectedCity);
   const { data: cities = [] } = useAvailableCities();
@@ -76,6 +78,21 @@ const Leaderboard = () => {
           <p className="text-muted-foreground mt-2 text-sm">
             {t("leaderboard.subtitle")}
           </p>
+        </div>
+
+        {/* CTA Banner */}
+        <div className="rounded-xl border border-primary/20 bg-gradient-to-r from-primary/10 to-primary/5 p-4 mb-6 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+              <Star className="w-5 h-5 text-primary" />
+            </div>
+            <p className="text-sm font-medium text-foreground">
+              {t("leaderboard.cta_text")}
+            </p>
+          </div>
+          <Button size="sm" className="rounded-lg shrink-0" onClick={() => navigate("/publish")}>
+            {t("nav.publish")}
+          </Button>
         </div>
 
         {/* Setup profile / edit city */}
