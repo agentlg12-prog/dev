@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { MapPin } from "lucide-react";
-import { useI18n } from "@/i18n/I18nContext";
+import { getLocalCurrency } from "@/lib/currency";
+import tokenIcon from "@/assets/logo.png";
 
 interface ItemCardProps {
   title: string;
@@ -9,7 +10,7 @@ interface ItemCardProps {
 }
 
 const ItemCard = ({ title, distance, imageUrl }: ItemCardProps) => {
-  const { t } = useI18n();
+  const currency = getLocalCurrency();
 
   return (
     <div className="group cursor-pointer">
@@ -29,8 +30,9 @@ const ItemCard = ({ title, distance, imageUrl }: ItemCardProps) => {
             {distance}
           </p>
         </div>
-        <Button variant="claim" size="sm" className="rounded-lg shrink-0 text-xs">
-          1 token = 99¢
+        <Button variant="claim" size="sm" className="rounded-lg shrink-0 text-xs gap-1.5">
+          <img src={tokenIcon} alt="" width={16} height={16} className="w-4 h-4" />
+          1 = {currency.label}
         </Button>
       </div>
     </div>
