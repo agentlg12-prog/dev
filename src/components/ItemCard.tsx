@@ -1,8 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { MapPin } from "lucide-react";
 import { useI18n } from "@/i18n/I18nContext";
+import { getLocalCurrency } from "@/lib/currency";
+import tokenIcon from "@/assets/logo.png";
 
 interface ItemCardProps {
+  title: string;
+  distance: string;
+  imageUrl: string;
+}
   title: string;
   distance: string;
   imageUrl: string;
