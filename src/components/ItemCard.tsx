@@ -1,26 +1,43 @@
 import { Button } from "@/components/ui/button";
-import { MapPin } from "lucide-react";
+import { MapPin, Heart } from "lucide-react";
 import { getLocalCurrency } from "@/lib/currency";
+import { useItemLikes } from "@/hooks/useItemLikes";
+import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 import tokenIcon from "@/assets/logo.png";
 
 interface ItemCardProps {
+  id: string;
   title: string;
   distance: string;
   imageUrl: string;
 }
 
-const ItemCard = ({ title, distance, imageUrl }: ItemCardProps) => {
+const ItemCard = ({ id, title, distance, imageUrl }: ItemCardProps) => {
   const currency = getLocalCurrency();
+  const { likesCount, isLiked, toggleLike } = useItemLikes(id);
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
   return (
-    <div className="group cursor-pointer">
-      <div className="aspect-[4/3] rounded-xl overflow-hidden mb-4 bg-secondary">
+    <div className="group cursor-pointer" onClick={() => navigate(`/item/${id}`)}>
+      <div className="aspect-[4/3] rounded-xl overflow-hidden mb-4 bg-secondary relative">
         <img
           src={imageUrl}
           alt={title}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           loading="lazy"
         />
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!user) { navigate("/login"); return; }
+            toggleLike();
+          }}
+          className="absolute top-3 right-3 bg-background/80 backdrop-blur-sm rounded-full p-2 hover:bg-background transition-colors"
+        >
+          <Heart className={`w-4 h-4 ${isLiked ? "fill-destructive text-destructive" : "text-foreground"}`} />
+        </button>
       </div>
       <div className="flex justify-between items-start gap-3">
         <div>
@@ -30,10 +47,13 @@ const ItemCard = ({ title, distance, imageUrl }: ItemCardProps) => {
             {distance}
           </p>
         </div>
-        <Button variant="claim" size="sm" className="rounded-lg shrink-0 text-xs gap-1.5">
-          <img src={tokenIcon} alt="" width={16} height={16} className="w-4 h-4" />
-          1 = {currency.label}
-        </Button>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-xs text-muted-foreground">{likesCount} ♥</span>
+          <Button variant="claim" size="sm" className="rounded-lg text-xs gap-1.5" onClick={(e) => e.stopPropagation()}>
+            <img src={tokenIcon} alt="" width={16} height={16} className="w-4 h-4" />
+            1 = {currency.label}
+          </Button>
+        </div>
       </div>
     </div>
   );
