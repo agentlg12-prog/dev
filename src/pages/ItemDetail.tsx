@@ -146,7 +146,7 @@ const ItemDetail = () => {
         {(!isOwner || isInNegotiation) && (
         <div className="rounded-xl border border-border p-4 mb-6 space-y-3">
           {/* Info box: what happens when you exchange a token */}
-          {!isOwner && !userClaim && (
+          {!isOwner && !userClaim && !isUserClaimer && !isUserInQueue && (
             <div className="flex gap-2 items-start bg-primary/5 rounded-lg p-3">
               <Info className="w-4 h-4 text-primary mt-0.5 shrink-0" />
               <p className="text-xs text-muted-foreground">{t("item.token_exchange_info")}</p>
