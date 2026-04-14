@@ -113,7 +113,7 @@ const PublishItem = () => {
                   <span className="text-sm">{t("publish.add_photo")}</span>
                 </div>
               )}
-              <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
+              <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleImageChange} />
             </label>
           </div>
 

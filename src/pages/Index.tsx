@@ -34,9 +34,23 @@ const Index = () => {
 
   const handleLocateMe = useCallback(() => {
     if ("geolocation" in navigator) {
+      setLocationLabel(t("items.loading"));
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setLocationLabel(`${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`);
+        async (pos) => {
+          try {
+            const res = await fetch(
+              `https://nominatim.openstreetmap.org/reverse?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&format=json&accept-language=it`
+            );
+            const data = await res.json();
+            const addr = data.address;
+            const label =
+              addr?.suburb || addr?.neighbourhood || addr?.city_district ||
+              addr?.city || addr?.town || addr?.village ||
+              `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`;
+            setLocationLabel(label);
+          } catch {
+            setLocationLabel(`${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`);
+          }
         },
         () => {
           setLocationLabel(t("loc.your_position"));
