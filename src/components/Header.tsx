@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Plus, Search, Menu, X, LogOut, Coins, HelpCircle, UserCircle } from "lucide-react";
+import { Plus, Search, Menu, X, LogOut, Coins, HelpCircle, UserCircle, Trophy } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate, Link } from "react-router-dom";
@@ -47,6 +47,10 @@ const Header = () => {
             <Coins className="w-4 h-4" />
             {t("nav.tokens")}
           </Link>
+          <Link to="/leaderboard" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+            <Trophy className="w-4 h-4" />
+            {t("nav.leaderboard")}
+          </Link>
           <a href="#faq" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
             <HelpCircle className="w-4 h-4" />
             {t("nav.faq")}
@@ -86,6 +90,10 @@ const Header = () => {
           <Link to="/tokens" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
             <Coins className="w-4 h-4" />
             {t("nav.tokens")}
+          </Link>
+          <Link to="/leaderboard" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
+            <Trophy className="w-4 h-4" />
+            {t("nav.leaderboard")}
           </Link>
           <a href="#faq" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
             <HelpCircle className="w-4 h-4" />
