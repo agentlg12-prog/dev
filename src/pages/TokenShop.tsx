@@ -1,4 +1,4 @@
-import { Coins, ShoppingCart, Check } from "lucide-react";
+import { ShoppingCart, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
@@ -6,7 +6,7 @@ import { useUserTokens } from "@/hooks/useUserTokens";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
 import { getLocalCurrency } from "@/lib/currency";
-import { toast } from "sonner";
+import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import Header from "@/components/Header";
 import logoImg from "@/assets/logo.png";
 
@@ -35,7 +35,7 @@ function getBasePrice(symbol: string): number {
 
 const TokenShop = () => {
   const { user } = useAuth();
-  const { balance, purchaseTokens } = useUserTokens();
+  const { balance } = useUserTokens();
   const navigate = useNavigate();
   const { t } = useI18n();
   const { symbol } = getLocalCurrency();
@@ -46,15 +46,12 @@ const TokenShop = () => {
       navigate("/login");
       return;
     }
-    // TODO: integrate real payment — for now, just add tokens
-    purchaseTokens.mutate(amount, {
-      onSuccess: () => toast.success(t("shop.purchase_success")),
-      onError: () => toast.error(t("shop.purchase_error")),
-    });
+    navigate(`/checkout?pkg=${amount}`);
   };
 
   return (
     <div className="min-h-screen bg-background">
+      <PaymentTestModeBanner />
       <Header />
       <main className="max-w-4xl mx-auto px-4 py-8">
         {/* Balance */}
@@ -126,7 +123,6 @@ const TokenShop = () => {
                     size="sm"
                     className="w-full mt-2 rounded-lg text-xs"
                     onClick={() => handlePurchase(pkg.amount)}
-                    disabled={purchaseTokens.isPending}
                   >
                     <ShoppingCart className="w-3.5 h-3.5 mr-1" />
                     {t("shop.buy")}
