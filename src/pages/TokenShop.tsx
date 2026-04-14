@@ -46,11 +46,7 @@ const TokenShop = () => {
       navigate("/login");
       return;
     }
-    // TODO: integrate real payment — for now, just add tokens
-    purchaseTokens.mutate(amount, {
-      onSuccess: () => toast.success(t("shop.purchase_success")),
-      onError: () => toast.error(t("shop.purchase_error")),
-    });
+    navigate(`/checkout?pkg=${amount}`);
   };
 
   return (

@@ -1,1 +1,10 @@
 project_id = "iwgmannkhgmccnsmttqo"
+
+[functions.create-checkout]
+verify_jwt = false
+
+[functions.get-stripe-price]
+verify_jwt = false
+
+[functions.payments-webhook]
+verify_jwt = false
