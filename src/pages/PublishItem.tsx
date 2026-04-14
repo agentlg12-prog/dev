@@ -123,7 +123,7 @@ const PublishItem = () => {
                   <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleImageChange} />
                 </label>
                 <label className="flex-1 flex flex-col items-center justify-center h-36 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 transition-colors bg-muted/30">
-                  <Camera className="w-7 h-7 text-muted-foreground mb-1" />
+                  <ImagePlus className="w-7 h-7 text-muted-foreground mb-1" />
                   <span className="text-xs text-muted-foreground">{t("publish.from_gallery")}</span>
                   <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
                 </label>
