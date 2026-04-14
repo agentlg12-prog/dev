@@ -51,7 +51,7 @@ const Index = () => {
       <main className="max-w-6xl mx-auto">
         <HeroSection />
 
-        <section className="px-4 sm:px-6 pb-12 sm:pb-16">
+        <section data-section="items" className="px-4 sm:px-6 pb-12 sm:pb-16">
           <h3 className="text-2xl sm:text-3xl font-bold text-foreground mb-6">
             {t("items.nearby")}
           </h3>

@@ -39,18 +39,14 @@ const Header = () => {
             <Search className="w-4 h-4" />
             {t("nav.explore")}
           </Link>
-          {user && (
-            <>
-              <Link to="/publish" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
-                <Plus className="w-4 h-4" />
-                {t("nav.publish")}
-              </Link>
-              <Link to="/tokens" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
-                <Coins className="w-4 h-4" />
-                {t("nav.tokens")}
-              </Link>
-            </>
-          )}
+          <Link to="/publish" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+            <Plus className="w-4 h-4" />
+            {t("nav.publish")}
+          </Link>
+          <Link to="/tokens" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+            <Coins className="w-4 h-4" />
+            {t("nav.tokens")}
+          </Link>
           <LanguageSwitcher />
           {user ? (
             <Button variant="ghost" size="sm" onClick={handleAuth} className="gap-1.5">
@@ -73,18 +69,14 @@ const Header = () => {
             <Search className="w-4 h-4" />
             {t("nav.explore")}
           </Link>
-          {user && (
-            <>
-              <Link to="/publish" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
-                <Plus className="w-4 h-4" />
-                {t("nav.publish")}
-              </Link>
-              <Link to="/tokens" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
-                <Coins className="w-4 h-4" />
-                {t("nav.tokens")}
-              </Link>
-            </>
-          )}
+          <Link to="/publish" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
+            <Plus className="w-4 h-4" />
+            {t("nav.publish")}
+          </Link>
+          <Link to="/tokens" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
+            <Coins className="w-4 h-4" />
+            {t("nav.tokens")}
+          </Link>
           <div className="flex items-center justify-between py-2">
             <LanguageSwitcher />
           </div>
