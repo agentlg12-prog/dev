@@ -7,7 +7,7 @@ import { useItemLikes } from "@/hooks/useItemLikes";
 import { useItemClaim } from "@/hooks/useItemClaim";
 import { useItemQuestions } from "@/hooks/useItemQuestions";
 import { useClaimChat } from "@/hooks/useClaimChat";
-import { getLocalCurrency } from "@/lib/currency";
+
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Heart, ArrowLeft, Send, MessageCircle, Clock, Users, Lock, Info } from "lucide-react";
@@ -20,7 +20,7 @@ const ItemDetail = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t } = useI18n();
-  const currency = getLocalCurrency();
+  
 
   const { data: item, isLoading } = useQuery({
     queryKey: ["item", id],
@@ -42,6 +42,7 @@ const ItemDetail = () => {
   const { messages, sendMessage } = useClaimChat(isUserClaimer ? userClaim?.id ?? null : null);
 
   const [chatInput, setChatInput] = useState("");
+  const [chatOpen, setChatOpen] = useState(false);
   const [questionInput, setQuestionInput] = useState("");
   const [answerInputs, setAnswerInputs] = useState<Record<string, string>>({});
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -173,14 +174,26 @@ const ItemDetail = () => {
               disabled={isCreating}
             >
               <img src={tokenIcon} alt="" width={20} height={20} className="w-5 h-5" />
-              {isInNegotiation ? t("item.join_queue") : `1 = ${currency.label}`}
+              {isInNegotiation ? t("item.join_queue") : t("item.exchange_and_chat")}
             </Button>
+          )}
+
+          {!isOwner && !userClaim && (
+            <p className="text-xs text-muted-foreground text-center">{t("item.use_qa_hint")}</p>
           )}
 
           {isUserClaimer && (
             <div>
               <div className="text-sm text-primary font-medium">{t("item.your_claim_active")}</div>
               <p className="text-xs text-muted-foreground mt-1">{t("item.your_claim_desc")}</p>
+              <Button
+                variant="outline"
+                className="w-full mt-3 gap-2 rounded-lg"
+                onClick={() => setChatOpen(!chatOpen)}
+              >
+                <Lock className="w-4 h-4" />
+                {t("item.open_private_chat")}
+              </Button>
             </div>
           )}
 
@@ -192,12 +205,20 @@ const ItemDetail = () => {
             <div>
               <div className="text-sm text-primary font-medium">{t("item.claim_received")}</div>
               <p className="text-xs text-muted-foreground mt-1">{t("item.claim_received_desc")}</p>
+              <Button
+                variant="outline"
+                className="w-full mt-3 gap-2 rounded-lg"
+                onClick={() => setChatOpen(!chatOpen)}
+              >
+                <Lock className="w-4 h-4" />
+                {t("item.open_private_chat")}
+              </Button>
             </div>
           )}
         </div>
 
-        {/* Private Chat (only for active claimer + owner) */}
-        {showChat && (
+        {/* Private Chat (only for active claimer + owner, toggled) */}
+        {showChat && chatOpen && (
           <div className="rounded-xl border border-border mb-6">
           <div className="border-b border-border px-4 py-3">
               <h3 className="font-semibold text-foreground flex items-center gap-2">
