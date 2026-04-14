@@ -232,7 +232,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_item: {
+        Args: { p_claimer_id: string; p_item_id: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
