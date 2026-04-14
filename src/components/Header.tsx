@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Plus, Search, Menu, X, LogOut } from "lucide-react";
+import { Plus, Search, Menu, X, LogOut, Coins } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -40,10 +40,16 @@ const Header = () => {
             {t("nav.explore")}
           </a>
           {user && (
-            <a href="/publish" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
-              <Plus className="w-4 h-4" />
-              {t("nav.publish")}
-            </a>
+            <>
+              <a href="/publish" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+                <Plus className="w-4 h-4" />
+                {t("nav.publish")}
+              </a>
+              <a href="/tokens" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+                <Coins className="w-4 h-4" />
+                {t("nav.tokens")}
+              </a>
+            </>
           )}
           <LanguageSwitcher />
           {user ? (
@@ -68,10 +74,16 @@ const Header = () => {
             {t("nav.explore")}
           </a>
           {user && (
-            <a href="/publish" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
-              <Plus className="w-4 h-4" />
-              {t("nav.publish")}
-            </a>
+            <>
+              <a href="/publish" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
+                <Plus className="w-4 h-4" />
+                {t("nav.publish")}
+              </a>
+              <a href="/tokens" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
+                <Coins className="w-4 h-4" />
+                {t("nav.tokens")}
+              </a>
+            </>
           )}
           <div className="flex items-center justify-between py-2">
             <LanguageSwitcher />
