@@ -8,11 +8,11 @@ export const translations: Record<Locale, Record<string, string>> = {
     "nav.login": "Accedi",
     "nav.logout": "Esci",
     // Hero
-    "hero.badge": "Libera spazio, fai del bene",
-    "hero.title1": "Pubblica.",
-    "hero.title2": "Reclama.",
-    "hero.title3": "Zero sprechi.",
-    "hero.subtitle": "Liberati degli oggetti che non usi più in pochi secondi, oppure trova quello che ti serve vicino a te. Semplice, veloce, sostenibile.",
+    "hero.badge": "Dai valore a ciò che non usi",
+    "hero.title1": "La tua spazzatura",
+    "hero.title2": "è il tesoro",
+    "hero.title3": "di qualcun altro.",
+    "hero.subtitle": "Scambia un token, ritira gratis. Pubblica ciò che non usi più e qualcuno lo porterà via. Semplice, veloce, zero sprechi.",
     "hero.cta1": "Esplora oggetti",
     "hero.cta2": "Pubblica un oggetto",
     // Items
@@ -41,7 +41,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "how.step2.title": "Trova",
     "how.step2.desc": "Esplora gli oggetti disponibili nella tua zona.",
     "how.step3.title": "Reclama",
-    "how.step3.desc": "Paga un token e organizza il ritiro in chat privata entro 3 giorni.",
+    "how.step3.desc": "Scambia un token e organizza il ritiro gratuito in chat privata entro 3 giorni.",
     // Footer
     "footer.copy": "© 2026 TOKEN. Dai nuova vita ai tuoi oggetti.",
     // Categories
@@ -61,6 +61,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     // Language
     "lang.label": "Lingua",
     "nav.tokens": "Token",
+    "nav.faq": "FAQ",
     "shop.title": "Acquista Token",
     "shop.subtitle": "Il ricavato sostiene la piattaforma e un terzo viene donato a progetti ecosostenibili.",
     "shop.your_balance": "Il tuo saldo",
