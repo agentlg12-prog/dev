@@ -10,11 +10,12 @@ import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 
-const RANK_ICONS = [
-  <Crown className="w-6 h-6 text-yellow-500" />,
-  <Medal className="w-5 h-5 text-gray-400" />,
-  <Medal className="w-5 h-5 text-amber-600" />,
-];
+const getRankIcon = (index: number) => {
+  if (index === 0) return <Crown className="w-6 h-6 text-primary" />;
+  if (index === 1) return <Medal className="w-5 h-5 text-muted-foreground" />;
+  if (index === 2) return <Medal className="w-5 h-5 text-accent-foreground" />;
+  return null;
+};
 
 const Leaderboard = () => {
   const { t } = useI18n();
@@ -177,7 +178,7 @@ const Leaderboard = () => {
                   }`}
                 >
                   <div className="w-8 text-center shrink-0">
-                    {i < 3 ? RANK_ICONS[i] : (
+                    {i < 3 ? getRankIcon(i) : (
                       <span className="text-sm font-bold text-muted-foreground">{i + 1}</span>
                     )}
                   </div>
