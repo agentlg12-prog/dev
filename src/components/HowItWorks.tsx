@@ -1,13 +1,13 @@
-import { Search, CreditCard, PackageCheck } from "lucide-react";
+import { Upload, Search, CreditCard } from "lucide-react";
 import { useI18n } from "@/i18n/I18nContext";
 
 const HowItWorks = () => {
   const { t } = useI18n();
 
   const steps = [
-    { icon: Search, titleKey: "how.step1.title", descKey: "how.step1.desc" },
-    { icon: CreditCard, titleKey: "how.step2.title", descKey: "how.step2.desc" },
-    { icon: PackageCheck, titleKey: "how.step3.title", descKey: "how.step3.desc" },
+    { icon: Upload, titleKey: "how.step1.title", descKey: "how.step1.desc" },
+    { icon: Search, titleKey: "how.step2.title", descKey: "how.step2.desc" },
+    { icon: CreditCard, titleKey: "how.step3.title", descKey: "how.step3.desc" },
   ];
 
   return (
