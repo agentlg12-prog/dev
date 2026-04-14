@@ -1,7 +1,9 @@
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
+import { useUserTokens } from "@/hooks/useUserTokens";
 import { toast } from "@/hooks/use-toast";
+import { useNavigate } from "react-router-dom";
 
 export interface Claim {
   id: string;
@@ -14,6 +16,8 @@ export interface Claim {
 
 export const useItemClaim = (itemId: string) => {
   const { user } = useAuth();
+  const { balance } = useUserTokens();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   // Get active claim (pending) for this item
@@ -68,6 +72,10 @@ export const useItemClaim = (itemId: string) => {
   const createClaim = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error("Not authenticated");
+      if (balance < 1) {
+        navigate("/tokens");
+        throw new Error("redirect");
+      }
       const { data, error } = await supabase.rpc("claim_item", {
         p_item_id: itemId,
         p_claimer_id: user.id,
@@ -82,8 +90,9 @@ export const useItemClaim = (itemId: string) => {
       queryClient.invalidateQueries({ queryKey: ["user-tokens"] });
     },
     onError: (error: any) => {
+      if (error?.message === "redirect") return;
       if (error?.message?.includes("insufficient_tokens")) {
-        toast({ title: "Non hai abbastanza token", description: "Acquista token per continuare.", variant: "destructive" });
+        navigate("/tokens");
       } else {
         toast({ title: "Errore", description: error.message, variant: "destructive" });
       }
