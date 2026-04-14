@@ -1,0 +1,177 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { useI18n } from "@/i18n/I18nContext";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Camera, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import Header from "@/components/Header";
+
+const CATEGORIES = ["arredamento", "elettronica", "vestiti", "libri", "sport", "cucina", "altro"] as const;
+
+const PublishItem = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { t } = useI18n();
+
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [category, setCategory] = useState("altro");
+  const [address, setAddress] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  if (!user) {
+    navigate("/login");
+    return null;
+  }
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error(t("publish.image_too_large"));
+      return;
+    }
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) {
+      toast.error(t("publish.title_required"));
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      let imageUrl: string | null = null;
+
+      if (imageFile) {
+        const ext = imageFile.name.split(".").pop();
+        const path = `${user.id}/${Date.now()}.${ext}`;
+        const { error: uploadError } = await supabase.storage
+          .from("item-images")
+          .upload(path, imageFile);
+        if (uploadError) throw uploadError;
+
+        const { data: urlData } = supabase.storage
+          .from("item-images")
+          .getPublicUrl(path);
+        imageUrl = urlData.publicUrl;
+      }
+
+      const { error } = await supabase.from("items").insert({
+        user_id: user.id,
+        title: title.trim().slice(0, 200),
+        description: description.trim().slice(0, 2000) || null,
+        category,
+        address: address.trim().slice(0, 500) || null,
+        image_url: imageUrl,
+      });
+
+      if (error) throw error;
+
+      toast.success(t("publish.success"));
+      navigate("/");
+    } catch (err) {
+      console.error(err);
+      toast.error(t("publish.error"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <main className="max-w-lg mx-auto px-4 py-8">
+        <h1 className="text-2xl font-bold text-foreground mb-6">{t("publish.title")}</h1>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Photo */}
+          <div>
+            <Label className="mb-2 block">{t("publish.photo")}</Label>
+            <label className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 transition-colors overflow-hidden bg-muted/30">
+              {imagePreview ? (
+                <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+              ) : (
+                <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                  <Camera className="w-8 h-8" />
+                  <span className="text-sm">{t("publish.add_photo")}</span>
+                </div>
+              )}
+              <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
+            </label>
+          </div>
+
+          {/* Title */}
+          <div>
+            <Label htmlFor="title" className="mb-2 block">{t("publish.item_title")} *</Label>
+            <Input
+              id="title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              maxLength={200}
+              placeholder={t("publish.title_placeholder")}
+            />
+          </div>
+
+          {/* Description */}
+          <div>
+            <Label htmlFor="desc" className="mb-2 block">{t("publish.description")}</Label>
+            <Textarea
+              id="desc"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              maxLength={2000}
+              rows={4}
+              placeholder={t("publish.desc_placeholder")}
+            />
+          </div>
+
+          {/* Category */}
+          <div>
+            <Label className="mb-2 block">{t("publish.category")}</Label>
+            <Select value={category} onValueChange={setCategory}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CATEGORIES.map((cat) => (
+                  <SelectItem key={cat} value={cat}>{t(`cat.${cat}`)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Address */}
+          <div>
+            <Label htmlFor="address" className="mb-2 block">{t("publish.address")}</Label>
+            <Input
+              id="address"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              maxLength={500}
+              placeholder={t("publish.address_placeholder")}
+            />
+          </div>
+
+          <Button type="submit" className="w-full rounded-lg" disabled={submitting}>
+            {submitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+            {t("publish.submit")}
+          </Button>
+        </form>
+      </main>
+    </div>
+  );
+};
+
+export default PublishItem;

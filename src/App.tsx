@@ -9,6 +9,7 @@ import Index from "./pages/Index.tsx";
 import Login from "./pages/Login.tsx";
 import ItemDetail from "./pages/ItemDetail.tsx";
 import TokenShop from "./pages/TokenShop.tsx";
+import PublishItem from "./pages/PublishItem.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -25,6 +26,7 @@ const App = () => (
               <Route path="/" element={<Index />} />
               <Route path="/item/:id" element={<ItemDetail />} />
               <Route path="/tokens" element={<TokenShop />} />
+              <Route path="/publish" element={<PublishItem />} />
               <Route path="/login" element={<Login />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
