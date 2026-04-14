@@ -359,6 +359,7 @@ const ItemDetail = () => {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+  );
 };
 
 export default ItemDetail;
