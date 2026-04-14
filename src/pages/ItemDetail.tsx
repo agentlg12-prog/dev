@@ -10,7 +10,7 @@ import { useClaimChat } from "@/hooks/useClaimChat";
 import { getLocalCurrency } from "@/lib/currency";
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { Heart, ArrowLeft, Send, MessageCircle, Clock, Users } from "lucide-react";
+import { Heart, ArrowLeft, Send, MessageCircle, Clock, Users, Lock, Info } from "lucide-react";
 import tokenIcon from "@/assets/logo.png";
 import { useState, useRef, useEffect } from "react";
 import type { Item } from "@/hooks/useItems";
@@ -143,6 +143,14 @@ const ItemDetail = () => {
 
         {/* Claim / Status bar */}
         <div className="rounded-xl border border-border p-4 mb-6 space-y-3">
+          {/* Info box: what happens when you exchange a token */}
+          {!isOwner && !userClaim && (
+            <div className="flex gap-2 items-start bg-primary/5 rounded-lg p-3">
+              <Info className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+              <p className="text-xs text-muted-foreground">{t("item.token_exchange_info")}</p>
+            </div>
+          )}
+
           {isInNegotiation && !isUserClaimer && !isOwner && (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Clock className="w-4 h-4" />
@@ -170,7 +178,10 @@ const ItemDetail = () => {
           )}
 
           {isUserClaimer && (
-            <div className="text-sm text-primary font-medium">{t("item.your_claim_active")}</div>
+            <div>
+              <div className="text-sm text-primary font-medium">{t("item.your_claim_active")}</div>
+              <p className="text-xs text-muted-foreground mt-1">{t("item.your_claim_desc")}</p>
+            </div>
           )}
 
           {isUserInQueue && (
@@ -178,18 +189,22 @@ const ItemDetail = () => {
           )}
 
           {isOwner && isInNegotiation && (
-            <div className="text-sm text-primary font-medium">{t("item.claim_received")}</div>
+            <div>
+              <div className="text-sm text-primary font-medium">{t("item.claim_received")}</div>
+              <p className="text-xs text-muted-foreground mt-1">{t("item.claim_received_desc")}</p>
+            </div>
           )}
         </div>
 
         {/* Private Chat (only for active claimer + owner) */}
         {showChat && (
           <div className="rounded-xl border border-border mb-6">
-            <div className="border-b border-border px-4 py-3">
+          <div className="border-b border-border px-4 py-3">
               <h3 className="font-semibold text-foreground flex items-center gap-2">
-                <MessageCircle className="w-4 h-4" />
+                <Lock className="w-4 h-4" />
                 {t("item.private_chat")}
               </h3>
+              <p className="text-xs text-muted-foreground mt-1">{t("item.private_chat_desc")}</p>
             </div>
             <div className="h-64 overflow-y-auto p-4 space-y-3">
               {activeChat.messages.length === 0 && (
@@ -223,7 +238,11 @@ const ItemDetail = () => {
         {/* Public Q&A */}
         <div className="rounded-xl border border-border mb-6">
           <div className="border-b border-border px-4 py-3">
-            <h3 className="font-semibold text-foreground">Q&A</h3>
+            <h3 className="font-semibold text-foreground flex items-center gap-2">
+              <MessageCircle className="w-4 h-4" />
+              {t("item.qa_title")}
+            </h3>
+            <p className="text-xs text-muted-foreground mt-1">{t("item.qa_desc")}</p>
           </div>
           <div className="p-4 space-y-4">
             {/* Ask */}
