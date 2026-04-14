@@ -1,0 +1,58 @@
+import { supabase } from "@/integrations/supabase/client";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/AuthContext";
+
+export interface ItemQuestion {
+  id: string;
+  item_id: string;
+  content: string;
+  answer: string | null;
+  created_at: string;
+  answered_at: string | null;
+}
+
+export const useItemQuestions = (itemId: string) => {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  const { data: questions = [], isLoading } = useQuery({
+    queryKey: ["item-questions", itemId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("item_questions")
+        .select("*")
+        .eq("item_id", itemId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as ItemQuestion[];
+    },
+  });
+
+  const askQuestion = useMutation({
+    mutationFn: async (content: string) => {
+      if (!user) throw new Error("Not authenticated");
+      const { error } = await supabase
+        .from("item_questions")
+        .insert({ item_id: itemId, content });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["item-questions", itemId] });
+    },
+  });
+
+  const answerQuestion = useMutation({
+    mutationFn: async ({ questionId, answer }: { questionId: string; answer: string }) => {
+      const { error } = await supabase
+        .from("item_questions")
+        .update({ answer, answered_at: new Date().toISOString() })
+        .eq("id", questionId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["item-questions", itemId] });
+    },
+  });
+
+  return { questions, isLoading, askQuestion: askQuestion.mutate, answerQuestion: answerQuestion.mutate };
+};

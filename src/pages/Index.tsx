@@ -72,6 +72,7 @@ const Index = () => {
               {filteredItems.map((item) => (
                 <ItemCard
                   key={item.id}
+                  id={item.id}
                   title={item.title}
                   distance={item.address || t("items.near_you")}
                   imageUrl={item.image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop"}

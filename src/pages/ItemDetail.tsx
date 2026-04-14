@@ -1,0 +1,294 @@
+import { useParams, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useI18n } from "@/i18n/I18nContext";
+import { useItemLikes } from "@/hooks/useItemLikes";
+import { useItemClaim } from "@/hooks/useItemClaim";
+import { useItemQuestions } from "@/hooks/useItemQuestions";
+import { useClaimChat } from "@/hooks/useClaimChat";
+import { getLocalCurrency } from "@/lib/currency";
+import Header from "@/components/Header";
+import { Button } from "@/components/ui/button";
+import { Heart, ArrowLeft, Send, MessageCircle, Clock, Users } from "lucide-react";
+import tokenIcon from "@/assets/logo.png";
+import { useState, useRef, useEffect } from "react";
+import type { Item } from "@/hooks/useItems";
+
+const ItemDetail = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { t } = useI18n();
+  const currency = getLocalCurrency();
+
+  const { data: item, isLoading } = useQuery({
+    queryKey: ["item", id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("items")
+        .select("*")
+        .eq("id", id!)
+        .single();
+      if (error) throw error;
+      return data as Item;
+    },
+    enabled: !!id,
+  });
+
+  const { likesCount, isLiked, toggleLike } = useItemLikes(id!);
+  const { activeClaim, userClaim, queueCount, isInNegotiation, isUserClaimer, isUserInQueue, createClaim, isCreating } = useItemClaim(id!);
+  const { questions, askQuestion, answerQuestion } = useItemQuestions(id!);
+  const { messages, sendMessage } = useClaimChat(isUserClaimer ? userClaim?.id ?? null : null);
+
+  const [chatInput, setChatInput] = useState("");
+  const [questionInput, setQuestionInput] = useState("");
+  const [answerInputs, setAnswerInputs] = useState<Record<string, string>>({});
+  const chatEndRef = useRef<HTMLDivElement>(null);
+
+  const isOwner = user?.id === item?.user_id;
+
+  // For owner, get their active claim chat
+  const ownerClaimId = isOwner ? activeClaim?.id ?? null : null;
+  const ownerChat = useClaimChat(ownerClaimId);
+
+  const activeChat = isOwner ? ownerChat : { messages, sendMessage };
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [activeChat.messages]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="max-w-3xl mx-auto px-4 py-12 text-center text-muted-foreground">{t("items.loading")}</div>
+      </div>
+    );
+  }
+
+  if (!item) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="max-w-3xl mx-auto px-4 py-12 text-center text-muted-foreground">Item not found</div>
+      </div>
+    );
+  }
+
+  const handleClaim = () => {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+    createClaim();
+  };
+
+  const handleSendChat = () => {
+    if (!chatInput.trim()) return;
+    activeChat.sendMessage({ content: chatInput.trim(), itemId: item.id });
+    setChatInput("");
+  };
+
+  const handleAskQuestion = () => {
+    if (!questionInput.trim()) return;
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+    askQuestion(questionInput.trim());
+    setQuestionInput("");
+  };
+
+  const showChat = (isUserClaimer || (isOwner && activeClaim));
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
+        {/* Back */}
+        <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground mb-4 text-sm">
+          <ArrowLeft className="w-4 h-4" />
+          {t("nav.explore")}
+        </button>
+
+        {/* Image */}
+        <div className="aspect-[4/3] rounded-xl overflow-hidden mb-6 bg-secondary">
+          <img
+            src={item.image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop"}
+            alt={item.title}
+            className="w-full h-full object-cover"
+          />
+        </div>
+
+        {/* Title + Like + Status */}
+        <div className="flex items-start justify-between gap-4 mb-4">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">{item.title}</h1>
+            {item.address && (
+              <p className="text-muted-foreground text-sm mt-1">{item.address}</p>
+            )}
+            {item.description && (
+              <p className="text-foreground/80 mt-3">{item.description}</p>
+            )}
+          </div>
+          <button
+            onClick={() => user ? toggleLike() : navigate("/login")}
+            className="flex flex-col items-center gap-0.5 shrink-0 pt-1"
+          >
+            <Heart className={`w-6 h-6 transition-colors ${isLiked ? "fill-destructive text-destructive" : "text-muted-foreground hover:text-destructive"}`} />
+            <span className="text-xs text-muted-foreground">{likesCount}</span>
+          </button>
+        </div>
+
+        {/* Claim / Status bar */}
+        <div className="rounded-xl border border-border p-4 mb-6 space-y-3">
+          {isInNegotiation && !isUserClaimer && !isOwner && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Clock className="w-4 h-4" />
+              <span>{t("item.in_negotiation")}</span>
+            </div>
+          )}
+
+          {queueCount > 1 && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Users className="w-4 h-4" />
+              <span>{queueCount - 1} {t("item.in_queue")}</span>
+            </div>
+          )}
+
+          {!isOwner && !userClaim && (
+            <Button
+              variant="claim"
+              className="w-full rounded-lg gap-2"
+              onClick={handleClaim}
+              disabled={isCreating}
+            >
+              <img src={tokenIcon} alt="" width={20} height={20} className="w-5 h-5" />
+              {isInNegotiation ? t("item.join_queue") : `1 = ${currency.label}`}
+            </Button>
+          )}
+
+          {isUserClaimer && (
+            <div className="text-sm text-primary font-medium">{t("item.your_claim_active")}</div>
+          )}
+
+          {isUserInQueue && (
+            <div className="text-sm text-muted-foreground">{t("item.you_are_in_queue")}</div>
+          )}
+
+          {isOwner && isInNegotiation && (
+            <div className="text-sm text-primary font-medium">{t("item.claim_received")}</div>
+          )}
+        </div>
+
+        {/* Private Chat (only for active claimer + owner) */}
+        {showChat && (
+          <div className="rounded-xl border border-border mb-6">
+            <div className="border-b border-border px-4 py-3">
+              <h3 className="font-semibold text-foreground flex items-center gap-2">
+                <MessageCircle className="w-4 h-4" />
+                {t("item.private_chat")}
+              </h3>
+            </div>
+            <div className="h-64 overflow-y-auto p-4 space-y-3">
+              {activeChat.messages.length === 0 && (
+                <p className="text-muted-foreground text-sm text-center py-8">{t("item.chat_empty")}</p>
+              )}
+              {activeChat.messages.map((msg) => (
+                <div key={msg.id} className={`flex ${msg.sender_id === user?.id ? "justify-end" : "justify-start"}`}>
+                  <div className={`max-w-[75%] rounded-lg px-3 py-2 text-sm ${msg.sender_id === user?.id ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"}`}>
+                    {msg.content}
+                  </div>
+                </div>
+              ))}
+              <div ref={chatEndRef} />
+            </div>
+            <div className="border-t border-border p-3 flex gap-2">
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSendChat()}
+                placeholder={t("item.type_message")}
+                className="flex-1 bg-secondary rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none"
+              />
+              <Button size="icon" variant="default" className="rounded-lg shrink-0" onClick={handleSendChat}>
+                <Send className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Public Q&A */}
+        <div className="rounded-xl border border-border mb-6">
+          <div className="border-b border-border px-4 py-3">
+            <h3 className="font-semibold text-foreground">Q&A</h3>
+          </div>
+          <div className="p-4 space-y-4">
+            {/* Ask */}
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={questionInput}
+                onChange={(e) => setQuestionInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleAskQuestion()}
+                placeholder={t("item.ask_question")}
+                className="flex-1 bg-secondary rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none"
+              />
+              <Button size="icon" variant="outline" className="rounded-lg shrink-0" onClick={handleAskQuestion}>
+                <Send className="w-4 h-4" />
+              </Button>
+            </div>
+
+            {/* Questions list */}
+            {questions.length === 0 && (
+              <p className="text-muted-foreground text-sm text-center py-4">{t("item.no_questions")}</p>
+            )}
+            {questions.map((q) => (
+              <div key={q.id} className="space-y-2">
+                <div className="bg-secondary rounded-lg px-3 py-2">
+                  <p className="text-sm text-foreground">{q.content}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{t("item.anonymous")}</p>
+                </div>
+                {q.answer && (
+                  <div className="bg-accent rounded-lg px-3 py-2 ml-4">
+                    <p className="text-sm text-accent-foreground">{q.answer}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{t("item.owner_reply")}</p>
+                  </div>
+                )}
+                {isOwner && !q.answer && (
+                  <div className="flex gap-2 ml-4">
+                    <input
+                      type="text"
+                      value={answerInputs[q.id] || ""}
+                      onChange={(e) => setAnswerInputs((p) => ({ ...p, [q.id]: e.target.value }))}
+                      placeholder={t("item.write_answer")}
+                      className="flex-1 bg-accent rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none"
+                    />
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      className="rounded-lg shrink-0"
+                      onClick={() => {
+                        const answer = answerInputs[q.id]?.trim();
+                        if (answer) {
+                          answerQuestion({ questionId: q.id, answer });
+                          setAnswerInputs((p) => ({ ...p, [q.id]: "" }));
+                        }
+                      }}
+                    >
+                      <Send className="w-4 h-4" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default ItemDetail;
