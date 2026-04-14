@@ -190,6 +190,23 @@ const Profile = () => {
                 </div>
               </div>
             )}
+
+            {/* Delete account */}
+            <div className="rounded-xl border border-destructive/30 p-4">
+              <h2 className="font-semibold text-destructive mb-2 flex items-center gap-2">
+                <Trash2 className="w-4 h-4" />
+                {t("profile.delete_account")}
+              </h2>
+              <p className="text-sm text-muted-foreground mb-3">{t("profile.delete_account_desc")}</p>
+              <Button
+                variant="destructive"
+                size="sm"
+                className="rounded-lg"
+                onClick={() => setDeleteOpen(true)}
+              >
+                {t("profile.delete_account")}
+              </Button>
+            </div>
           </TabsContent>
 
           {/* MY ITEMS TAB */}
