@@ -6,7 +6,7 @@ import { useUserTokens } from "@/hooks/useUserTokens";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
 import { getLocalCurrency } from "@/lib/currency";
-import { toast } from "sonner";
+import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import Header from "@/components/Header";
 import logoImg from "@/assets/logo.png";
 
@@ -51,6 +51,7 @@ const TokenShop = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <PaymentTestModeBanner />
       <Header />
       <main className="max-w-4xl mx-auto px-4 py-8">
         {/* Balance */}
