@@ -15,7 +15,7 @@ import Header from "@/components/Header";
 const CATEGORIES = ["arredamento", "elettronica", "vestiti", "libri", "sport", "cucina", "altro"] as const;
 
 const PublishItem = () => {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const navigate = useNavigate();
   const { t } = useI18n();
 
