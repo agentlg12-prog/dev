@@ -7,10 +7,22 @@ import { useMyFavorites } from "@/hooks/useMyFavorites";
 import { useMyClaims } from "@/hooks/useMyClaims";
 import Header from "@/components/Header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle } from "lucide-react";
+import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import tokenIcon from "@/assets/logo.png";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -27,7 +39,25 @@ const Profile = () => {
 
   if (loading || !user) return null;
 
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
   const meta = user.user_metadata;
+
+  const handleDeleteAccount = async () => {
+    setDeleting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("delete-account");
+      if (error) throw error;
+      await supabase.auth.signOut();
+      navigate("/");
+    } catch (err: any) {
+      toast({ title: t("profile.delete_error"), variant: "destructive" });
+    } finally {
+      setDeleting(false);
+      setDeleteOpen(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
