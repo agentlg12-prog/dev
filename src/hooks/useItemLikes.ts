@@ -2,7 +2,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 
+const isValidUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
 export const useItemLikes = (itemId: string) => {
+  const validId = isValidUuid(itemId);
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
@@ -16,6 +19,7 @@ export const useItemLikes = (itemId: string) => {
       if (error) throw error;
       return count ?? 0;
     },
+    enabled: validId,
   });
 
   const { data: isLiked = false } = useQuery({
@@ -31,7 +35,7 @@ export const useItemLikes = (itemId: string) => {
       if (error) throw error;
       return !!data;
     },
-    enabled: !!user,
+    enabled: !!user && validId,
   });
 
   const toggleLike = useMutation({
