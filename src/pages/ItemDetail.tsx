@@ -7,7 +7,7 @@ import { useItemLikes } from "@/hooks/useItemLikes";
 import { useItemClaim } from "@/hooks/useItemClaim";
 import { useItemQuestions } from "@/hooks/useItemQuestions";
 import { useClaimChat } from "@/hooks/useClaimChat";
-import { getLocalCurrency } from "@/lib/currency";
+
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Heart, ArrowLeft, Send, MessageCircle, Clock, Users, Lock, Info } from "lucide-react";
@@ -20,7 +20,7 @@ const ItemDetail = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t } = useI18n();
-  const currency = getLocalCurrency();
+  
 
   const { data: item, isLoading } = useQuery({
     queryKey: ["item", id],
