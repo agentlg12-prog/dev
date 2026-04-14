@@ -32,15 +32,14 @@ const Profile = () => {
   const { data: myItems = [] } = useMyItems();
   const { data: favorites = [] } = useMyFavorites();
   const { activeClaims, pastClaims, claimsOnMyItems } = useMyClaims();
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) navigate("/login");
   }, [loading, user, navigate]);
 
   if (loading || !user) return null;
-
-  const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
 
   const meta = user.user_metadata;
 
