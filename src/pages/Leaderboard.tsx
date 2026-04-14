@@ -3,6 +3,7 @@ import { useLeaderboard, useAvailableCities, useMyProfile } from "@/hooks/useLea
 import { useI18n } from "@/i18n/I18nContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Trophy, Crown, Medal, Star, MapPin, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
