@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
 import ItemCard from "@/components/ItemCard";
 import HowItWorks from "@/components/HowItWorks";
+import FAQ from "@/components/FAQ";
 import CategoryFilter from "@/components/CategoryFilter";
 import LocationFilter from "@/components/LocationFilter";
 import { useItems } from "@/hooks/useItems";
