@@ -85,6 +85,7 @@ const Index = () => {
       </main>
 
       <HowItWorks />
+      <FAQ />
 
       <footer className="py-8 text-center text-sm text-muted-foreground border-t border-border">
         <p>{t("footer.copy")}</p>
