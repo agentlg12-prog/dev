@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Camera, Loader2 } from "lucide-react";
+import { Camera, ImagePlus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import Header from "@/components/Header";
 
@@ -104,17 +104,31 @@ const PublishItem = () => {
           {/* Photo */}
           <div>
             <Label className="mb-2 block">{t("publish.photo")}</Label>
-            <label className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 transition-colors overflow-hidden bg-muted/30">
-              {imagePreview ? (
+            {imagePreview ? (
+              <div className="relative w-full h-48 rounded-lg overflow-hidden border border-border">
                 <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
-              ) : (
-                <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                  <Camera className="w-8 h-8" />
-                  <span className="text-sm">{t("publish.add_photo")}</span>
-                </div>
-              )}
-              <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
-            </label>
+                <button
+                  type="button"
+                  onClick={() => { setImageFile(null); setImagePreview(null); }}
+                  className="absolute top-2 right-2 bg-background/80 rounded-full p-1 text-foreground hover:bg-background transition-colors"
+                >
+                  ✕
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-3">
+                <label className="flex-1 flex flex-col items-center justify-center h-36 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 transition-colors bg-muted/30">
+                  <Camera className="w-7 h-7 text-muted-foreground mb-1" />
+                  <span className="text-xs text-muted-foreground">{t("publish.take_photo")}</span>
+                  <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleImageChange} />
+                </label>
+                <label className="flex-1 flex flex-col items-center justify-center h-36 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 transition-colors bg-muted/30">
+                  <ImagePlus className="w-7 h-7 text-muted-foreground mb-1" />
+                  <span className="text-xs text-muted-foreground">{t("publish.from_gallery")}</span>
+                  <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
+                </label>
+              </div>
+            )}
           </div>
 
           {/* Title */}
