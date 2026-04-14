@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Plus, Search, Menu, X, LogOut, Coins } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import logoImg from "@/assets/logo.png";
@@ -35,20 +35,20 @@ const Header = () => {
         </div>
 
         <nav className="hidden sm:flex items-center gap-6">
-          <a href="/" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+          <Link to="/" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
             <Search className="w-4 h-4" />
             {t("nav.explore")}
-          </a>
+          </Link>
           {user && (
             <>
-              <a href="/publish" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+              <Link to="/publish" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
                 <Plus className="w-4 h-4" />
                 {t("nav.publish")}
-              </a>
-              <a href="/tokens" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+              </Link>
+              <Link to="/tokens" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
                 <Coins className="w-4 h-4" />
                 {t("nav.tokens")}
-              </a>
+              </Link>
             </>
           )}
           <LanguageSwitcher />
@@ -69,20 +69,20 @@ const Header = () => {
 
       {menuOpen && (
         <div className="sm:hidden border-t border-border px-4 py-4 flex flex-col gap-3 bg-background">
-          <a href="/" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
+          <Link to="/" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
             <Search className="w-4 h-4" />
             {t("nav.explore")}
-          </a>
+          </Link>
           {user && (
             <>
-              <a href="/publish" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
+              <Link to="/publish" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
                 <Plus className="w-4 h-4" />
                 {t("nav.publish")}
-              </a>
-              <a href="/tokens" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
+              </Link>
+              <Link to="/tokens" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
                 <Coins className="w-4 h-4" />
                 {t("nav.tokens")}
-              </a>
+              </Link>
             </>
           )}
           <div className="flex items-center justify-between py-2">
