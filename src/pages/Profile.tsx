@@ -1,0 +1,234 @@
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { useI18n } from "@/i18n/I18nContext";
+import { useUserTokens } from "@/hooks/useUserTokens";
+import { useMyItems } from "@/hooks/useMyItems";
+import { useMyFavorites } from "@/hooks/useMyFavorites";
+import { useMyClaims } from "@/hooks/useMyClaims";
+import Header from "@/components/Header";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import tokenIcon from "@/assets/logo.png";
+import { useEffect } from "react";
+
+const Profile = () => {
+  const navigate = useNavigate();
+  const { user, loading } = useAuth();
+  const { t } = useI18n();
+  const { balance } = useUserTokens();
+  const { data: myItems = [] } = useMyItems();
+  const { data: favorites = [] } = useMyFavorites();
+  const { activeClaims, pastClaims, claimsOnMyItems } = useMyClaims();
+
+  useEffect(() => {
+    if (!loading && !user) navigate("/login");
+  }, [loading, user, navigate]);
+
+  if (loading || !user) return null;
+
+  const meta = user.user_metadata;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
+        <Tabs defaultValue="profile" className="w-full">
+          <TabsList className="w-full grid grid-cols-3 mb-6">
+            <TabsTrigger value="profile" className="gap-1.5 text-xs sm:text-sm">
+              <User className="w-4 h-4" />
+              {t("profile.tab_profile")}
+            </TabsTrigger>
+            <TabsTrigger value="items" className="gap-1.5 text-xs sm:text-sm">
+              <Package className="w-4 h-4" />
+              {t("profile.tab_items")}
+            </TabsTrigger>
+            <TabsTrigger value="favorites" className="gap-1.5 text-xs sm:text-sm">
+              <Heart className="w-4 h-4" />
+              {t("profile.tab_favorites")}
+            </TabsTrigger>
+          </TabsList>
+
+          {/* PROFILE TAB */}
+          <TabsContent value="profile" className="space-y-6">
+            {/* Account info */}
+            <div className="rounded-xl border border-border p-4">
+              <h2 className="font-semibold text-foreground mb-3">{t("profile.account")}</h2>
+              <div className="flex items-center gap-3 mb-3">
+                {meta?.avatar_url && (
+                  <img src={meta.avatar_url} alt="" className="w-12 h-12 rounded-full" />
+                )}
+                <div>
+                  <p className="font-medium text-foreground">{meta?.full_name || meta?.name || "—"}</p>
+                  <p className="text-sm text-muted-foreground">{user.email}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Token balance */}
+            <div className="rounded-xl border border-border p-4 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <img src={tokenIcon} alt="" className="w-8 h-8" />
+                <div>
+                  <p className="text-sm text-muted-foreground">{t("profile.balance")}</p>
+                  <p className="text-2xl font-bold text-foreground">{balance}</p>
+                </div>
+              </div>
+              <Button variant="outline" size="sm" className="rounded-lg" onClick={() => navigate("/tokens")}>
+                {t("profile.buy_tokens")}
+              </Button>
+            </div>
+
+            {/* Stats */}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="rounded-xl border border-border p-3 text-center">
+                <p className="text-2xl font-bold text-foreground">{myItems.length}</p>
+                <p className="text-xs text-muted-foreground">{t("profile.published")}</p>
+              </div>
+              <div className="rounded-xl border border-border p-3 text-center">
+                <p className="text-2xl font-bold text-foreground">{activeClaims.length}</p>
+                <p className="text-xs text-muted-foreground">{t("profile.active_pickups")}</p>
+              </div>
+              <div className="rounded-xl border border-border p-3 text-center">
+                <p className="text-2xl font-bold text-foreground">{pastClaims.length}</p>
+                <p className="text-xs text-muted-foreground">{t("profile.past_pickups")}</p>
+              </div>
+            </div>
+
+            {/* Active pickups */}
+            {activeClaims.length > 0 && (
+              <div className="rounded-xl border border-border p-4">
+                <h2 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-primary" />
+                  {t("profile.active_pickups_title")}
+                </h2>
+                <div className="space-y-2">
+                  {activeClaims.map((c) => (
+                    <div
+                      key={c.id}
+                      className="flex items-center justify-between bg-secondary rounded-lg px-3 py-2 cursor-pointer hover:bg-secondary/80"
+                      onClick={() => navigate(`/item/${c.item_id}`)}
+                    >
+                      <span className="text-sm text-foreground truncate">{c.item_title || c.item_id}</span>
+                      <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Claims on my items (as owner) */}
+            {claimsOnMyItems.length > 0 && (
+              <div className="rounded-xl border border-border p-4">
+                <h2 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                  <Package className="w-4 h-4 text-primary" />
+                  {t("profile.claims_on_my_items")}
+                </h2>
+                <div className="space-y-2">
+                  {claimsOnMyItems.map((c) => (
+                    <div
+                      key={c.id}
+                      className="flex items-center justify-between bg-secondary rounded-lg px-3 py-2 cursor-pointer hover:bg-secondary/80"
+                      onClick={() => navigate(`/item/${c.item_id}`)}
+                    >
+                      <span className="text-sm text-foreground truncate">{c.item_title || c.item_id}</span>
+                      <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Past pickups */}
+            {pastClaims.length > 0 && (
+              <div className="rounded-xl border border-border p-4">
+                <h2 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-muted-foreground" />
+                  {t("profile.past_pickups_title")}
+                </h2>
+                <div className="space-y-2">
+                  {pastClaims.map((c) => (
+                    <div
+                      key={c.id}
+                      className="flex items-center justify-between bg-secondary rounded-lg px-3 py-2"
+                    >
+                      <span className="text-sm text-foreground truncate">{c.item_title || c.item_id}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {c.status === "completed" ? "✓" : "✗"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </TabsContent>
+
+          {/* MY ITEMS TAB */}
+          <TabsContent value="items" className="space-y-4">
+            {myItems.length === 0 && (
+              <div className="text-center py-12">
+                <Package className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+                <p className="text-muted-foreground mb-4">{t("profile.no_items")}</p>
+                <Button className="rounded-lg" onClick={() => navigate("/publish")}>
+                  {t("nav.publish")}
+                </Button>
+              </div>
+            )}
+            {myItems.map((item) => (
+              <div
+                key={item.id}
+                className="flex gap-3 items-center rounded-xl border border-border p-3 cursor-pointer hover:bg-secondary/50"
+                onClick={() => navigate(`/item/${item.id}`)}
+              >
+                <img
+                  src={item.image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=100&h=100&fit=crop"}
+                  alt={item.title}
+                  className="w-16 h-16 rounded-lg object-cover shrink-0"
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-foreground truncate">{item.title}</p>
+                  {item.address && <p className="text-xs text-muted-foreground">{item.address}</p>}
+                  <p className="text-xs text-muted-foreground mt-0.5">{item.status}</p>
+                </div>
+                <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
+              </div>
+            ))}
+          </TabsContent>
+
+          {/* FAVORITES TAB */}
+          <TabsContent value="favorites" className="space-y-4">
+            {favorites.length === 0 && (
+              <div className="text-center py-12">
+                <Heart className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+                <p className="text-muted-foreground mb-4">{t("profile.no_favorites")}</p>
+                <Button className="rounded-lg" onClick={() => navigate("/")}>
+                  {t("nav.explore")}
+                </Button>
+              </div>
+            )}
+            {favorites.map((item) => (
+              <div
+                key={item.id}
+                className="flex gap-3 items-center rounded-xl border border-border p-3 cursor-pointer hover:bg-secondary/50"
+                onClick={() => navigate(`/item/${item.id}`)}
+              >
+                <img
+                  src={item.image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=100&h=100&fit=crop"}
+                  alt={item.title}
+                  className="w-16 h-16 rounded-lg object-cover shrink-0"
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-foreground truncate">{item.title}</p>
+                  {item.address && <p className="text-xs text-muted-foreground">{item.address}</p>}
+                </div>
+                <Heart className="w-4 h-4 text-destructive fill-destructive shrink-0" />
+              </div>
+            ))}
+          </TabsContent>
+        </Tabs>
+      </main>
+    </div>
+  );
+};
+
+export default Profile;

@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Plus, Search, Menu, X, LogOut, Coins, HelpCircle } from "lucide-react";
+import { Plus, Search, Menu, X, LogOut, Coins, HelpCircle, UserCircle } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate, Link } from "react-router-dom";
@@ -53,10 +53,16 @@ const Header = () => {
           </a>
           <LanguageSwitcher />
           {user ? (
-            <Button variant="ghost" size="sm" onClick={handleAuth} className="gap-1.5">
-              <LogOut className="w-4 h-4" />
-              {t("nav.logout")}
-            </Button>
+            <>
+              <Link to="/profile" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+                <UserCircle className="w-4 h-4" />
+                {t("nav.profile")}
+              </Link>
+              <Button variant="ghost" size="sm" onClick={handleAuth} className="gap-1.5">
+                <LogOut className="w-4 h-4" />
+                {t("nav.logout")}
+              </Button>
+            </>
           ) : (
             <Button size="default" className="rounded-lg" onClick={handleAuth}>{t("nav.login")}</Button>
           )}
@@ -85,6 +91,12 @@ const Header = () => {
             <HelpCircle className="w-4 h-4" />
             {t("nav.faq")}
           </a>
+          {user && (
+            <Link to="/profile" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
+              <UserCircle className="w-4 h-4" />
+              {t("nav.profile")}
+            </Link>
+          )}
           <div className="flex items-center justify-between py-2">
             <LanguageSwitcher />
           </div>
