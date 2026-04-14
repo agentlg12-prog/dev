@@ -29,8 +29,8 @@ const ItemCard = ({ title, distance, imageUrl }: ItemCardProps) => {
             {distance}
           </p>
         </div>
-        <Button variant="claim" size="sm" className="rounded-lg shrink-0">
-          {t("items.token")}
+        <Button variant="claim" size="sm" className="rounded-lg shrink-0 text-xs">
+          1 token = 99¢
         </Button>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import logoImg from "@/assets/logo.png";
 
 const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -23,12 +24,15 @@ const Header = () => {
   return (
     <header className="border-b border-border">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex justify-between items-center">
-        <h1
-          className="text-xl sm:text-2xl font-bold text-foreground cursor-pointer"
+        <div
+          className="flex items-center gap-2 cursor-pointer"
           onClick={() => navigate("/")}
         >
-          TOKEN<span className="text-primary">.</span>
-        </h1>
+          <img src={logoImg} alt="TOKEN logo" width={32} height={32} className="w-8 h-8" />
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground">
+            TOKEN<span className="text-primary">.</span>
+          </h1>
+        </div>
 
         <nav className="hidden sm:flex items-center gap-6">
           <a href="/" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
