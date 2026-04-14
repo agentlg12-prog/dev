@@ -7,10 +7,22 @@ import { useMyFavorites } from "@/hooks/useMyFavorites";
 import { useMyClaims } from "@/hooks/useMyClaims";
 import Header from "@/components/Header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle } from "lucide-react";
+import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import tokenIcon from "@/assets/logo.png";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -20,6 +32,8 @@ const Profile = () => {
   const { data: myItems = [] } = useMyItems();
   const { data: favorites = [] } = useMyFavorites();
   const { activeClaims, pastClaims, claimsOnMyItems } = useMyClaims();
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) navigate("/login");
@@ -28,6 +42,21 @@ const Profile = () => {
   if (loading || !user) return null;
 
   const meta = user.user_metadata;
+
+  const handleDeleteAccount = async () => {
+    setDeleting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("delete-account");
+      if (error) throw error;
+      await supabase.auth.signOut();
+      navigate("/");
+    } catch (err: any) {
+      toast({ title: t("profile.delete_error"), variant: "destructive" });
+    } finally {
+      setDeleting(false);
+      setDeleteOpen(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -161,6 +190,23 @@ const Profile = () => {
                 </div>
               </div>
             )}
+
+            {/* Delete account */}
+            <div className="rounded-xl border border-destructive/30 p-4">
+              <h2 className="font-semibold text-destructive mb-2 flex items-center gap-2">
+                <Trash2 className="w-4 h-4" />
+                {t("profile.delete_account")}
+              </h2>
+              <p className="text-sm text-muted-foreground mb-3">{t("profile.delete_account_desc")}</p>
+              <Button
+                variant="destructive"
+                size="sm"
+                className="rounded-lg"
+                onClick={() => setDeleteOpen(true)}
+              >
+                {t("profile.delete_account")}
+              </Button>
+            </div>
           </TabsContent>
 
           {/* MY ITEMS TAB */}
@@ -227,6 +273,25 @@ const Profile = () => {
           </TabsContent>
         </Tabs>
       </main>
+
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("profile.delete_confirm_title")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("profile.delete_confirm_desc")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("item.confirm_cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteAccount}
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting ? "..." : t("profile.delete_account")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
