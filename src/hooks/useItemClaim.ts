@@ -82,13 +82,19 @@ export const useItemClaim = (itemId: string) => {
     },
   });
 
-  const isInNegotiation = !!activeClaim;
-  const isUserClaimer = userClaim?.id === activeClaim?.id;
-  const isUserInQueue = !!userClaim && !isUserClaimer;
+  const currentActiveClaim = activeClaim ?? null;
+  const currentUserClaim = userClaim ?? null;
+
+  const isInNegotiation = !!currentActiveClaim;
+  const isUserClaimer =
+    !!currentActiveClaim &&
+    !!currentUserClaim &&
+    currentUserClaim.id === currentActiveClaim.id;
+  const isUserInQueue = !!currentUserClaim && !isUserClaimer;
 
   return {
-    activeClaim,
-    userClaim,
+    activeClaim: currentActiveClaim,
+    userClaim: currentUserClaim,
     queueCount,
     isInNegotiation,
     isUserClaimer,
