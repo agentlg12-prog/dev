@@ -459,6 +459,21 @@ const ItemDetail = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <AlertDialog open={pickupConfirmOpen} onOpenChange={setPickupConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("item.confirm_pickup_title")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("item.confirm_pickup_desc")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("item.confirm_cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { setPickupConfirmOpen(false); if (userClaim?.id) confirmPickup(userClaim.id); }}>
+              {t("item.confirm_pickup_yes")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
