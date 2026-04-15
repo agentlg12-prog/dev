@@ -253,6 +253,15 @@ const ItemDetail = () => {
                 {t("item.open_private_chat")}
               </Button>
               <Button
+                variant="default"
+                className="w-full gap-2 rounded-lg"
+                onClick={() => setPickupConfirmOpen(true)}
+                disabled={isConfirming}
+              >
+                <CheckCircle className="w-4 h-4" />
+                {t("item.confirm_pickup")}
+              </Button>
+              <Button
                 variant="ghost"
                 className="w-full gap-2 rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10"
                 onClick={() => handleCancelClaim("claimer")}
