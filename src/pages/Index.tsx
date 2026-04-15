@@ -5,6 +5,7 @@ import HowItWorks from "@/components/HowItWorks";
 import FAQ from "@/components/FAQ";
 import CategoryFilter from "@/components/CategoryFilter";
 import LocationFilter from "@/components/LocationFilter";
+import CityLeaderboardStrip from "@/components/CityLeaderboardStrip";
 import { useItems } from "@/hooks/useItems";
 import { useI18n } from "@/i18n/I18nContext";
 import { useState, useCallback, useMemo } from "react";
@@ -64,6 +65,7 @@ const Index = () => {
       <Header />
       <main className="max-w-6xl mx-auto">
         <HeroSection />
+        <CityLeaderboardStrip />
 
         <section data-section="items" className="px-4 sm:px-6 pb-12 sm:pb-16">
           <h3 className="text-2xl sm:text-3xl font-bold text-foreground mb-6">
