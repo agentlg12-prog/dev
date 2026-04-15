@@ -37,20 +37,6 @@ export const useItemClaim = (itemId: string) => {
     },
   });
 
-  // Get queue count for this item
-  const { data: queueCount = 0 } = useQuery({
-    queryKey: ["item-queue-count", itemId],
-    queryFn: async () => {
-      const { count, error } = await supabase
-        .from("claims")
-        .select("*", { count: "exact", head: true })
-        .eq("item_id", itemId)
-        .eq("status", "pending");
-      if (error) throw error;
-      return count ?? 0;
-    },
-  });
-
   // Check if current user has a pending claim
   const { data: userClaim } = useQuery({
     queryKey: ["user-claim", itemId, user?.id],
@@ -73,7 +59,7 @@ export const useItemClaim = (itemId: string) => {
     mutationFn: async () => {
       if (!user) throw new Error("Not authenticated");
       if (balance < 1) {
-        toast({ title: "Token insufficienti", description: "Acquista token per poter scambiare questo oggetto.", variant: "destructive" });
+        toast({ title: "Token insufficienti", description: "Acquista token per poter ritirare questo oggetto.", variant: "destructive" });
         navigate("/tokens");
         throw new Error("redirect");
       }
@@ -86,14 +72,16 @@ export const useItemClaim = (itemId: string) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["item-active-claim", itemId] });
-      queryClient.invalidateQueries({ queryKey: ["item-queue-count", itemId] });
       queryClient.invalidateQueries({ queryKey: ["user-claim", itemId, user?.id] });
       queryClient.invalidateQueries({ queryKey: ["user-tokens"] });
+      queryClient.invalidateQueries({ queryKey: ["item", itemId] });
     },
     onError: (error: any) => {
       if (error?.message === "redirect") return;
       if (error?.message?.includes("insufficient_tokens")) {
         navigate("/tokens");
+      } else if (error?.message?.includes("item_already_claimed") || error?.message?.includes("item_not_available")) {
+        toast({ title: "Non disponibile", description: "Questo oggetto è già stato reclamato da qualcun altro.", variant: "destructive" });
       } else {
         toast({ title: "Errore", description: error.message, variant: "destructive" });
       }
@@ -111,7 +99,6 @@ export const useItemClaim = (itemId: string) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["item-active-claim", itemId] });
-      queryClient.invalidateQueries({ queryKey: ["item-queue-count", itemId] });
       queryClient.invalidateQueries({ queryKey: ["user-claim", itemId, user?.id] });
       queryClient.invalidateQueries({ queryKey: ["item", itemId] });
       toast({ title: "Ritiro confermato! 🎉", description: "Lo scambio è stato completato con successo." });
@@ -132,10 +119,10 @@ export const useItemClaim = (itemId: string) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["item-active-claim", itemId] });
-      queryClient.invalidateQueries({ queryKey: ["item-queue-count", itemId] });
       queryClient.invalidateQueries({ queryKey: ["user-claim", itemId, user?.id] });
       queryClient.invalidateQueries({ queryKey: ["user-tokens"] });
-      toast({ title: "Claim annullato", description: "Il token è stato rimborsato." });
+      queryClient.invalidateQueries({ queryKey: ["item", itemId] });
+      toast({ title: "Claim annullato", description: "Il token è stato rimborsato e l'oggetto è tornato disponibile." });
     },
     onError: (error: any) => {
       toast({ title: "Errore", description: error.message, variant: "destructive" });
@@ -150,15 +137,12 @@ export const useItemClaim = (itemId: string) => {
     !!currentActiveClaim &&
     !!currentUserClaim &&
     currentUserClaim.id === currentActiveClaim.id;
-  const isUserInQueue = !!currentUserClaim && !isUserClaimer;
 
   return {
     activeClaim: currentActiveClaim,
     userClaim: currentUserClaim,
-    queueCount,
     isInNegotiation,
     isUserClaimer,
-    isUserInQueue,
     createClaim: createClaim.mutate,
     isCreating: createClaim.isPending,
     cancelClaim: cancelClaim.mutate,

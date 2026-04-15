@@ -10,7 +10,7 @@ import { useClaimChat } from "@/hooks/useClaimChat";
 
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { Heart, ArrowLeft, Send, MessageCircle, Clock, Users, Lock, Info, XCircle, AlertTriangle, CheckCircle } from "lucide-react";
+import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -47,7 +47,7 @@ const ItemDetail = () => {
   });
 
   const { likesCount, isLiked, toggleLike } = useItemLikes(id!);
-  const { activeClaim, userClaim, queueCount, isInNegotiation, isUserClaimer, isUserInQueue, createClaim, isCreating, cancelClaim, isCancelling, confirmPickup, isConfirming } = useItemClaim(id!);
+  const { activeClaim, userClaim, isInNegotiation, isUserClaimer, createClaim, isCreating, cancelClaim, isCancelling, confirmPickup, isConfirming } = useItemClaim(id!);
   const { questions, askQuestion, answerQuestion } = useItemQuestions(id!);
   const { messages, sendMessage } = useClaimChat(isUserClaimer ? userClaim?.id ?? null : null);
 
@@ -191,7 +191,7 @@ const ItemDetail = () => {
         {(!isOwner || isInNegotiation) && (
         <div className="rounded-xl border border-border p-4 mb-6 space-y-3">
           {/* Info box: what happens when you exchange a token */}
-          {!isOwner && !userClaim && !isUserClaimer && !isUserInQueue && (
+          {!isOwner && !userClaim && !isUserClaimer && (
             <div className="flex gap-2 items-start bg-primary/5 rounded-lg p-3">
               <Info className="w-4 h-4 text-primary mt-0.5 shrink-0" />
               <p className="text-xs text-muted-foreground">{t("item.token_exchange_info")}</p>
@@ -205,14 +205,7 @@ const ItemDetail = () => {
             </div>
           )}
 
-          {queueCount > 1 && (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Users className="w-4 h-4" />
-              <span>{queueCount - 1} {t("item.in_queue")}</span>
-            </div>
-          )}
-
-          {!isOwner && !userClaim && !isUserClaimer && !isUserInQueue && (
+          {!isOwner && !userClaim && !isUserClaimer && !isInNegotiation && (
             <Button
               variant="claim"
               className="w-full rounded-lg gap-2"
@@ -220,11 +213,11 @@ const ItemDetail = () => {
               disabled={isCreating}
             >
               <img src={tokenIcon} alt="" width={20} height={20} className="w-5 h-5" />
-              {isInNegotiation ? t("item.join_queue") : t("item.exchange_and_chat")}
+              {t("item.exchange_and_chat")}
             </Button>
           )}
 
-          {!isOwner && !userClaim && !isUserClaimer && !isUserInQueue && (
+          {!isOwner && !userClaim && !isUserClaimer && !isInNegotiation && (
             <p className="text-xs text-muted-foreground text-center">{t("item.use_qa_hint")}</p>
           )}
 
@@ -274,9 +267,6 @@ const ItemDetail = () => {
             </div>
           )}
 
-          {isUserInQueue && (
-            <div className="text-sm text-muted-foreground">{t("item.you_are_in_queue")}</div>
-          )}
 
           {isOwner && isInNegotiation && (
             <div className="space-y-3">
