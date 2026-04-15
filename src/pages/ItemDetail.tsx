@@ -10,7 +10,7 @@ import { useClaimChat } from "@/hooks/useClaimChat";
 
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle } from "lucide-react";
+import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -52,7 +52,7 @@ const ItemDetail = () => {
   const { messages, sendMessage } = useClaimChat(isUserClaimer ? userClaim?.id ?? null : null);
 
   const [chatInput, setChatInput] = useState("");
-  const [chatOpen, setChatOpen] = useState(false);
+  const [notifyEnabled, setNotifyEnabled] = useState(false);
   const [questionInput, setQuestionInput] = useState("");
   const [answerInputs, setAnswerInputs] = useState<Record<string, string>>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -147,6 +147,8 @@ const ItemDetail = () => {
   const countdown = getCountdown();
 
   const showChat = (isUserClaimer || (isOwner && activeClaim));
+  // For claimer/owner with active claim, chat is always open (no toggle)
+  const chatAlwaysOpen = showChat;
 
   return (
     <div className="min-h-screen bg-background">
@@ -238,14 +240,6 @@ const ItemDetail = () => {
               )}
 
               <Button
-                variant="outline"
-                className="w-full gap-2 rounded-lg"
-                onClick={() => setChatOpen(!chatOpen)}
-              >
-                <Lock className="w-4 h-4" />
-                {t("item.open_private_chat")}
-              </Button>
-              <Button
                 variant="default"
                 className="w-full gap-2 rounded-lg"
                 onClick={() => setPickupConfirmOpen(true)}
@@ -275,14 +269,6 @@ const ItemDetail = () => {
               )}
 
               <Button
-                variant="outline"
-                className="w-full gap-2 rounded-lg"
-                onClick={() => setChatOpen(!chatOpen)}
-              >
-                <Lock className="w-4 h-4" />
-                {t("item.open_private_chat")}
-              </Button>
-              <Button
                 variant="ghost"
                 className="w-full gap-2 rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10"
                 onClick={() => handleCancelClaim("owner")}
@@ -297,8 +283,8 @@ const ItemDetail = () => {
         </div>
         )}
 
-        {/* Private Chat (only for active claimer + owner, toggled) */}
-        {showChat && chatOpen && (
+        {/* Private Chat (always visible for claimer + owner when claim active) */}
+        {showChat && (
           <div className="rounded-xl border border-border mb-6">
           <div className="border-b border-border px-4 py-3">
               <h3 className="font-semibold text-foreground flex items-center gap-2">
@@ -352,7 +338,8 @@ const ItemDetail = () => {
           </div>
         )}
 
-        {/* Public Q&A */}
+        {/* Public Q&A — hidden for claimer/owner with active claim */}
+        {!showChat && (
         <div className="rounded-xl border border-border mb-6">
           <div className="border-b border-border px-4 py-3">
             <h3 className="font-semibold text-foreground flex items-center gap-2">
@@ -362,66 +349,103 @@ const ItemDetail = () => {
             <p className="text-xs text-muted-foreground mt-1">{t("item.qa_desc")}</p>
           </div>
           <div className="p-4 space-y-4">
-            {/* Ask */}
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={questionInput}
-                onChange={(e) => setQuestionInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleAskQuestion()}
-                placeholder={t("item.ask_question")}
-                className="flex-1 bg-secondary rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none"
-              />
-              <Button size="icon" variant="outline" className="rounded-lg shrink-0" onClick={handleAskQuestion}>
-                <Send className="w-4 h-4" />
-              </Button>
-            </div>
-
-            {/* Questions list */}
-            {questions.length === 0 && (
-              <p className="text-muted-foreground text-sm text-center py-4">{t("item.no_questions")}</p>
-            )}
-            {questions.map((q) => (
-              <div key={q.id} className="space-y-2">
-                <div className="bg-secondary rounded-lg px-3 py-2">
-                  <p className="text-sm text-foreground">{q.content}</p>
-                  <p className="text-xs text-muted-foreground mt-1">{t("item.anonymous")}</p>
+            {/* Frozen state for other users when item is in negotiation */}
+            {isInNegotiation && !isOwner && !isUserClaimer ? (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Lock className="w-4 h-4" />
+                  <span>{t("item.qa_frozen")}</span>
                 </div>
-                {q.answer && (
-                  <div className="bg-accent rounded-lg px-3 py-2 ml-4">
-                    <p className="text-sm text-accent-foreground">{q.answer}</p>
-                    <p className="text-xs text-muted-foreground mt-1">{t("item.owner_reply")}</p>
+                <Button
+                  variant="outline"
+                  className="w-full gap-2 rounded-lg"
+                  onClick={() => setNotifyEnabled(!notifyEnabled)}
+                >
+                  {notifyEnabled ? <BellOff className="w-4 h-4" /> : <Bell className="w-4 h-4" />}
+                  {notifyEnabled ? t("item.notify_enabled") : t("item.notify_available")}
+                </Button>
+
+                {/* Still show existing questions read-only */}
+                {questions.map((q) => (
+                  <div key={q.id} className="space-y-2">
+                    <div className="bg-secondary rounded-lg px-3 py-2">
+                      <p className="text-sm text-foreground">{q.content}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{t("item.anonymous")}</p>
+                    </div>
+                    {q.answer && (
+                      <div className="bg-accent rounded-lg px-3 py-2 ml-4">
+                        <p className="text-sm text-accent-foreground">{q.answer}</p>
+                        <p className="text-xs text-muted-foreground mt-1">{t("item.owner_reply")}</p>
+                      </div>
+                    )}
                   </div>
-                )}
-                {isOwner && !q.answer && (
-                  <div className="flex gap-2 ml-4">
-                    <input
-                      type="text"
-                      value={answerInputs[q.id] || ""}
-                      onChange={(e) => setAnswerInputs((p) => ({ ...p, [q.id]: e.target.value }))}
-                      placeholder={t("item.write_answer")}
-                      className="flex-1 bg-accent rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none"
-                    />
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      className="rounded-lg shrink-0"
-                      onClick={() => {
-                        const answer = answerInputs[q.id]?.trim();
-                        if (answer) {
-                          answerQuestion({ questionId: q.id, answer });
-                          setAnswerInputs((p) => ({ ...p, [q.id]: "" }));
-                        }
-                      }}
-                    >
-                      <Send className="w-4 h-4" />
-                    </Button>
-                  </div>
-                )}
+                ))}
               </div>
-            ))}
+            ) : (
+              <>
+                {/* Ask */}
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={questionInput}
+                    onChange={(e) => setQuestionInput(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleAskQuestion()}
+                    placeholder={t("item.ask_question")}
+                    className="flex-1 bg-secondary rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none"
+                  />
+                  <Button size="icon" variant="outline" className="rounded-lg shrink-0" onClick={handleAskQuestion}>
+                    <Send className="w-4 h-4" />
+                  </Button>
+                </div>
+
+                {/* Questions list */}
+                {questions.length === 0 && (
+                  <p className="text-muted-foreground text-sm text-center py-4">{t("item.no_questions")}</p>
+                )}
+                {questions.map((q) => (
+                  <div key={q.id} className="space-y-2">
+                    <div className="bg-secondary rounded-lg px-3 py-2">
+                      <p className="text-sm text-foreground">{q.content}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{t("item.anonymous")}</p>
+                    </div>
+                    {q.answer && (
+                      <div className="bg-accent rounded-lg px-3 py-2 ml-4">
+                        <p className="text-sm text-accent-foreground">{q.answer}</p>
+                        <p className="text-xs text-muted-foreground mt-1">{t("item.owner_reply")}</p>
+                      </div>
+                    )}
+                    {isOwner && !q.answer && (
+                      <div className="flex gap-2 ml-4">
+                        <input
+                          type="text"
+                          value={answerInputs[q.id] || ""}
+                          onChange={(e) => setAnswerInputs((p) => ({ ...p, [q.id]: e.target.value }))}
+                          placeholder={t("item.write_answer")}
+                          className="flex-1 bg-accent rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none"
+                        />
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          className="rounded-lg shrink-0"
+                          onClick={() => {
+                            const answer = answerInputs[q.id]?.trim();
+                            if (answer) {
+                              answerQuestion({ questionId: q.id, answer });
+                              setAnswerInputs((p) => ({ ...p, [q.id]: "" }));
+                            }
+                          }}
+                        >
+                          <Send className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </>
+            )}
           </div>
         </div>
+        )}
       </main>
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
