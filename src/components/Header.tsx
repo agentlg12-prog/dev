@@ -28,9 +28,9 @@ const Header = () => {
           className="flex items-center gap-2 cursor-pointer"
           onClick={() => navigate("/")}
         >
-          <img src={logoImg} alt="TOKEN logo" width={32} height={32} className="w-8 h-8" />
+          <img src={logoImg} alt="RE-TOKEN logo" width={32} height={32} className="w-8 h-8" />
           <h1 className="text-xl sm:text-2xl font-bold text-foreground">
-            TOKEN<span className="text-primary">.</span>
+            RE-TOKEN<span className="text-primary">.</span>
           </h1>
         </div>
 
