@@ -14,7 +14,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "hero.title3": "di qualcun altro.",
     "hero.subtitle": "Scambia un token, ritira gratis. Pubblica ciò che non usi più e qualcuno lo porterà via. Semplice, veloce, zero sprechi.",
     "hero.cta1": "Esplora oggetti",
-    "hero.cta2": "Pubblica e sfida!",
+    "hero.cta2": "Pubblica e partecipa alla sfida!",
     "hero.challenge_text": "Pubblica oggetti, falli scambiare e diventa il Boss del Riciclo della tua città! 🏆",
     "hero.cta_leaderboard": "Vedi classifica",
     // Items
