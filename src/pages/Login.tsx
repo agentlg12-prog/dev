@@ -34,7 +34,7 @@ const Login = () => {
     <div className="min-h-screen bg-background flex items-center justify-center px-4">
       <div className="w-full max-w-sm text-center">
         <h1 className="text-3xl font-bold text-foreground mb-2">
-          TOKEN<span className="text-primary">.</span>
+          RE-TOKEN<span className="text-primary">.</span>
         </h1>
         <p className="text-muted-foreground mb-8">
           Accedi per pubblicare e reclamare oggetti
