@@ -241,14 +241,14 @@ const ItemDetail = () => {
               )}
 
               <Button
-                variant="outline"
+                variant="default"
                 className="w-full gap-2 rounded-lg"
-                onClick={() => setChatOpen(!chatOpen)}
+                onClick={() => setPickupConfirmOpen(true)}
+                disabled={isConfirming}
               >
-                <Lock className="w-4 h-4" />
-                {t("item.open_private_chat")}
+                <CheckCircle className="w-4 h-4" />
+                {t("item.confirm_pickup")}
               </Button>
-              <Button
                 variant="default"
                 className="w-full gap-2 rounded-lg"
                 onClick={() => setPickupConfirmOpen(true)}
