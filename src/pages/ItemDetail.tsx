@@ -249,14 +249,6 @@ const ItemDetail = () => {
                 <CheckCircle className="w-4 h-4" />
                 {t("item.confirm_pickup")}
               </Button>
-                variant="default"
-                className="w-full gap-2 rounded-lg"
-                onClick={() => setPickupConfirmOpen(true)}
-                disabled={isConfirming}
-              >
-                <CheckCircle className="w-4 h-4" />
-                {t("item.confirm_pickup")}
-              </Button>
             </div>
           )}
 
