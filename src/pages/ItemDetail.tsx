@@ -119,6 +119,32 @@ const ItemDetail = () => {
     setQuestionInput("");
   };
 
+  const handleCancelClaim = (type: "owner" | "claimer") => {
+    setCancelType(type);
+    setCancelConfirmOpen(true);
+  };
+
+  const handleConfirmCancel = () => {
+    setCancelConfirmOpen(false);
+    const claimId = activeClaim?.id;
+    if (claimId) cancelClaim(claimId);
+  };
+
+  // Countdown helper
+  const getCountdown = () => {
+    if (!activeClaim?.expires_at) return null;
+    const now = new Date().getTime();
+    const expires = new Date(activeClaim.expires_at).getTime();
+    const diff = expires - now;
+    if (diff <= 0) return { expired: true, days: 0, hours: 0, mins: 0 };
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    return { expired: false, days, hours, mins };
+  };
+
+  const countdown = getCountdown();
+
   const showChat = (isUserClaimer || (isOwner && activeClaim));
 
   return (
