@@ -785,7 +785,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "item.anonymous": "Anonyme",
     "item.owner_reply": "Réponse du propriétaire",
     "item.write_answer": "Répondre...",
-    "item.exchange_and_chat": "Échangez un token et organisez le retrait",
+    "item.exchange_and_chat": "Récupérer maintenant",
     "item.open_private_chat": "Ouvrir le chat privé",
     "item.use_qa_hint": "Des doutes ? Utilisez le chat anonyme ci-dessous pour poser des questions avant d'échanger un token.",
     "item.confirm_title": "Êtes-vous sûr de vouloir échanger un token ?",
