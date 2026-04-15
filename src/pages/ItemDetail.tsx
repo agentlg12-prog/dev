@@ -197,7 +197,7 @@ const ItemDetail = () => {
             <div className="space-y-2 bg-primary/5 rounded-lg p-3">
               <div className="flex gap-2 items-start">
                 <Info className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-                <p className="text-xs text-muted-foreground" dangerouslySetInnerHTML={{ __html: t("item.token_exchange_info_1") }} />
+                <p className="text-xs text-muted-foreground">{t("item.token_exchange_info_1")}</p>
               </div>
               <div className="flex gap-2 items-start">
                 <CheckCircle className="w-4 h-4 text-primary mt-0.5 shrink-0" />
