@@ -61,7 +61,7 @@ const PublishItem = () => {
       });
   }, [editId, user]);
 
-  if (!user) {
+  if (!user || loadingItem) {
     return null;
   }
 
@@ -85,7 +85,7 @@ const PublishItem = () => {
 
     setSubmitting(true);
     try {
-      let imageUrl: string | null = null;
+      let imageUrl: string | null = imagePreview;
 
       if (imageFile) {
         const ext = imageFile.name.split(".").pop();
@@ -101,19 +101,32 @@ const PublishItem = () => {
         imageUrl = urlData.publicUrl;
       }
 
-      const { error } = await supabase.from("items").insert({
-        user_id: user.id,
+      const itemData = {
         title: title.trim().slice(0, 200),
         description: description.trim().slice(0, 2000) || null,
         category,
         address: address.trim().slice(0, 500) || null,
         image_url: imageUrl,
-      });
+      };
 
-      if (error) throw error;
+      if (editId) {
+        const { error } = await supabase
+          .from("items")
+          .update(itemData)
+          .eq("id", editId)
+          .eq("user_id", user.id);
+        if (error) throw error;
+        toast.success(t("publish.updated"));
+      } else {
+        const { error } = await supabase.from("items").insert({
+          user_id: user.id,
+          ...itemData,
+        });
+        if (error) throw error;
+        toast.success(t("publish.success"));
+      }
 
-      toast.success(t("publish.success"));
-      navigate("/");
+      navigate(editId ? "/profile" : "/");
     } catch (err) {
       console.error(err);
       toast.error(t("publish.error"));
@@ -126,7 +139,9 @@ const PublishItem = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="max-w-lg mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold text-foreground mb-6">{t("publish.title")}</h1>
+        <h1 className="text-2xl font-bold text-foreground mb-6">
+          {editId ? t("publish.edit_title") : t("publish.title")}
+        </h1>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Photo */}
