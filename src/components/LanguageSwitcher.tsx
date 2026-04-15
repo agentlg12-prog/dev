@@ -19,7 +19,7 @@ const LanguageSwitcher = () => {
         <Globe className="w-4 h-4" />
         <span className="text-sm">{FLAG[locale]}</span>
       </button>
-      <div className="absolute right-0 top-full mt-1 bg-card border border-border rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 min-w-[120px]">
+      <div className="absolute right-0 top-full mt-1 bg-card border border-border rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 min-w-[120px] max-w-[calc(100vw-1rem)]">
         {locales.map((l) => (
           <button
             key={l}
