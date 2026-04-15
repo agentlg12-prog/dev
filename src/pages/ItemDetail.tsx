@@ -53,6 +53,7 @@ const ItemDetail = () => {
 
   const [chatInput, setChatInput] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
+  const [notifyEnabled, setNotifyEnabled] = useState(false);
   const [questionInput, setQuestionInput] = useState("");
   const [answerInputs, setAnswerInputs] = useState<Record<string, string>>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
