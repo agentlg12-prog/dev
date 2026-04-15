@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useI18n } from "@/i18n/I18nContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,6 +18,8 @@ const PublishItem = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const { t } = useI18n();
+  const [searchParams] = useSearchParams();
+  const editId = searchParams.get("edit");
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -26,12 +28,38 @@ const PublishItem = () => {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [loadingItem, setLoadingItem] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
       navigate("/login");
     }
   }, [user, loading, navigate]);
+
+  // Load item data when editing
+  useEffect(() => {
+    if (!editId || !user) return;
+    setLoadingItem(true);
+    supabase
+      .from("items")
+      .select("*")
+      .eq("id", editId)
+      .eq("user_id", user.id)
+      .single()
+      .then(({ data, error }) => {
+        if (error || !data) {
+          toast.error(t("publish.error"));
+          navigate("/profile");
+          return;
+        }
+        setTitle(data.title);
+        setDescription(data.description || "");
+        setCategory(data.category || "altro");
+        setAddress(data.address || "");
+        if (data.image_url) setImagePreview(data.image_url);
+        setLoadingItem(false);
+      });
+  }, [editId, user]);
 
   if (!user) {
     return null;
