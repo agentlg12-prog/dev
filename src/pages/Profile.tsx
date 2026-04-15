@@ -7,7 +7,7 @@ import { useMyFavorites } from "@/hooks/useMyFavorites";
 import { useMyClaims } from "@/hooks/useMyClaims";
 import Header from "@/components/Header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2 } from "lucide-react";
+import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -252,6 +252,17 @@ const Profile = () => {
                   {item.address && <p className="text-xs text-muted-foreground">{item.address}</p>}
                   <p className="text-xs text-muted-foreground mt-0.5">{item.status}</p>
                 </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="shrink-0"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/publish?edit=${item.id}`);
+                  }}
+                >
+                  <Pencil className="w-4 h-4 text-muted-foreground" />
+                </Button>
                 <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
               </div>
             ))}
