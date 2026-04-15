@@ -262,6 +262,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cancel_claim: {
+        Args: { p_claim_id: string; p_user_id: string }
+        Returns: undefined
+      }
       claim_item: {
         Args: { p_claimer_id: string; p_item_id: string }
         Returns: string
