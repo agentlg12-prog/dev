@@ -1,0 +1,2 @@
+ALTER TABLE public.claims DROP CONSTRAINT claims_status_check;
+ALTER TABLE public.claims ADD CONSTRAINT claims_status_check CHECK (status = ANY (ARRAY['pending'::text, 'accepted'::text, 'rejected'::text, 'expired'::text, 'cancelled'::text, 'completed'::text]));
