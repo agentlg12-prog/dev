@@ -777,7 +777,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "item.private_chat_desc": "Organisez le retrait avec le propriétaire",
     "item.chat_empty": "Commencez la conversation pour organiser le retrait...",
     "item.type_message": "Écrire un message...",
-    "item.token_exchange_info": "En échangeant un token, vous obtenez la priorité sur cet objet et débloquez un chat privé pour organiser le retrait. Le propriétaire s'engage à le céder exclusivement à vous. Si l'accord échoue, votre token sera remboursé.",
+    "item.token_exchange_info": "1 token → chat privé + retrait exclusif. Token remboursé si le retrait échoue.",
     "item.qa_title": "Questions sur l'objet",
     "item.qa_desc": "Chat de groupe : les questions et réponses du propriétaire sont visibles par tous. En cas de doute, posez vos questions ici avant d'échanger un token.",
     "item.ask_question": "Poser une question...",
