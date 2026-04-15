@@ -179,6 +179,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     "item.cancel_confirm_desc": "Il token verrà rimborsato al ritirante.",
     "item.report_confirm_title": "Segnala indisponibilità del proprietario?",
     "item.report_confirm_desc": "Il claim verrà annullato e il token ti verrà rimborsato.",
+    "item.confirm_pickup": "Confermo il ritiro avvenuto ✅",
+    "item.confirm_pickup_title": "Confermi il ritiro?",
+    "item.confirm_pickup_desc": "Confermando, lo scambio sarà completato definitivamente. L'oggetto non sarà più disponibile.",
+    "item.confirm_pickup_yes": "Confermo il ritiro",
   },
   en: {
     "nav.explore": "Explore",
@@ -350,6 +354,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     "item.cancel_confirm_desc": "The token will be refunded to the claimer.",
     "item.report_confirm_title": "Report owner unavailability?",
     "item.report_confirm_desc": "The claim will be cancelled and your token will be refunded.",
+    "item.confirm_pickup": "Confirm pickup completed ✅",
+    "item.confirm_pickup_title": "Confirm pickup?",
+    "item.confirm_pickup_desc": "By confirming, the exchange will be finalized. The item will no longer be available.",
+    "item.confirm_pickup_yes": "Confirm pickup",
   },
   de: {
     "nav.explore": "Entdecken",
@@ -521,6 +529,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     "item.cancel_confirm_desc": "Der Token wird dem Abholer erstattet.",
     "item.report_confirm_title": "Nichtverfügbarkeit melden?",
     "item.report_confirm_desc": "Der Claim wird abgebrochen und dein Token erstattet.",
+    "item.confirm_pickup": "Abholung bestätigen ✅",
+    "item.confirm_pickup_title": "Abholung bestätigen?",
+    "item.confirm_pickup_desc": "Nach Bestätigung wird der Tausch abgeschlossen. Der Artikel ist nicht mehr verfügbar.",
+    "item.confirm_pickup_yes": "Abholung bestätigen",
   },
   es: {
     "nav.explore": "Explorar",
@@ -692,6 +704,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     "item.cancel_confirm_desc": "El token será reembolsado al reclamante.",
     "item.report_confirm_title": "¿Reportar indisponibilidad?",
     "item.report_confirm_desc": "El claim será cancelado y tu token reembolsado.",
+    "item.confirm_pickup": "Confirmar recogida ✅",
+    "item.confirm_pickup_title": "¿Confirmar recogida?",
+    "item.confirm_pickup_desc": "Al confirmar, el intercambio se completará. El artículo ya no estará disponible.",
+    "item.confirm_pickup_yes": "Confirmar recogida",
   },
   fr: {
     "nav.explore": "Explorer",
@@ -863,6 +879,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     "item.cancel_confirm_desc": "Le token sera remboursé au demandeur.",
     "item.report_confirm_title": "Signaler l'indisponibilité ?",
     "item.report_confirm_desc": "Le claim sera annulé et ton token remboursé.",
+    "item.confirm_pickup": "Confirmer le retrait ✅",
+    "item.confirm_pickup_title": "Confirmer le retrait ?",
+    "item.confirm_pickup_desc": "En confirmant, l'échange sera finalisé. L'objet ne sera plus disponible.",
+    "item.confirm_pickup_yes": "Confirmer le retrait",
   },
 };
 

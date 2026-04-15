@@ -10,7 +10,7 @@ import { useClaimChat } from "@/hooks/useClaimChat";
 
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { Heart, ArrowLeft, Send, MessageCircle, Clock, Users, Lock, Info, XCircle, AlertTriangle } from "lucide-react";
+import { Heart, ArrowLeft, Send, MessageCircle, Clock, Users, Lock, Info, XCircle, AlertTriangle, CheckCircle } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -47,7 +47,7 @@ const ItemDetail = () => {
   });
 
   const { likesCount, isLiked, toggleLike } = useItemLikes(id!);
-  const { activeClaim, userClaim, queueCount, isInNegotiation, isUserClaimer, isUserInQueue, createClaim, isCreating, cancelClaim, isCancelling } = useItemClaim(id!);
+  const { activeClaim, userClaim, queueCount, isInNegotiation, isUserClaimer, isUserInQueue, createClaim, isCreating, cancelClaim, isCancelling, confirmPickup, isConfirming } = useItemClaim(id!);
   const { questions, askQuestion, answerQuestion } = useItemQuestions(id!);
   const { messages, sendMessage } = useClaimChat(isUserClaimer ? userClaim?.id ?? null : null);
 
@@ -57,6 +57,7 @@ const ItemDetail = () => {
   const [answerInputs, setAnswerInputs] = useState<Record<string, string>>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
+  const [pickupConfirmOpen, setPickupConfirmOpen] = useState(false);
   const [cancelType, setCancelType] = useState<"owner" | "claimer">("owner");
   const chatEndRef = useRef<HTMLDivElement>(null);
 
@@ -252,6 +253,15 @@ const ItemDetail = () => {
                 {t("item.open_private_chat")}
               </Button>
               <Button
+                variant="default"
+                className="w-full gap-2 rounded-lg"
+                onClick={() => setPickupConfirmOpen(true)}
+                disabled={isConfirming}
+              >
+                <CheckCircle className="w-4 h-4" />
+                {t("item.confirm_pickup")}
+              </Button>
+              <Button
                 variant="ghost"
                 className="w-full gap-2 rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10"
                 onClick={() => handleCancelClaim("claimer")}
@@ -445,6 +455,21 @@ const ItemDetail = () => {
             <AlertDialogCancel>{t("item.confirm_cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={handleConfirmCancel} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
               {cancelType === "owner" ? t("item.owner_cancel") : t("item.claimer_report")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={pickupConfirmOpen} onOpenChange={setPickupConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("item.confirm_pickup_title")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("item.confirm_pickup_desc")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("item.confirm_cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { setPickupConfirmOpen(false); if (userClaim?.id) confirmPickup(userClaim.id); }}>
+              {t("item.confirm_pickup_yes")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

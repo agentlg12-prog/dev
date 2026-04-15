@@ -270,6 +270,10 @@ export type Database = {
         Args: { p_claimer_id: string; p_item_id: string }
         Returns: string
       }
+      confirm_pickup: {
+        Args: { p_claim_id: string; p_user_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
