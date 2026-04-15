@@ -52,7 +52,6 @@ const ItemDetail = () => {
   const { messages, sendMessage } = useClaimChat(isUserClaimer ? userClaim?.id ?? null : null);
 
   const [chatInput, setChatInput] = useState("");
-  const [chatOpen, setChatOpen] = useState(false);
   const [notifyEnabled, setNotifyEnabled] = useState(false);
   const [questionInput, setQuestionInput] = useState("");
   const [answerInputs, setAnswerInputs] = useState<Record<string, string>>({});
