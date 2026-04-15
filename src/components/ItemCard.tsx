@@ -49,9 +49,17 @@ const ItemCard = ({ id, title, distance, imageUrl }: ItemCardProps) => {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <span className="text-xs text-muted-foreground">{likesCount} ♥</span>
-          <Button variant="claim" size="sm" className="rounded-lg text-xs gap-1.5" onClick={(e) => e.stopPropagation()}>
+          <Button
+            variant="claim"
+            size="sm"
+            className="rounded-lg text-xs gap-1.5"
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(`/item/${id}`);
+            }}
+          >
             <img src={tokenIcon} alt="" width={16} height={16} className="w-4 h-4" />
-            1 Token
+            Ritira ora
           </Button>
         </div>
       </div>
