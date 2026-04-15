@@ -10,7 +10,7 @@ import { useClaimChat } from "@/hooks/useClaimChat";
 
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { Heart, ArrowLeft, Send, MessageCircle, Clock, Users, Lock, Info } from "lucide-react";
+import { Heart, ArrowLeft, Send, MessageCircle, Clock, Users, Lock, Info, XCircle, AlertTriangle } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -47,7 +47,7 @@ const ItemDetail = () => {
   });
 
   const { likesCount, isLiked, toggleLike } = useItemLikes(id!);
-  const { activeClaim, userClaim, queueCount, isInNegotiation, isUserClaimer, isUserInQueue, createClaim, isCreating } = useItemClaim(id!);
+  const { activeClaim, userClaim, queueCount, isInNegotiation, isUserClaimer, isUserInQueue, createClaim, isCreating, cancelClaim, isCancelling } = useItemClaim(id!);
   const { questions, askQuestion, answerQuestion } = useItemQuestions(id!);
   const { messages, sendMessage } = useClaimChat(isUserClaimer ? userClaim?.id ?? null : null);
 
@@ -56,6 +56,8 @@ const ItemDetail = () => {
   const [questionInput, setQuestionInput] = useState("");
   const [answerInputs, setAnswerInputs] = useState<Record<string, string>>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
+  const [cancelType, setCancelType] = useState<"owner" | "claimer">("owner");
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   const isOwner = user?.id === item?.user_id;
@@ -116,6 +118,32 @@ const ItemDetail = () => {
     askQuestion(questionInput.trim());
     setQuestionInput("");
   };
+
+  const handleCancelClaim = (type: "owner" | "claimer") => {
+    setCancelType(type);
+    setCancelConfirmOpen(true);
+  };
+
+  const handleConfirmCancel = () => {
+    setCancelConfirmOpen(false);
+    const claimId = activeClaim?.id;
+    if (claimId) cancelClaim(claimId);
+  };
+
+  // Countdown helper
+  const getCountdown = () => {
+    if (!activeClaim?.expires_at) return null;
+    const now = new Date().getTime();
+    const expires = new Date(activeClaim.expires_at).getTime();
+    const diff = expires - now;
+    if (diff <= 0) return { expired: true, days: 0, hours: 0, mins: 0 };
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    return { expired: false, days, hours, mins };
+  };
+
+  const countdown = getCountdown();
 
   const showChat = (isUserClaimer || (isOwner && activeClaim));
 
@@ -200,17 +228,39 @@ const ItemDetail = () => {
           )}
 
           {isUserClaimer && (
-            <div>
+            <div className="space-y-3">
               <div className="text-sm text-primary font-medium">{t("item.your_claim_active")}</div>
-              <p className="text-xs text-muted-foreground mt-1">{t("item.your_claim_desc")}</p>
+              <p className="text-xs text-muted-foreground">{t("item.your_claim_desc")}</p>
+              
+              {/* Countdown */}
+              {countdown && (
+                <div className={`flex items-center gap-2 text-sm font-medium ${countdown.expired ? "text-destructive" : "text-foreground"}`}>
+                  <Clock className="w-4 h-4" />
+                  {countdown.expired
+                    ? t("item.countdown_expired")
+                    : `${t("item.countdown_expires")} ${countdown.days}${t("item.countdown_days")} ${countdown.hours}${t("item.countdown_hours")} ${countdown.mins}${t("item.countdown_mins")}`
+                  }
+                </div>
+              )}
+
               <Button
                 variant="outline"
-                className="w-full mt-3 gap-2 rounded-lg"
+                className="w-full gap-2 rounded-lg"
                 onClick={() => setChatOpen(!chatOpen)}
               >
                 <Lock className="w-4 h-4" />
                 {t("item.open_private_chat")}
               </Button>
+              <Button
+                variant="ghost"
+                className="w-full gap-2 rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10"
+                onClick={() => handleCancelClaim("claimer")}
+                disabled={isCancelling}
+              >
+                <AlertTriangle className="w-4 h-4" />
+                {t("item.claimer_report")}
+              </Button>
+              <p className="text-xs text-muted-foreground text-center">{t("item.claimer_report_desc")}</p>
             </div>
           )}
 
@@ -219,17 +269,39 @@ const ItemDetail = () => {
           )}
 
           {isOwner && isInNegotiation && (
-            <div>
+            <div className="space-y-3">
               <div className="text-sm text-primary font-medium">{t("item.claim_received")}</div>
-              <p className="text-xs text-muted-foreground mt-1">{t("item.claim_received_desc")}</p>
+              <p className="text-xs text-muted-foreground">{t("item.claim_received_desc")}</p>
+              
+              {/* Countdown */}
+              {countdown && (
+                <div className={`flex items-center gap-2 text-sm font-medium ${countdown.expired ? "text-destructive" : "text-foreground"}`}>
+                  <Clock className="w-4 h-4" />
+                  {countdown.expired
+                    ? t("item.countdown_expired")
+                    : `${t("item.countdown_expires")} ${countdown.days}${t("item.countdown_days")} ${countdown.hours}${t("item.countdown_hours")} ${countdown.mins}${t("item.countdown_mins")}`
+                  }
+                </div>
+              )}
+
               <Button
                 variant="outline"
-                className="w-full mt-3 gap-2 rounded-lg"
+                className="w-full gap-2 rounded-lg"
                 onClick={() => setChatOpen(!chatOpen)}
               >
                 <Lock className="w-4 h-4" />
                 {t("item.open_private_chat")}
               </Button>
+              <Button
+                variant="ghost"
+                className="w-full gap-2 rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10"
+                onClick={() => handleCancelClaim("owner")}
+                disabled={isCancelling}
+              >
+                <XCircle className="w-4 h-4" />
+                {t("item.owner_cancel")}
+              </Button>
+              <p className="text-xs text-muted-foreground text-center">{t("item.owner_cancel_desc")}</p>
             </div>
           )}
         </div>
@@ -355,6 +427,25 @@ const ItemDetail = () => {
           <AlertDialogFooter>
             <AlertDialogCancel>{t("item.confirm_cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={handleConfirmClaim}>{t("item.confirm_yes")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={cancelConfirmOpen} onOpenChange={setCancelConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {cancelType === "owner" ? t("item.cancel_confirm_title") : t("item.report_confirm_title")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {cancelType === "owner" ? t("item.cancel_confirm_desc") : t("item.report_confirm_desc")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("item.confirm_cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmCancel} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {cancelType === "owner" ? t("item.owner_cancel") : t("item.claimer_report")}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

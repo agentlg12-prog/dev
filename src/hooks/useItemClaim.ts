@@ -100,6 +100,27 @@ export const useItemClaim = (itemId: string) => {
     },
   });
 
+  const cancelClaim = useMutation({
+    mutationFn: async (claimId: string) => {
+      if (!user) throw new Error("Not authenticated");
+      const { error } = await supabase.rpc("cancel_claim", {
+        p_claim_id: claimId,
+        p_user_id: user.id,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["item-active-claim", itemId] });
+      queryClient.invalidateQueries({ queryKey: ["item-queue-count", itemId] });
+      queryClient.invalidateQueries({ queryKey: ["user-claim", itemId, user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["user-tokens"] });
+      toast({ title: "Claim annullato", description: "Il token è stato rimborsato." });
+    },
+    onError: (error: any) => {
+      toast({ title: "Errore", description: error.message, variant: "destructive" });
+    },
+  });
+
   const currentActiveClaim = activeClaim ?? null;
   const currentUserClaim = userClaim ?? null;
 
@@ -119,5 +140,7 @@ export const useItemClaim = (itemId: string) => {
     isUserInQueue,
     createClaim: createClaim.mutate,
     isCreating: createClaim.isPending,
+    cancelClaim: cancelClaim.mutate,
+    isCancelling: cancelClaim.isPending,
   };
 };
