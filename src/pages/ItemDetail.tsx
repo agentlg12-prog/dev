@@ -210,7 +210,7 @@ const ItemDetail = () => {
           {!isOwner && !userClaim && !isUserClaimer && !isInNegotiation && (
             <Button
               variant="claim"
-              className="w-full rounded-lg gap-2"
+              className="w-full rounded-lg gap-2 text-sm"
               onClick={handleClaim}
               disabled={isCreating}
             >
