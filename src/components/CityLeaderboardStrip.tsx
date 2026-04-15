@@ -4,9 +4,9 @@ import { useNavigate } from "react-router-dom";
 import { Trophy, Crown, Medal } from "lucide-react";
 
 const rankIcons = [
-  <Crown className="w-4 h-4 text-yellow-500" />,
-  <Medal className="w-4 h-4 text-gray-400" />,
-  <Medal className="w-4 h-4 text-amber-600" />,
+  <Crown className="w-4 h-4 text-primary" />,
+  <Medal className="w-4 h-4 text-muted-foreground" />,
+  <Medal className="w-4 h-4 text-accent-foreground" />,
 ];
 
 const CityLeaderboardStrip = () => {
