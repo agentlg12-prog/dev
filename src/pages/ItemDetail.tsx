@@ -254,16 +254,6 @@ const ItemDetail = () => {
                 <CheckCircle className="w-4 h-4" />
                 {t("item.confirm_pickup")}
               </Button>
-              <Button
-                variant="ghost"
-                className="w-full gap-2 rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10"
-                onClick={() => handleCancelClaim("claimer")}
-                disabled={isCancelling}
-              >
-                <AlertTriangle className="w-4 h-4" />
-                {t("item.claimer_report")}
-              </Button>
-              <p className="text-xs text-muted-foreground text-center">{t("item.claimer_report_desc")}</p>
             </div>
           )}
 
@@ -343,6 +333,22 @@ const ItemDetail = () => {
                 <Send className="w-4 h-4" />
               </Button>
             </div>
+            {/* Help section inside chat */}
+            {isUserClaimer && (
+              <div className="border-t border-border p-3">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full gap-2 rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10 text-xs"
+                  onClick={() => handleCancelClaim("claimer")}
+                  disabled={isCancelling}
+                >
+                  <AlertTriangle className="w-3.5 h-3.5" />
+                  {t("item.claimer_report")}
+                </Button>
+                <p className="text-xs text-muted-foreground text-center mt-1">{t("item.claimer_report_desc")}</p>
+              </div>
+            )}
           </div>
         )}
 
