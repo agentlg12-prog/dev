@@ -7,7 +7,7 @@ import { useMyFavorites } from "@/hooks/useMyFavorites";
 import { useMyClaims } from "@/hooks/useMyClaims";
 import Header from "@/components/Header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2 } from "lucide-react";
+import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -34,6 +34,7 @@ const Profile = () => {
   const { activeClaims, pastClaims, claimsOnMyItems } = useMyClaims();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [activeTab, setActiveTab] = useState("profile");
 
   useEffect(() => {
     if (!loading && !user) navigate("/login");
@@ -62,7 +63,7 @@ const Profile = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
-        <Tabs defaultValue="profile" className="w-full">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="w-full grid grid-cols-3 mb-6">
             <TabsTrigger value="profile" className="gap-1.5 text-xs sm:text-sm">
               <User className="w-4 h-4" />
@@ -110,15 +111,30 @@ const Profile = () => {
 
             {/* Stats */}
             <div className="grid grid-cols-3 gap-3">
-              <div className="rounded-xl border border-border p-3 text-center">
+              <div
+                className="rounded-xl border border-border p-3 text-center cursor-pointer hover:bg-secondary/50 transition-colors"
+                onClick={() => setActiveTab("items")}
+              >
                 <p className="text-2xl font-bold text-foreground">{myItems.length}</p>
                 <p className="text-xs text-muted-foreground">{t("profile.published")}</p>
               </div>
-              <div className="rounded-xl border border-border p-3 text-center">
+              <div
+                className="rounded-xl border border-border p-3 text-center cursor-pointer hover:bg-secondary/50 transition-colors"
+                onClick={() => {
+                  const el = document.getElementById("active-pickups-section");
+                  if (el) el.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
                 <p className="text-2xl font-bold text-foreground">{activeClaims.length}</p>
                 <p className="text-xs text-muted-foreground">{t("profile.active_pickups")}</p>
               </div>
-              <div className="rounded-xl border border-border p-3 text-center">
+              <div
+                className="rounded-xl border border-border p-3 text-center cursor-pointer hover:bg-secondary/50 transition-colors"
+                onClick={() => {
+                  const el = document.getElementById("past-pickups-section");
+                  if (el) el.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
                 <p className="text-2xl font-bold text-foreground">{pastClaims.length}</p>
                 <p className="text-xs text-muted-foreground">{t("profile.past_pickups")}</p>
               </div>
@@ -126,7 +142,7 @@ const Profile = () => {
 
             {/* Active pickups */}
             {activeClaims.length > 0 && (
-              <div className="rounded-xl border border-border p-4">
+              <div id="active-pickups-section" className="rounded-xl border border-border p-4">
                 <h2 className="font-semibold text-foreground mb-3 flex items-center gap-2">
                   <Clock className="w-4 h-4 text-primary" />
                   {t("profile.active_pickups_title")}
@@ -170,7 +186,7 @@ const Profile = () => {
 
             {/* Past pickups */}
             {pastClaims.length > 0 && (
-              <div className="rounded-xl border border-border p-4">
+              <div id="past-pickups-section" className="rounded-xl border border-border p-4">
                 <h2 className="font-semibold text-foreground mb-3 flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-muted-foreground" />
                   {t("profile.past_pickups_title")}
@@ -236,6 +252,17 @@ const Profile = () => {
                   {item.address && <p className="text-xs text-muted-foreground">{item.address}</p>}
                   <p className="text-xs text-muted-foreground mt-0.5">{item.status}</p>
                 </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="shrink-0"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/publish?edit=${item.id}`);
+                  }}
+                >
+                  <Pencil className="w-4 h-4 text-muted-foreground" />
+                </Button>
                 <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
               </div>
             ))}

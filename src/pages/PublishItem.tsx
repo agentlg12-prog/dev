@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useI18n } from "@/i18n/I18nContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,6 +18,8 @@ const PublishItem = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const { t } = useI18n();
+  const [searchParams] = useSearchParams();
+  const editId = searchParams.get("edit");
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -26,6 +28,7 @@ const PublishItem = () => {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [loadingItem, setLoadingItem] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -33,7 +36,32 @@ const PublishItem = () => {
     }
   }, [user, loading, navigate]);
 
-  if (!user) {
+  // Load item data when editing
+  useEffect(() => {
+    if (!editId || !user) return;
+    setLoadingItem(true);
+    supabase
+      .from("items")
+      .select("*")
+      .eq("id", editId)
+      .eq("user_id", user.id)
+      .single()
+      .then(({ data, error }) => {
+        if (error || !data) {
+          toast.error(t("publish.error"));
+          navigate("/profile");
+          return;
+        }
+        setTitle(data.title);
+        setDescription(data.description || "");
+        setCategory(data.category || "altro");
+        setAddress(data.address || "");
+        if (data.image_url) setImagePreview(data.image_url);
+        setLoadingItem(false);
+      });
+  }, [editId, user]);
+
+  if (!user || loadingItem) {
     return null;
   }
 
@@ -57,7 +85,7 @@ const PublishItem = () => {
 
     setSubmitting(true);
     try {
-      let imageUrl: string | null = null;
+      let imageUrl: string | null = imagePreview;
 
       if (imageFile) {
         const ext = imageFile.name.split(".").pop();
@@ -73,19 +101,32 @@ const PublishItem = () => {
         imageUrl = urlData.publicUrl;
       }
 
-      const { error } = await supabase.from("items").insert({
-        user_id: user.id,
+      const itemData = {
         title: title.trim().slice(0, 200),
         description: description.trim().slice(0, 2000) || null,
         category,
         address: address.trim().slice(0, 500) || null,
         image_url: imageUrl,
-      });
+      };
 
-      if (error) throw error;
+      if (editId) {
+        const { error } = await supabase
+          .from("items")
+          .update(itemData)
+          .eq("id", editId)
+          .eq("user_id", user.id);
+        if (error) throw error;
+        toast.success(t("publish.updated"));
+      } else {
+        const { error } = await supabase.from("items").insert({
+          user_id: user.id,
+          ...itemData,
+        });
+        if (error) throw error;
+        toast.success(t("publish.success"));
+      }
 
-      toast.success(t("publish.success"));
-      navigate("/");
+      navigate(editId ? "/profile" : "/");
     } catch (err) {
       console.error(err);
       toast.error(t("publish.error"));
@@ -98,7 +139,9 @@ const PublishItem = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="max-w-lg mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold text-foreground mb-6">{t("publish.title")}</h1>
+        <h1 className="text-2xl font-bold text-foreground mb-6">
+          {editId ? t("publish.edit_title") : t("publish.title")}
+        </h1>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Photo */}
