@@ -148,6 +148,8 @@ const ItemDetail = () => {
   const countdown = getCountdown();
 
   const showChat = (isUserClaimer || (isOwner && activeClaim));
+  // For claimer/owner with active claim, chat is always open (no toggle)
+  const chatAlwaysOpen = showChat;
 
   return (
     <div className="min-h-screen bg-background">
