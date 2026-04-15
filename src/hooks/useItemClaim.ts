@@ -100,6 +100,27 @@ export const useItemClaim = (itemId: string) => {
     },
   });
 
+  const confirmPickup = useMutation({
+    mutationFn: async (claimId: string) => {
+      if (!user) throw new Error("Not authenticated");
+      const { error } = await supabase.rpc("confirm_pickup", {
+        p_claim_id: claimId,
+        p_user_id: user.id,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["item-active-claim", itemId] });
+      queryClient.invalidateQueries({ queryKey: ["item-queue-count", itemId] });
+      queryClient.invalidateQueries({ queryKey: ["user-claim", itemId, user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["item", itemId] });
+      toast({ title: "Ritiro confermato! 🎉", description: "Lo scambio è stato completato con successo." });
+    },
+    onError: (error: any) => {
+      toast({ title: "Errore", description: error.message, variant: "destructive" });
+    },
+  });
+
   const cancelClaim = useMutation({
     mutationFn: async (claimId: string) => {
       if (!user) throw new Error("Not authenticated");
@@ -142,5 +163,7 @@ export const useItemClaim = (itemId: string) => {
     isCreating: createClaim.isPending,
     cancelClaim: cancelClaim.mutate,
     isCancelling: cancelClaim.isPending,
+    confirmPickup: confirmPickup.mutate,
+    isConfirming: confirmPickup.isPending,
   };
 };
