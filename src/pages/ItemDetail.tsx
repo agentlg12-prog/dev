@@ -284,8 +284,8 @@ const ItemDetail = () => {
         </div>
         )}
 
-        {/* Private Chat (only for active claimer + owner, toggled) */}
-        {showChat && chatOpen && (
+        {/* Private Chat (always visible for claimer + owner when claim active) */}
+        {showChat && (
           <div className="rounded-xl border border-border mb-6">
           <div className="border-b border-border px-4 py-3">
               <h3 className="font-semibold text-foreground flex items-center gap-2">
