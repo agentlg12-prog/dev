@@ -10,7 +10,7 @@ import { useClaimChat } from "@/hooks/useClaimChat";
 
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { Heart, ArrowLeft, Send, MessageCircle, Clock, Users, Lock, Info } from "lucide-react";
+import { Heart, ArrowLeft, Send, MessageCircle, Clock, Users, Lock, Info, XCircle, AlertTriangle } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -47,7 +47,7 @@ const ItemDetail = () => {
   });
 
   const { likesCount, isLiked, toggleLike } = useItemLikes(id!);
-  const { activeClaim, userClaim, queueCount, isInNegotiation, isUserClaimer, isUserInQueue, createClaim, isCreating } = useItemClaim(id!);
+  const { activeClaim, userClaim, queueCount, isInNegotiation, isUserClaimer, isUserInQueue, createClaim, isCreating, cancelClaim, isCancelling } = useItemClaim(id!);
   const { questions, askQuestion, answerQuestion } = useItemQuestions(id!);
   const { messages, sendMessage } = useClaimChat(isUserClaimer ? userClaim?.id ?? null : null);
 
@@ -56,6 +56,8 @@ const ItemDetail = () => {
   const [questionInput, setQuestionInput] = useState("");
   const [answerInputs, setAnswerInputs] = useState<Record<string, string>>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
+  const [cancelType, setCancelType] = useState<"owner" | "claimer">("owner");
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   const isOwner = user?.id === item?.user_id;
