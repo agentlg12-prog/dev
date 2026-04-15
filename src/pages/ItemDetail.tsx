@@ -278,14 +278,6 @@ const ItemDetail = () => {
               )}
 
               <Button
-                variant="outline"
-                className="w-full gap-2 rounded-lg"
-                onClick={() => setChatOpen(!chatOpen)}
-              >
-                <Lock className="w-4 h-4" />
-                {t("item.open_private_chat")}
-              </Button>
-              <Button
                 variant="ghost"
                 className="w-full gap-2 rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10"
                 onClick={() => handleCancelClaim("owner")}
