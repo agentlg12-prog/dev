@@ -5,9 +5,10 @@ import { useUserTokens } from "@/hooks/useUserTokens";
 import { useMyItems } from "@/hooks/useMyItems";
 import { useMyFavorites } from "@/hooks/useMyFavorites";
 import { useMyClaims } from "@/hooks/useMyClaims";
+import { useMyWithdrawnItems } from "@/hooks/useMyWithdrawnItems";
 import Header from "@/components/Header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2, Pencil } from "lucide-react";
+import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2, Pencil, RotateCcw, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -32,9 +33,11 @@ const Profile = () => {
   const { data: myItems = [] } = useMyItems();
   const { data: favorites = [] } = useMyFavorites();
   const { activeClaims, pastClaims, claimsOnMyItems } = useMyClaims();
+  const { data: withdrawnItems = [], refetch: refetchWithdrawn } = useMyWithdrawnItems();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [activeTab, setActiveTab] = useState("profile");
+  const [republishing, setRepublishing] = useState<string | null>(null);
 
   useEffect(() => {
     if (!loading && !user) navigate("/login");
@@ -56,6 +59,23 @@ const Profile = () => {
     } finally {
       setDeleting(false);
       setDeleteOpen(false);
+    }
+  };
+
+  const handleRepublish = async (itemId: string) => {
+    setRepublishing(itemId);
+    try {
+      const { error } = await supabase
+        .from("items")
+        .update({ status: "available", updated_at: new Date().toISOString() })
+        .eq("id", itemId);
+      if (error) throw error;
+      toast({ title: t("profile.republished") });
+      refetchWithdrawn();
+    } catch {
+      toast({ title: t("profile.republish_error"), variant: "destructive" });
+    } finally {
+      setRepublishing(null);
     }
   };
 
@@ -206,6 +226,46 @@ const Profile = () => {
                 </div>
               </div>
             )}
+
+            {/* Withdrawn / failed items */}
+            <div className="rounded-xl border border-border p-4">
+              <h2 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-warning" />
+                {t("profile.withdrawn_title")}
+              </h2>
+              {withdrawnItems.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t("profile.withdrawn_empty")}</p>
+              ) : (
+                <div className="space-y-2">
+                  {withdrawnItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex gap-3 items-center bg-secondary rounded-lg px-3 py-2"
+                    >
+                      <img
+                        src={item.image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=100&h=100&fit=crop"}
+                        alt={item.title}
+                        className="w-12 h-12 rounded-lg object-cover shrink-0"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-foreground truncate">{item.title}</p>
+                        {item.address && <p className="text-xs text-muted-foreground">{item.address}</p>}
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="shrink-0 gap-1.5 rounded-lg"
+                        disabled={republishing === item.id}
+                        onClick={() => handleRepublish(item.id)}
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        {t("profile.republish")}
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
 
             {/* Delete account */}
             <div className="rounded-xl border border-destructive/30 p-4">
