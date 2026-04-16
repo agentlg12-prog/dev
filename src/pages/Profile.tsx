@@ -227,6 +227,46 @@ const Profile = () => {
               </div>
             )}
 
+            {/* Withdrawn / failed items */}
+            <div className="rounded-xl border border-border p-4">
+              <h2 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-warning" />
+                {t("profile.withdrawn_title")}
+              </h2>
+              {withdrawnItems.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t("profile.withdrawn_empty")}</p>
+              ) : (
+                <div className="space-y-2">
+                  {withdrawnItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex gap-3 items-center bg-secondary rounded-lg px-3 py-2"
+                    >
+                      <img
+                        src={item.image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=100&h=100&fit=crop"}
+                        alt={item.title}
+                        className="w-12 h-12 rounded-lg object-cover shrink-0"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-foreground truncate">{item.title}</p>
+                        {item.address && <p className="text-xs text-muted-foreground">{item.address}</p>}
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="shrink-0 gap-1.5 rounded-lg"
+                        disabled={republishing === item.id}
+                        onClick={() => handleRepublish(item.id)}
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        {t("profile.republish")}
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* Delete account */}
             <div className="rounded-xl border border-destructive/30 p-4">
               <h2 className="font-semibold text-destructive mb-2 flex items-center gap-2">
