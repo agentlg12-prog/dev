@@ -5,9 +5,10 @@ import { useUserTokens } from "@/hooks/useUserTokens";
 import { useMyItems } from "@/hooks/useMyItems";
 import { useMyFavorites } from "@/hooks/useMyFavorites";
 import { useMyClaims } from "@/hooks/useMyClaims";
+import { useMyWithdrawnItems } from "@/hooks/useMyWithdrawnItems";
 import Header from "@/components/Header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2, Pencil } from "lucide-react";
+import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2, Pencil, RotateCcw, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -32,9 +33,11 @@ const Profile = () => {
   const { data: myItems = [] } = useMyItems();
   const { data: favorites = [] } = useMyFavorites();
   const { activeClaims, pastClaims, claimsOnMyItems } = useMyClaims();
+  const { data: withdrawnItems = [], refetch: refetchWithdrawn } = useMyWithdrawnItems();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [activeTab, setActiveTab] = useState("profile");
+  const [republishing, setRepublishing] = useState<string | null>(null);
 
   useEffect(() => {
     if (!loading && !user) navigate("/login");
@@ -56,6 +59,23 @@ const Profile = () => {
     } finally {
       setDeleting(false);
       setDeleteOpen(false);
+    }
+  };
+
+  const handleRepublish = async (itemId: string) => {
+    setRepublishing(itemId);
+    try {
+      const { error } = await supabase
+        .from("items")
+        .update({ status: "available", updated_at: new Date().toISOString() })
+        .eq("id", itemId);
+      if (error) throw error;
+      toast({ title: t("profile.republished") });
+      refetchWithdrawn();
+    } catch {
+      toast({ title: t("profile.republish_error"), variant: "destructive" });
+    } finally {
+      setRepublishing(null);
     }
   };
 
