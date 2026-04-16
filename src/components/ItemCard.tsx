@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { MapPin, Heart } from "lucide-react";
 import { getLocalCurrency } from "@/lib/currency";
 import { useItemLikes } from "@/hooks/useItemLikes";
@@ -11,13 +12,16 @@ interface ItemCardProps {
   title: string;
   distance: string;
   imageUrl: string;
+  userId?: string;
 }
 
-const ItemCard = ({ id, title, distance, imageUrl }: ItemCardProps) => {
+const ItemCard = ({ id, title, distance, imageUrl, userId }: ItemCardProps) => {
   const currency = getLocalCurrency();
   const { likesCount, isLiked, toggleLike } = useItemLikes(id);
   const { user } = useAuth();
   const navigate = useNavigate();
+
+  const isOwner = user && userId && user.id === userId;
 
   return (
     <div className="group cursor-pointer" onClick={() => navigate(`/item/${id}`)}>
@@ -49,18 +53,22 @@ const ItemCard = ({ id, title, distance, imageUrl }: ItemCardProps) => {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <span className="text-xs text-muted-foreground">{likesCount} ♥</span>
-          <Button
-            variant="claim"
-            size="sm"
-            className="rounded-lg text-xs gap-1.5"
-            onClick={(e) => {
-              e.stopPropagation();
-              navigate(`/item/${id}`);
-            }}
-          >
-            <img src={tokenIcon} alt="" width={16} height={16} className="w-4 h-4" />
-            Ritira ora
-          </Button>
+          {isOwner ? (
+            <Badge variant="secondary" className="text-xs">Tuo oggetto</Badge>
+          ) : (
+            <Button
+              variant="claim"
+              size="sm"
+              className="rounded-lg text-xs gap-1.5"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/item/${id}`);
+              }}
+            >
+              <img src={tokenIcon} alt="" width={16} height={16} className="w-4 h-4" />
+              Ritira ora
+            </Button>
+          )}
         </div>
       </div>
     </div>
