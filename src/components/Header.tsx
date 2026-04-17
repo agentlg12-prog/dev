@@ -57,6 +57,7 @@ const Header = () => {
             {t("nav.faq")}
           </a>
           <LanguageSwitcher />
+          {user && <NotificationBell />}
           {user ? (
             <>
               <Link to="/profile" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
