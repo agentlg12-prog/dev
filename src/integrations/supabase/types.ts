@@ -203,6 +203,45 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          actor_id: string | null
+          claim_id: string | null
+          content: string
+          created_at: string
+          id: string
+          item_id: string | null
+          link: string | null
+          read: boolean
+          type: string
+          user_id: string
+        }
+        Insert: {
+          actor_id?: string | null
+          claim_id?: string | null
+          content: string
+          created_at?: string
+          id?: string
+          item_id?: string | null
+          link?: string | null
+          read?: boolean
+          type: string
+          user_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          claim_id?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          item_id?: string | null
+          link?: string | null
+          read?: boolean
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_profiles: {
         Row: {
           city: string | null
