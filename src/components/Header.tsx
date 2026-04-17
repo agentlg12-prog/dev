@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate, Link } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import NotificationBell from "@/components/NotificationBell";
 import logoImg from "@/assets/logo.png";
 
 const Header = () => {
@@ -72,9 +73,12 @@ const Header = () => {
           )}
         </nav>
 
-        <button className="sm:hidden p-2 text-foreground" onClick={() => setMenuOpen(!menuOpen)}>
-          {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
+        <div className="sm:hidden flex items-center gap-1">
+          {user && <NotificationBell />}
+          <button className="p-2 text-foreground" onClick={() => setMenuOpen(!menuOpen)}>
+            {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
       </div>
 
       {menuOpen && (
