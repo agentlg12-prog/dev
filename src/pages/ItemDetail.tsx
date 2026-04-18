@@ -10,6 +10,7 @@ import { useClaimChat } from "@/hooks/useClaimChat";
 
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
+import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, type CarouselApi } from "@/components/ui/carousel";
 import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff } from "lucide-react";
 import {
   AlertDialog,
