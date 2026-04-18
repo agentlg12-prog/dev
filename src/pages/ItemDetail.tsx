@@ -164,9 +164,9 @@ const ItemDetail = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+      <main className="max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-6">
         {/* Back */}
-        <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground mb-4 text-sm">
+        <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground mb-2 sm:mb-4 text-xs sm:text-sm">
           <ArrowLeft className="w-4 h-4" />
           {t("nav.explore")}
         </button>
