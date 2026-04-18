@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Recycle, Trophy } from "lucide-react";
+import { Trophy, KeyRound } from "lucide-react";
 import { useI18n } from "@/i18n/I18nContext";
 import { useNavigate } from "react-router-dom";
 
@@ -9,10 +9,6 @@ const HeroSection = () => {
 
   return (
     <section className="py-12 sm:py-20 text-center px-4">
-      <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-accent text-accent-foreground rounded-full text-sm font-medium mb-6">
-        <Recycle className="w-4 h-4" />
-        {t("hero.badge")}
-      </div>
       <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-6 leading-tight">
         {t("hero.title1")}<br />
         {t("hero.title2")}<br />
@@ -39,14 +35,24 @@ const HeroSection = () => {
         </Button>
       </div>
 
-      {/* Challenge banner */}
-      <div className="max-w-md mx-auto mt-8 rounded-xl border border-primary/20 bg-primary/5 p-4 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
-          <Trophy className="w-5 h-5 text-primary" />
+      {/* Dual info banners */}
+      <div className="max-w-2xl mx-auto mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+            <Trophy className="w-5 h-5 text-primary" />
+          </div>
+          <p className="text-sm font-medium text-foreground text-left">
+            {t("hero.challenge_text")}
+          </p>
         </div>
-        <p className="text-sm font-medium text-foreground text-left">
-          {t("hero.challenge_text")}
-        </p>
+        <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+            <KeyRound className="w-5 h-5 text-primary" />
+          </div>
+          <p className="text-sm font-medium text-foreground text-left">
+            {t("hero.token_text")}
+          </p>
+        </div>
       </div>
     </section>
   );
