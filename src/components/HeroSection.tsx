@@ -22,16 +22,6 @@ const HeroSection = () => {
         {t("hero.subtitle")}
       </p>
 
-      {/* Challenge banner */}
-      <div className="max-w-md mx-auto mb-8 rounded-xl border border-primary/20 bg-primary/5 p-4 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
-          <Trophy className="w-5 h-5 text-primary" />
-        </div>
-        <p className="text-sm font-medium text-foreground text-left">
-          {t("hero.challenge_text")}
-        </p>
-      </div>
-
       <div className="flex flex-col sm:flex-row gap-4 justify-center">
         <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5" onClick={() => {
           const section = document.querySelector('[data-section="items"]');
@@ -47,6 +37,16 @@ const HeroSection = () => {
           <Trophy className="w-4 h-4" />
           {t("hero.cta_leaderboard")}
         </Button>
+      </div>
+
+      {/* Challenge banner */}
+      <div className="max-w-md mx-auto mt-8 rounded-xl border border-primary/20 bg-primary/5 p-4 flex items-center gap-3">
+        <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+          <Trophy className="w-5 h-5 text-primary" />
+        </div>
+        <p className="text-sm font-medium text-foreground text-left">
+          {t("hero.challenge_text")}
+        </p>
       </div>
     </section>
   );
