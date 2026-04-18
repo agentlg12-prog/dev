@@ -1,45 +1,39 @@
 
-## Sistema punteggio per città/nazione
+## Refactor profilo & classifica
 
-### Stato attuale
-- `user_profiles` ha già `points`, `city`, `display_name`
-- Punti assegnati: **+1** in `claim_item` (al proprietario quando qualcuno prenota)
-- Nessun punto su pubblicazione oggetto
-- Nessun punto su ritiro completato (`confirm_pickup`)
-- Classifica filtra solo per città, non per nazione
-- Manca campo `country` nei profili
+### Cambiamenti
 
-### Cambiamenti richiesti
+**1. Rimuovere città** ovunque
+- DB: drop colonna `city` da `user_profiles`
+- Hook: rimuovere `useAvailableCities`, scope solo "country"
+- Leaderboard: rimuovere toggle scope, chips per città, campo input città
+- CityLeaderboardStrip: già usa "country", ok (ma rinominare concettualmente)
 
-**1. Schema DB** (migration)
-- Aggiungere colonna `country` (text) a `user_profiles`
-- Modificare funzione `claim_item`: rimuovere `+1 punto` al proprietario (sostituito da +10 alla pubblicazione)
-- Modificare funzione `confirm_pickup`: assegnare **+100 punti** al proprietario dell'oggetto quando il ritiro viene confermato
-- Modificare funzione `cancel_claim`: rimuovere il `-1 punto` (non più necessario, dato che non si assegnano più punti alla prenotazione)
-- Creare trigger su `items` INSERT: assegnare **+10 punti** all'utente che pubblica (upsert su `user_profiles`)
+**2. Generazione automatica display_name**
+- Nuova util frontend `generateFunnyName()` (es: "HappyPanda42", "CleverFox17") — lista aggettivi + animali in inglese + numero
+- Al primo login (Profile o AuthContext o Leaderboard): se `user_profiles` non esiste o `display_name` è null → crea profilo con nome generato
+- Modificabile dal profilo (campo già esistente nel form)
 
-**2. Frontend**
-- `useLeaderboard`: aggiungere supporto filtro per `country` (oltre a city)
-- `Leaderboard.tsx`:
-  - Form setup profilo: aggiungere campo "Nazione" (oltre a città/nome)
-  - Aggiungere selettore vista: "Mia città" / "Nazione"
-  - Mostrare il punteggio personale (già presente nella card "my rank")
-  - Mostrare badge informativo: "+10 per ogni oggetto pubblicato · +100 per ogni ritiro completato"
-- `useLeaderboard` query: filtra per country quando in modalità nazionale
-- Nuovo hook/query `useAvailableCountries` analogo a `useAvailableCities`
+**3. Auto-detect nazione da geolocalizzazione**
+- Al primo login/setup: chiedere `navigator.geolocation`, poi reverse geocoding via API gratuita (es: BigDataCloud `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=X&longitude=Y` — no API key)
+- Salvare `country` automaticamente
+- Modificabile dal profilo
 
-**3. Traduzioni** (`translations.ts`)
-- Nuove chiavi: `leaderboard.country_placeholder`, `leaderboard.all_countries`, `leaderboard.view_city`, `leaderboard.view_country`, `leaderboard.points_info`, etc.
+**4. Profile page**
+- Aggiungere sezione "Profilo classifica" in `Profile.tsx` con: display_name (modificabile), country (modificabile), punti (read-only)
+- Rimuovere il setup form da `Leaderboard.tsx` (resta solo la visualizzazione)
 
-**4. Profilo esistenti**
-- Gli utenti già registrati dovranno aggiungere la nazione (il form `needsSetup` controllerà anche `!country`)
+**5. Leaderboard**
+- Solo classifica per nazione
+- Card "my rank" senza riferimenti città
+- Rimuovere toggle e form setup (gestito da Profile)
 
 ### File da modificare
-- Migration SQL (nuova)
-- `src/hooks/useLeaderboard.ts`
-- `src/pages/Leaderboard.tsx`
-- `src/i18n/translations.ts`
-- `src/components/CityLeaderboardStrip.tsx` (rinominare o aggiornare etichette)
-
-### Nota
-La classifica principale richiesta è **per nazione**; la vista per città resta come filtro secondario (utile e già implementato).
+- Migration: drop `user_profiles.city`
+- `src/lib/nameGenerator.ts` (nuovo)
+- `src/lib/geoCountry.ts` (nuovo) — funzione async che ritorna codice/nome paese
+- `src/hooks/useLeaderboard.ts` — semplifica
+- `src/pages/Leaderboard.tsx` — rimuove setup, scope, città
+- `src/pages/Profile.tsx` — aggiunge sezione profilo classifica con auto-init
+- `src/components/CityLeaderboardStrip.tsx` — rinomina/aggiorna labels (rimuove city display)
+- `src/i18n/translations.ts` — pulizia chiavi città, nuove chiavi profilo
