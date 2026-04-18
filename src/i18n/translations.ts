@@ -164,7 +164,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "nav.leaderboard": "Classifica",
     "leaderboard.badge": "Classifica",
     "leaderboard.title": "Scala la classifica e vinci Token! ",
-    "leaderboard.subtitle": "Pubblica oggetti per guadagnare punti. Diventa il Boss del Riciclo della tua città.",
+    "leaderboard.subtitle": "Pubblica oggetti per guadagnare punti. Diventa il <strong>Boss del Riciclo</strong> della tua città.",
     "leaderboard.points": "punti",
     "leaderboard.you": "tu",
     "leaderboard.all_cities": "Tutte le città",
