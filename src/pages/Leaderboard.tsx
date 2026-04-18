@@ -80,21 +80,6 @@ const Leaderboard = () => {
           </p>
         </div>
 
-        {/* CTA Banner */}
-        <div className="rounded-xl border border-primary/20 bg-gradient-to-r from-primary/10 to-primary/5 p-4 mb-6 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
-              <Star className="w-5 h-5 text-primary" />
-            </div>
-            <p className="text-sm font-medium text-foreground">
-              {t("leaderboard.cta_text")}
-            </p>
-          </div>
-          <Button size="sm" className="rounded-lg shrink-0" onClick={() => navigate("/publish")}>
-            {t("nav.publish")}
-          </Button>
-        </div>
-
         {/* Setup profile / edit city */}
         {user && (needsSetup || editingCity) && (
           <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 mb-6 space-y-3">
