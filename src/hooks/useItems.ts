@@ -7,6 +7,7 @@ export interface Item {
   title: string;
   description: string | null;
   image_url: string | null;
+  image_urls: string[] | null;
   address: string | null;
   latitude: number | null;
   longitude: number | null;
