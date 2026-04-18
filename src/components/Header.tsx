@@ -107,9 +107,11 @@ const Header = () => {
           <div className="flex items-center justify-between py-2">
             <LanguageSwitcher />
           </div>
-          <Button className="rounded-lg w-full" onClick={handleAuth}>
-            {user ? t("nav.logout") : t("nav.login")}
-          </Button>
+          {!user && (
+            <Button className="rounded-lg w-full" onClick={handleAuth}>
+              {t("nav.login")}
+            </Button>
+          )}
         </div>
       )}
     </header>
