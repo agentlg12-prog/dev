@@ -45,7 +45,7 @@ const HeroSection = () => {
         <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
           <img src={tokenIcon} alt="Token" width={20} height={20} className="w-5 h-5" />
         </div>
-        <p className="text-sm font-medium text-foreground whitespace-nowrap">
+        <p className="text-sm font-medium text-foreground sm:whitespace-nowrap">
           {t("hero.token_text")}
         </p>
       </button>
