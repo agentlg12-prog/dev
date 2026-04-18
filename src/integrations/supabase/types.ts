@@ -124,6 +124,7 @@ export type Database = {
           description: string | null
           id: string
           image_url: string | null
+          image_urls: string[] | null
           latitude: number | null
           longitude: number | null
           status: string
@@ -138,6 +139,7 @@ export type Database = {
           description?: string | null
           id?: string
           image_url?: string | null
+          image_urls?: string[] | null
           latitude?: number | null
           longitude?: number | null
           status?: string
@@ -152,6 +154,7 @@ export type Database = {
           description?: string | null
           id?: string
           image_url?: string | null
+          image_urls?: string[] | null
           latitude?: number | null
           longitude?: number | null
           status?: string
