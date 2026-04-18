@@ -164,9 +164,9 @@ const ItemDetail = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+      <main className="max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-6">
         {/* Back */}
-        <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground mb-4 text-sm">
+        <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground mb-2 sm:mb-4 text-xs sm:text-sm">
           <ArrowLeft className="w-4 h-4" />
           {t("nav.explore")}
         </button>
@@ -180,16 +180,16 @@ const ItemDetail = () => {
             ? item.image_urls
             : [item.image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop"];
           return (
-            <div className="relative mb-4">
+            <div className="relative mb-3">
               <Carousel setApi={setCarouselApi} opts={{ loop: images.length > 1 }} className="w-full">
                 <CarouselContent>
                   {images.map((url, idx) => (
                     <CarouselItem key={idx}>
-                      <div className="rounded-xl overflow-hidden bg-secondary max-h-[40vh] sm:max-h-[45vh] flex items-center justify-center">
+                      <div className="rounded-xl overflow-hidden bg-secondary h-[22vh] sm:h-[28vh] lg:h-[45vh] flex items-center justify-center">
                         <img
                           src={url}
                           alt={`${item.title} ${idx + 1}`}
-                          className="w-full h-auto max-h-[40vh] sm:max-h-[45vh] object-contain"
+                          className="w-full h-full object-contain"
                         />
                       </div>
                     </CarouselItem>
@@ -217,21 +217,21 @@ const ItemDetail = () => {
         })()}
 
         {/* Title + Like + Status */}
-        <div className="flex items-start justify-between gap-4 mb-3">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">{item.title}</h1>
+        <div className="flex items-start justify-between gap-3 mb-2 sm:mb-3">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-2xl font-bold text-foreground truncate">{item.title}</h1>
             {item.address && (
-              <p className="text-muted-foreground text-sm mt-1">{item.address}</p>
+              <p className="text-muted-foreground text-xs sm:text-sm mt-0.5 truncate">{item.address}</p>
             )}
             {item.description && (
-              <p className="text-foreground/80 mt-3">{item.description}</p>
+              <p className="hidden sm:block text-foreground/80 mt-3">{item.description}</p>
             )}
           </div>
           <button
             onClick={() => user ? toggleLike() : navigate("/login")}
             className="flex flex-col items-center gap-0.5 shrink-0 pt-1"
           >
-            <Heart className={`w-6 h-6 transition-colors ${isLiked ? "fill-destructive text-destructive" : "text-muted-foreground hover:text-destructive"}`} />
+            <Heart className={`w-5 h-5 sm:w-6 sm:h-6 transition-colors ${isLiked ? "fill-destructive text-destructive" : "text-muted-foreground hover:text-destructive"}`} />
             <span className="text-xs text-muted-foreground">{likesCount}</span>
           </button>
         </div>
@@ -346,7 +346,7 @@ const ItemDetail = () => {
                 {t("item.private_chat")}
               </h3>
             </div>
-            <div className="h-40 sm:h-48 overflow-y-auto p-3 space-y-2">
+            <div className="h-32 sm:h-48 overflow-y-auto p-3 space-y-2">
               {activeChat.messages.length === 0 && (
                 <p className="text-muted-foreground text-sm text-center py-8">{t("item.chat_empty")}</p>
               )}
