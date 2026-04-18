@@ -191,7 +191,7 @@ const ItemDetail = () => {
 
         {/* Claim / Status bar — hide entirely if owner with no claims */}
         {(!isOwner || isInNegotiation) && (
-        <div className="rounded-xl border border-border p-4 mb-6 space-y-3">
+        <div className="rounded-xl border border-border p-3 mb-4 space-y-2">
           {/* Info box: what happens when you exchange a token */}
           {!isOwner && !userClaim && !isUserClaimer && (
             <div className="space-y-2 bg-primary/5 rounded-lg p-3">
