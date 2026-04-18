@@ -10,7 +10,7 @@ const rankIcons = [
 ];
 
 const CityLeaderboardStrip = () => {
-  const { data: entries = [] } = useLeaderboard("country", "all");
+  const { data: entries = [] } = useLeaderboard("all");
   const { t } = useI18n();
   const navigate = useNavigate();
 
@@ -46,9 +46,9 @@ const CityLeaderboardStrip = () => {
             <span className="text-sm font-semibold text-foreground truncate max-w-full">
               {entry.display_name || t("leaderboard.anonymous")}
             </span>
-            {entry.city && (
+            {entry.country && (
               <span className="text-xs text-muted-foreground truncate max-w-full">
-                {entry.city}
+                {entry.country}
               </span>
             )}
           </div>

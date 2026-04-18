@@ -8,8 +8,10 @@ import { useMyClaims } from "@/hooks/useMyClaims";
 import { useMyWithdrawnItems } from "@/hooks/useMyWithdrawnItems";
 import Header from "@/components/Header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2, Pencil, RotateCcw, AlertTriangle, LogOut } from "lucide-react";
+import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2, Pencil, RotateCcw, AlertTriangle, LogOut, Trophy, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,6 +26,10 @@ import tokenIcon from "@/assets/logo.png";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import { useMyProfile } from "@/hooks/useLeaderboard";
+import { generateFunnyName } from "@/lib/nameGenerator";
+import { detectCountry } from "@/lib/geoCountry";
+import { useQueryClient } from "@tanstack/react-query";
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -39,9 +45,46 @@ const Profile = () => {
   const [activeTab, setActiveTab] = useState("profile");
   const [republishing, setRepublishing] = useState<string | null>(null);
 
+  const { data: myProfile, refetch: refetchProfile } = useMyProfile() as { data: any; refetch: () => void };
+  const queryClient = useQueryClient();
+  const [nameInput, setNameInput] = useState("");
+  const [countryInput, setCountryInput] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [detectingCountry, setDetectingCountry] = useState(false);
+
   useEffect(() => {
     if (!loading && !user) navigate("/login");
   }, [loading, user, navigate]);
+
+  // Auto-create profile on first login: funny name + geo-detected country
+  useEffect(() => {
+    if (!user || myProfile === undefined) return;
+    if (myProfile && myProfile.display_name && myProfile.country) return;
+
+    const init = async () => {
+      const display_name = myProfile?.display_name || generateFunnyName();
+      let country = myProfile?.country || null;
+      if (!country) {
+        country = await detectCountry();
+      }
+      await supabase.from("user_profiles").upsert(
+        { user_id: user.id, display_name, country },
+        { onConflict: "user_id" }
+      );
+      queryClient.invalidateQueries({ queryKey: ["my-profile"] });
+      queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
+      queryClient.invalidateQueries({ queryKey: ["leaderboard-countries"] });
+    };
+    init();
+  }, [user, myProfile, queryClient]);
+
+  // Sync inputs when profile loads
+  useEffect(() => {
+    if (myProfile) {
+      setNameInput(myProfile.display_name || "");
+      setCountryInput(myProfile.country || "");
+    }
+  }, [myProfile]);
 
   if (loading || !user) return null;
 
@@ -76,6 +119,44 @@ const Profile = () => {
       toast({ title: t("profile.republish_error"), variant: "destructive" });
     } finally {
       setRepublishing(null);
+    }
+  };
+
+  const handleSaveProfile = async () => {
+    if (!user) return;
+    setSavingProfile(true);
+    try {
+      const { error } = await supabase.from("user_profiles").upsert(
+        {
+          user_id: user.id,
+          display_name: nameInput.trim() || generateFunnyName(),
+          country: countryInput.trim() || null,
+        },
+        { onConflict: "user_id" }
+      );
+      if (error) throw error;
+      queryClient.invalidateQueries({ queryKey: ["my-profile"] });
+      queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
+      queryClient.invalidateQueries({ queryKey: ["leaderboard-countries"] });
+      toast({ title: t("profile.profile_saved") });
+    } catch {
+      toast({ title: t("profile.save_error"), variant: "destructive" });
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handleDetectCountry = async () => {
+    setDetectingCountry(true);
+    try {
+      const c = await detectCountry();
+      if (c) {
+        setCountryInput(c);
+      } else {
+        toast({ title: t("profile.country_not_found"), variant: "destructive" });
+      }
+    } finally {
+      setDetectingCountry(false);
     }
   };
 
@@ -138,6 +219,60 @@ const Profile = () => {
               </div>
               <Button variant="outline" size="sm" className="rounded-lg" onClick={() => navigate("/tokens")}>
                 {t("profile.buy_tokens")}
+              </Button>
+            </div>
+
+            {/* Leaderboard profile */}
+            <div className="rounded-xl border border-border p-4 space-y-3">
+              <h2 className="font-semibold text-foreground flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-primary" />
+                {t("profile.leaderboard_section")}
+              </h2>
+              <div className="flex items-center justify-between bg-secondary/50 rounded-lg px-3 py-2">
+                <span className="text-sm text-muted-foreground">{t("profile.points")}</span>
+                <span className="text-2xl font-bold text-foreground">{myProfile?.points ?? 0}</span>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="display_name" className="text-xs">{t("profile.display_name")}</Label>
+                <Input
+                  id="display_name"
+                  value={nameInput}
+                  onChange={(e) => setNameInput(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="country" className="text-xs">{t("profile.country")}</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="country"
+                    value={countryInput}
+                    onChange={(e) => setCountryInput(e.target.value)}
+                    className="flex-1"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="rounded-lg gap-1.5 shrink-0"
+                    onClick={handleDetectCountry}
+                    disabled={detectingCountry}
+                  >
+                    <MapPin className="w-3.5 h-3.5" />
+                    {detectingCountry ? t("profile.detecting") : t("profile.detect_country")}
+                  </Button>
+                </div>
+              </div>
+              <Button
+                size="sm"
+                className="rounded-lg w-full sm:w-auto"
+                onClick={handleSaveProfile}
+                disabled={
+                  savingProfile ||
+                  (nameInput === (myProfile?.display_name || "") &&
+                    countryInput === (myProfile?.country || ""))
+                }
+              >
+                {savingProfile ? "..." : t("profile.save")}
               </Button>
             </div>
 
