@@ -60,7 +60,17 @@ const ItemDetail = () => {
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const [pickupConfirmOpen, setPickupConfirmOpen] = useState(false);
   const [cancelType, setCancelType] = useState<"owner" | "claimer">("owner");
+  const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
+  const [currentSlide, setCurrentSlide] = useState(0);
   const chatEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!carouselApi) return;
+    const onSelect = () => setCurrentSlide(carouselApi.selectedScrollSnap());
+    onSelect();
+    carouselApi.on("select", onSelect);
+    return () => { carouselApi.off("select", onSelect); };
+  }, [carouselApi]);
 
   const isOwner = user?.id === item?.user_id;
 
