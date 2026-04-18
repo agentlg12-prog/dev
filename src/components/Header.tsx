@@ -59,16 +59,10 @@ const Header = () => {
           <LanguageSwitcher />
           {user && <NotificationBell />}
           {user ? (
-            <>
-              <Link to="/profile" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
-                <UserCircle className="w-4 h-4" />
-                {t("nav.profile")}
-              </Link>
-              <Button variant="ghost" size="sm" onClick={handleAuth} className="gap-1.5">
-                <LogOut className="w-4 h-4" />
-                {t("nav.logout")}
-              </Button>
-            </>
+            <Link to="/profile" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+              <UserCircle className="w-4 h-4" />
+              {t("nav.profile")}
+            </Link>
           ) : (
             <Button size="default" className="rounded-lg" onClick={handleAuth}>{t("nav.login")}</Button>
           )}
