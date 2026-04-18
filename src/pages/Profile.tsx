@@ -8,7 +8,7 @@ import { useMyClaims } from "@/hooks/useMyClaims";
 import { useMyWithdrawnItems } from "@/hooks/useMyWithdrawnItems";
 import Header from "@/components/Header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2, Pencil, RotateCcw, AlertTriangle } from "lucide-react";
+import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2, Pencil, RotateCcw, AlertTriangle, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -27,7 +27,7 @@ import { toast } from "@/hooks/use-toast";
 
 const Profile = () => {
   const navigate = useNavigate();
-  const { user, loading } = useAuth();
+  const { user, loading, signOut } = useAuth();
   const { t } = useI18n();
   const { balance } = useUserTokens();
   const { data: myItems = [] } = useMyItems();
@@ -113,6 +113,18 @@ const Profile = () => {
                   <p className="text-sm text-muted-foreground">{user.email}</p>
                 </div>
               </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-lg gap-1.5 w-full sm:w-auto"
+                onClick={async () => {
+                  await signOut();
+                  navigate("/");
+                }}
+              >
+                <LogOut className="w-4 h-4" />
+                {t("nav.logout")}
+              </Button>
             </div>
 
             {/* Token balance */}
