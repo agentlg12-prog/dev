@@ -245,6 +245,7 @@ export type Database = {
       user_profiles: {
         Row: {
           city: string | null
+          country: string | null
           created_at: string
           display_name: string | null
           id: string
@@ -254,6 +255,7 @@ export type Database = {
         }
         Insert: {
           city?: string | null
+          country?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
@@ -263,6 +265,7 @@ export type Database = {
         }
         Update: {
           city?: string | null
+          country?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
