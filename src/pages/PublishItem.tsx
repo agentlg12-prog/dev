@@ -25,8 +25,9 @@ const PublishItem = () => {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("altro");
   const [address, setAddress] = useState("");
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  const [existingUrls, setExistingUrls] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [loadingItem, setLoadingItem] = useState(false);
 
@@ -56,7 +57,11 @@ const PublishItem = () => {
         setDescription(data.description || "");
         setCategory(data.category || "altro");
         setAddress(data.address || "");
-        if (data.image_url) setImagePreview(data.image_url);
+        const urls: string[] = (data as any).image_urls && (data as any).image_urls.length > 0
+          ? (data as any).image_urls
+          : (data.image_url ? [data.image_url] : []);
+        setExistingUrls(urls);
+        setImagePreviews(urls);
         setLoadingItem(false);
       });
   }, [editId, user]);
@@ -66,14 +71,32 @@ const PublishItem = () => {
   }
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error(t("publish.image_too_large"));
-      return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    const valid: File[] = [];
+    for (const file of files) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error(t("publish.image_too_large"));
+        continue;
+      }
+      valid.push(file);
     }
-    setImageFile(file);
-    setImagePreview(URL.createObjectURL(file));
+    if (valid.length === 0) return;
+    setImageFiles((prev) => [...prev, ...valid]);
+    setImagePreviews((prev) => [...prev, ...valid.map((f) => URL.createObjectURL(f))]);
+    e.target.value = "";
+  };
+
+  const removeImage = (idx: number) => {
+    const url = imagePreviews[idx];
+    setImagePreviews((prev) => prev.filter((_, i) => i !== idx));
+    if (existingUrls.includes(url)) {
+      setExistingUrls((prev) => prev.filter((u) => u !== url));
+    } else {
+      // It's a local preview; find corresponding file index by counting non-existing previews
+      const localIdx = imagePreviews.slice(0, idx).filter((u) => !existingUrls.includes(u)).length;
+      setImageFiles((prev) => prev.filter((_, i) => i !== localIdx));
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -85,20 +108,28 @@ const PublishItem = () => {
 
     setSubmitting(true);
     try {
-      let imageUrl: string | null = imagePreview;
-
-      if (imageFile) {
-        const ext = imageFile.name.split(".").pop();
-        const path = `${user.id}/${Date.now()}.${ext}`;
+      const uploadedUrls: string[] = [];
+      for (const file of imageFiles) {
+        const ext = file.name.split(".").pop();
+        const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
         const { error: uploadError } = await supabase.storage
           .from("item-images")
-          .upload(path, imageFile);
+          .upload(path, file);
         if (uploadError) throw uploadError;
+        const { data: urlData } = supabase.storage.from("item-images").getPublicUrl(path);
+        uploadedUrls.push(urlData.publicUrl);
+      }
 
-        const { data: urlData } = supabase.storage
-          .from("item-images")
-          .getPublicUrl(path);
-        imageUrl = urlData.publicUrl;
+      // Preserve order from previews: existing URLs in the order they appear, plus new uploads in order
+      const finalUrls: string[] = [];
+      let uploadIdx = 0;
+      for (const url of imagePreviews) {
+        if (existingUrls.includes(url)) {
+          finalUrls.push(url);
+        } else {
+          if (uploadedUrls[uploadIdx]) finalUrls.push(uploadedUrls[uploadIdx]);
+          uploadIdx++;
+        }
       }
 
       const itemData = {
@@ -106,7 +137,8 @@ const PublishItem = () => {
         description: description.trim().slice(0, 2000) || null,
         category,
         address: address.trim().slice(0, 500) || null,
-        image_url: imageUrl,
+        image_url: finalUrls[0] || null,
+        image_urls: finalUrls.length > 0 ? finalUrls : null,
       };
 
       if (editId) {
@@ -147,31 +179,42 @@ const PublishItem = () => {
           {/* Photo */}
           <div>
             <Label className="mb-2 block">{t("publish.photo")}</Label>
-            {imagePreview ? (
-              <div className="relative w-full h-48 rounded-lg overflow-hidden border border-border">
-                <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
-                <button
-                  type="button"
-                  onClick={() => { setImageFile(null); setImagePreview(null); }}
-                  className="absolute top-2 right-2 bg-background/80 rounded-full p-1 text-foreground hover:bg-background transition-colors"
-                >
-                  ✕
-                </button>
-              </div>
-            ) : (
-              <div className="flex gap-3">
-                <label className="flex-1 flex flex-col items-center justify-center h-36 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 transition-colors bg-muted/30">
-                  <Camera className="w-7 h-7 text-muted-foreground mb-1" />
-                  <span className="text-xs text-muted-foreground">{t("publish.take_photo")}</span>
-                  <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleImageChange} />
-                </label>
-                <label className="flex-1 flex flex-col items-center justify-center h-36 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 transition-colors bg-muted/30">
-                  <ImagePlus className="w-7 h-7 text-muted-foreground mb-1" />
-                  <span className="text-xs text-muted-foreground">{t("publish.from_gallery")}</span>
-                  <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
-                </label>
+
+            {imagePreviews.length > 0 && (
+              <div className="grid grid-cols-3 gap-2 mb-3">
+                {imagePreviews.map((url, idx) => (
+                  <div key={url + idx} className="relative aspect-square rounded-lg overflow-hidden border border-border bg-muted">
+                    <img src={url} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
+                    {idx === 0 && (
+                      <span className="absolute bottom-1 left-1 bg-primary text-primary-foreground text-[10px] font-medium px-1.5 py-0.5 rounded">
+                        1
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => removeImage(idx)}
+                      className="absolute top-1 right-1 bg-background/80 rounded-full p-0.5 text-foreground hover:bg-background transition-colors"
+                      aria-label="Remove image"
+                    >
+                      <span className="block w-4 h-4 text-xs leading-4 text-center">✕</span>
+                    </button>
+                  </div>
+                ))}
               </div>
             )}
+
+            <div className="flex gap-3">
+              <label className="flex-1 flex flex-col items-center justify-center h-28 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 transition-colors bg-muted/30">
+                <Camera className="w-6 h-6 text-muted-foreground mb-1" />
+                <span className="text-xs text-muted-foreground">{t("publish.take_photo")}</span>
+                <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleImageChange} />
+              </label>
+              <label className="flex-1 flex flex-col items-center justify-center h-28 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 transition-colors bg-muted/30">
+                <ImagePlus className="w-6 h-6 text-muted-foreground mb-1" />
+                <span className="text-xs text-muted-foreground">{t("publish.from_gallery")}</span>
+                <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageChange} />
+              </label>
+            </div>
           </div>
 
           {/* Title */}
