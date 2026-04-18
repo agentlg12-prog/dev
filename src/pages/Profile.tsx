@@ -27,7 +27,7 @@ import { toast } from "@/hooks/use-toast";
 
 const Profile = () => {
   const navigate = useNavigate();
-  const { user, loading } = useAuth();
+  const { user, loading, signOut } = useAuth();
   const { t } = useI18n();
   const { balance } = useUserTokens();
   const { data: myItems = [] } = useMyItems();
