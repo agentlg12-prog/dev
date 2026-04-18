@@ -98,7 +98,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "shop.info1": "I Token servono per sbloccare e ritirare gli oggetti sul marketplace.",
     "shop.info2": "Se il ritiro non va a buon fine, il Token viene rimborsato.",
     "shop.info3": "Un terzo del ricavato viene donato a progetti ecosostenibili. 🌱",
-    "publish.title": "Pubblica oggetti, scala la classifica della tua città e vinci token!",
+    "publish.title": "Pubblica. Guadagna punti. Vinci Token!",
     "publish.points_info": "+10 punti pubblicando · +25 al ritiro 🏆",
     "publish.photo": "Foto",
     "publish.add_photo": "Aggiungi una foto",

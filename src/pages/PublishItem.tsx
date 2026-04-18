@@ -139,7 +139,7 @@ const PublishItem = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="max-w-lg mx-auto px-4 py-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-6 leading-tight">
+        <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-6 leading-tight text-center">
           {editId ? t("publish.edit_title") : t("publish.title")}
         </h1>
 
