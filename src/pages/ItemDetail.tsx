@@ -345,15 +345,14 @@ const ItemDetail = () => {
 
         {/* Public Q&A — hidden for claimer/owner with active claim */}
         {!showChat && (
-        <div className="rounded-xl border border-border mb-6">
-          <div className="border-b border-border px-4 py-3">
-            <h3 className="font-semibold text-foreground flex items-center gap-2">
+        <div className="rounded-xl border border-border mb-4">
+          <div className="border-b border-border px-4 py-2">
+            <h3 className="font-semibold text-foreground flex items-center gap-2 text-sm">
               <MessageCircle className="w-4 h-4" />
               {t("item.qa_title")}
             </h3>
-            <p className="text-xs text-muted-foreground mt-1">{t("item.qa_desc")}</p>
           </div>
-          <div className="p-4 space-y-4">
+          <div className="p-3 space-y-3">
             {/* Frozen state for other users when item is in negotiation */}
             {isInNegotiation && !isOwner && !isUserClaimer ? (
               <div className="space-y-3">
