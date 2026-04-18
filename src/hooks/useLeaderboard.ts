@@ -5,22 +5,29 @@ export interface LeaderboardEntry {
   user_id: string;
   display_name: string | null;
   city: string | null;
+  country: string | null;
   points: number;
 }
 
-export function useLeaderboard(city?: string) {
+export type LeaderboardScope = "country" | "city";
+
+export function useLeaderboard(scope: LeaderboardScope = "country", filter?: string) {
   return useQuery({
-    queryKey: ["leaderboard", city],
+    queryKey: ["leaderboard", scope, filter],
     queryFn: async () => {
       let query = supabase
         .from("user_profiles")
-        .select("user_id, display_name, city, points")
+        .select("user_id, display_name, city, country, points")
         .gt("points", 0)
         .order("points", { ascending: false })
         .limit(50);
 
-      if (city && city !== "all") {
-        query = query.eq("city", city);
+      if (filter && filter !== "all") {
+        if (scope === "city") {
+          query = query.eq("city", filter);
+        } else {
+          query = query.eq("country", filter);
+        }
       }
 
       const { data, error } = await query;
@@ -43,6 +50,23 @@ export function useAvailableCities() {
       if (error) throw error;
       const cities = [...new Set((data || []).map((d) => d.city).filter(Boolean))] as string[];
       return cities.sort();
+    },
+  });
+}
+
+export function useAvailableCountries() {
+  return useQuery({
+    queryKey: ["leaderboard-countries"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("user_profiles")
+        .select("country")
+        .not("country", "is", null)
+        .gt("points", 0);
+
+      if (error) throw error;
+      const countries = [...new Set((data || []).map((d: any) => d.country).filter(Boolean))] as string[];
+      return countries.sort();
     },
   });
 }

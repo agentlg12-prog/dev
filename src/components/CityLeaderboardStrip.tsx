@@ -10,7 +10,7 @@ const rankIcons = [
 ];
 
 const CityLeaderboardStrip = () => {
-  const { data: entries = [] } = useLeaderboard();
+  const { data: entries = [] } = useLeaderboard("country", "all");
   const { t } = useI18n();
   const navigate = useNavigate();
 
