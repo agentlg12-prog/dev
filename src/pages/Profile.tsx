@@ -222,6 +222,60 @@ const Profile = () => {
               </Button>
             </div>
 
+            {/* Leaderboard profile */}
+            <div className="rounded-xl border border-border p-4 space-y-3">
+              <h2 className="font-semibold text-foreground flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-primary" />
+                {t("profile.leaderboard_section")}
+              </h2>
+              <div className="flex items-center justify-between bg-secondary/50 rounded-lg px-3 py-2">
+                <span className="text-sm text-muted-foreground">{t("profile.points")}</span>
+                <span className="text-2xl font-bold text-foreground">{myProfile?.points ?? 0}</span>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="display_name" className="text-xs">{t("profile.display_name")}</Label>
+                <Input
+                  id="display_name"
+                  value={nameInput}
+                  onChange={(e) => setNameInput(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="country" className="text-xs">{t("profile.country")}</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="country"
+                    value={countryInput}
+                    onChange={(e) => setCountryInput(e.target.value)}
+                    className="flex-1"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="rounded-lg gap-1.5 shrink-0"
+                    onClick={handleDetectCountry}
+                    disabled={detectingCountry}
+                  >
+                    <MapPin className="w-3.5 h-3.5" />
+                    {detectingCountry ? t("profile.detecting") : t("profile.detect_country")}
+                  </Button>
+                </div>
+              </div>
+              <Button
+                size="sm"
+                className="rounded-lg w-full sm:w-auto"
+                onClick={handleSaveProfile}
+                disabled={
+                  savingProfile ||
+                  (nameInput === (myProfile?.display_name || "") &&
+                    countryInput === (myProfile?.country || ""))
+                }
+              >
+                {savingProfile ? "..." : t("profile.profile_saved").replace("!", "").replace("¡", "")}
+              </Button>
+            </div>
+
             {/* Stats */}
             <div className="grid grid-cols-3 gap-3">
               <div
