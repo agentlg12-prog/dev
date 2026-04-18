@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Camera, ImagePlus, Loader2 } from "lucide-react";
+import { Camera, ImagePlus, Loader2, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import Header from "@/components/Header";
 
@@ -139,9 +139,20 @@ const PublishItem = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="max-w-lg mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold text-foreground mb-6">
+        <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-4 leading-tight">
           {editId ? t("publish.edit_title") : t("publish.title")}
         </h1>
+
+        {!editId && (
+          <div className="mb-6 rounded-xl border border-primary/20 bg-primary/5 p-4 flex items-start gap-3">
+            <div className="w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+              <Trophy className="w-4 h-4 text-primary" />
+            </div>
+            <p className="text-sm text-foreground text-left">
+              {t("publish.points_info")}
+            </p>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Photo */}
