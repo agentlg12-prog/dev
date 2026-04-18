@@ -122,6 +122,44 @@ const Profile = () => {
     }
   };
 
+  const handleSaveProfile = async () => {
+    if (!user) return;
+    setSavingProfile(true);
+    try {
+      const { error } = await supabase.from("user_profiles").upsert(
+        {
+          user_id: user.id,
+          display_name: nameInput.trim() || generateFunnyName(),
+          country: countryInput.trim() || null,
+        },
+        { onConflict: "user_id" }
+      );
+      if (error) throw error;
+      queryClient.invalidateQueries({ queryKey: ["my-profile"] });
+      queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
+      queryClient.invalidateQueries({ queryKey: ["leaderboard-countries"] });
+      toast({ title: t("profile.profile_saved") });
+    } catch {
+      toast({ title: t("profile.save_error"), variant: "destructive" });
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handleDetectCountry = async () => {
+    setDetectingCountry(true);
+    try {
+      const c = await detectCountry();
+      if (c) {
+        setCountryInput(c);
+      } else {
+        toast({ title: t("profile.country_not_found"), variant: "destructive" });
+      }
+    } finally {
+      setDetectingCountry(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
