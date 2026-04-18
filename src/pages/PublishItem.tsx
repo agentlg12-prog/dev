@@ -144,14 +144,9 @@ const PublishItem = () => {
         </h1>
 
         {!editId && (
-          <div className="mb-6 rounded-xl border border-primary/20 bg-primary/5 p-4 flex items-start gap-3">
-            <div className="w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
-              <Trophy className="w-4 h-4 text-primary" />
-            </div>
-            <p className="text-sm text-foreground text-left">
-              {t("publish.points_info")}
-            </p>
-          </div>
+          <p className="mb-6 text-sm text-muted-foreground text-center">
+            {t("publish.points_info")}
+          </p>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
