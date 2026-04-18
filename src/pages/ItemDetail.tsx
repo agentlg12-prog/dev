@@ -160,17 +160,17 @@ const ItemDetail = () => {
           {t("nav.explore")}
         </button>
 
-        {/* Image */}
-        <div className="aspect-[4/3] rounded-xl overflow-hidden mb-6 bg-secondary">
+        {/* Image — compact to keep unlock + chat above the fold */}
+        <div className="rounded-xl overflow-hidden mb-4 bg-secondary max-h-[40vh] sm:max-h-[45vh] flex items-center justify-center">
           <img
             src={item.image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop"}
             alt={item.title}
-            className="w-full h-full object-cover"
+            className="w-full h-auto max-h-[40vh] sm:max-h-[45vh] object-contain"
           />
         </div>
 
         {/* Title + Like + Status */}
-        <div className="flex items-start justify-between gap-4 mb-4">
+        <div className="flex items-start justify-between gap-4 mb-3">
           <div>
             <h1 className="text-2xl font-bold text-foreground">{item.title}</h1>
             {item.address && (
