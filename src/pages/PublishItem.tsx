@@ -139,15 +139,9 @@ const PublishItem = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="max-w-lg mx-auto px-4 py-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-4 leading-tight">
+        <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-6 leading-tight">
           {editId ? t("publish.edit_title") : t("publish.title")}
         </h1>
-
-        {!editId && (
-          <p className="mb-6 text-sm text-muted-foreground text-center">
-            {t("publish.points_info")}
-          </p>
-        )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Photo */}
