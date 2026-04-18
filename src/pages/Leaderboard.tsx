@@ -75,7 +75,7 @@ const Leaderboard = () => {
           <h1 className="text-3xl sm:text-4xl font-bold text-foreground">
             {t("leaderboard.title")}
           </h1>
-          <p className="text-muted-foreground mt-2 text-sm">
+          <p className="text-sm mt-2">
             {t("leaderboard.subtitle")}
           </p>
         </div>
