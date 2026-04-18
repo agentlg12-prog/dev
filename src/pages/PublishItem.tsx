@@ -57,7 +57,11 @@ const PublishItem = () => {
         setDescription(data.description || "");
         setCategory(data.category || "altro");
         setAddress(data.address || "");
-        if (data.image_url) setImagePreview(data.image_url);
+        const urls: string[] = (data as any).image_urls && (data as any).image_urls.length > 0
+          ? (data as any).image_urls
+          : (data.image_url ? [data.image_url] : []);
+        setExistingUrls(urls);
+        setImagePreviews(urls);
         setLoadingItem(false);
       });
   }, [editId, user]);
