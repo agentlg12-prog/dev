@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { Trophy, KeyRound } from "lucide-react";
+import { Trophy } from "lucide-react";
+import tokenIcon from "@/assets/logo.png";
 import { useI18n } from "@/i18n/I18nContext";
 import { useNavigate } from "react-router-dom";
 
@@ -38,7 +39,7 @@ const HeroSection = () => {
       {/* Token info banner */}
       <div className="max-w-md mx-auto mt-8 rounded-xl border border-primary/20 bg-primary/5 p-4 flex items-center gap-3">
         <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
-          <KeyRound className="w-5 h-5 text-primary" />
+          <img src={tokenIcon} alt="Token" width={20} height={20} className="w-5 h-5" />
         </div>
         <p className="text-sm font-medium text-foreground text-left">
           {t("hero.token_text")}
