@@ -179,31 +179,42 @@ const PublishItem = () => {
           {/* Photo */}
           <div>
             <Label className="mb-2 block">{t("publish.photo")}</Label>
-            {imagePreview ? (
-              <div className="relative w-full h-48 rounded-lg overflow-hidden border border-border">
-                <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
-                <button
-                  type="button"
-                  onClick={() => { setImageFile(null); setImagePreview(null); }}
-                  className="absolute top-2 right-2 bg-background/80 rounded-full p-1 text-foreground hover:bg-background transition-colors"
-                >
-                  ✕
-                </button>
-              </div>
-            ) : (
-              <div className="flex gap-3">
-                <label className="flex-1 flex flex-col items-center justify-center h-36 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 transition-colors bg-muted/30">
-                  <Camera className="w-7 h-7 text-muted-foreground mb-1" />
-                  <span className="text-xs text-muted-foreground">{t("publish.take_photo")}</span>
-                  <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleImageChange} />
-                </label>
-                <label className="flex-1 flex flex-col items-center justify-center h-36 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 transition-colors bg-muted/30">
-                  <ImagePlus className="w-7 h-7 text-muted-foreground mb-1" />
-                  <span className="text-xs text-muted-foreground">{t("publish.from_gallery")}</span>
-                  <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
-                </label>
+
+            {imagePreviews.length > 0 && (
+              <div className="grid grid-cols-3 gap-2 mb-3">
+                {imagePreviews.map((url, idx) => (
+                  <div key={url + idx} className="relative aspect-square rounded-lg overflow-hidden border border-border bg-muted">
+                    <img src={url} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
+                    {idx === 0 && (
+                      <span className="absolute bottom-1 left-1 bg-primary text-primary-foreground text-[10px] font-medium px-1.5 py-0.5 rounded">
+                        1
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => removeImage(idx)}
+                      className="absolute top-1 right-1 bg-background/80 rounded-full p-0.5 text-foreground hover:bg-background transition-colors"
+                      aria-label="Remove image"
+                    >
+                      <span className="block w-4 h-4 text-xs leading-4 text-center">✕</span>
+                    </button>
+                  </div>
+                ))}
               </div>
             )}
+
+            <div className="flex gap-3">
+              <label className="flex-1 flex flex-col items-center justify-center h-28 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 transition-colors bg-muted/30">
+                <Camera className="w-6 h-6 text-muted-foreground mb-1" />
+                <span className="text-xs text-muted-foreground">{t("publish.take_photo")}</span>
+                <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleImageChange} />
+              </label>
+              <label className="flex-1 flex flex-col items-center justify-center h-28 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 transition-colors bg-muted/30">
+                <ImagePlus className="w-6 h-6 text-muted-foreground mb-1" />
+                <span className="text-xs text-muted-foreground">{t("publish.from_gallery")}</span>
+                <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageChange} />
+              </label>
+            </div>
           </div>
 
           {/* Title */}
