@@ -346,7 +346,7 @@ const ItemDetail = () => {
                 {t("item.private_chat")}
               </h3>
             </div>
-            <div className="h-40 sm:h-48 overflow-y-auto p-3 space-y-2">
+            <div className="h-32 sm:h-48 overflow-y-auto p-3 space-y-2">
               {activeChat.messages.length === 0 && (
                 <p className="text-muted-foreground text-sm text-center py-8">{t("item.chat_empty")}</p>
               )}
