@@ -75,9 +75,7 @@ const Leaderboard = () => {
           <h1 className="text-3xl sm:text-4xl font-bold text-foreground">
             {t("leaderboard.title")}
           </h1>
-          <p className="text-sm my-[10px]">
-            {t("leaderboard.subtitle")}
-          </p>
+          <p className="text-sm my-[10px]" dangerouslySetInnerHTML={{ __html: t("leaderboard.subtitle") }} />
         </div>
 
         {/* Setup profile / edit city */}
