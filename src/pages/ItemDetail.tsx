@@ -498,6 +498,8 @@ const ItemDetail = () => {
           </div>
         </div>
         )}
+        </div>
+        </div>
       </main>
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
