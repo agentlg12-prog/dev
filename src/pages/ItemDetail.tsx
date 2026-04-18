@@ -235,8 +235,9 @@ const ItemDetail = () => {
             <span className="text-xs text-muted-foreground">{likesCount}</span>
           </button>
         </div>
+        </div>
+        <div>
 
-        {/* Claim / Status bar — hide entirely if owner with no claims */}
         {(!isOwner || isInNegotiation) && (
         <div className="rounded-xl border border-border p-3 mb-4 space-y-2">
           {/* Info box: what happens when you exchange a token */}
