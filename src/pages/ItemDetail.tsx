@@ -108,7 +108,7 @@ const ItemDetail = () => {
 
   const handleClaim = () => {
     if (!user) {
-      navigate("/login");
+      navigate("/tokens");
       return;
     }
     setConfirmOpen(true);
