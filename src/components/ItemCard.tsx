@@ -57,9 +57,9 @@ const ItemCard = ({ id, title, distance, imageUrl, userId }: ItemCardProps) => {
             <Badge variant="secondary" className="text-xs">Tuo oggetto</Badge>
           ) : (
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
-              className="rounded-lg text-xs gap-1 h-8 px-2 text-primary hover:text-primary"
+              className="rounded-lg text-xs gap-1 h-8 px-2 bg-transparent border-primary/40 text-primary hover:bg-primary/10 hover:text-primary"
               onClick={(e) => {
                 e.stopPropagation();
                 navigate(`/item/${id}`);
