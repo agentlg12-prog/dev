@@ -160,17 +160,17 @@ const ItemDetail = () => {
           {t("nav.explore")}
         </button>
 
-        {/* Image */}
-        <div className="aspect-[4/3] rounded-xl overflow-hidden mb-6 bg-secondary">
+        {/* Image — compact to keep unlock + chat above the fold */}
+        <div className="rounded-xl overflow-hidden mb-4 bg-secondary max-h-[40vh] sm:max-h-[45vh] flex items-center justify-center">
           <img
             src={item.image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop"}
             alt={item.title}
-            className="w-full h-full object-cover"
+            className="w-full h-auto max-h-[40vh] sm:max-h-[45vh] object-contain"
           />
         </div>
 
         {/* Title + Like + Status */}
-        <div className="flex items-start justify-between gap-4 mb-4">
+        <div className="flex items-start justify-between gap-4 mb-3">
           <div>
             <h1 className="text-2xl font-bold text-foreground">{item.title}</h1>
             {item.address && (
@@ -191,7 +191,7 @@ const ItemDetail = () => {
 
         {/* Claim / Status bar — hide entirely if owner with no claims */}
         {(!isOwner || isInNegotiation) && (
-        <div className="rounded-xl border border-border p-4 mb-6 space-y-3">
+        <div className="rounded-xl border border-border p-3 mb-4 space-y-2">
           {/* Info box: what happens when you exchange a token */}
           {!isOwner && !userClaim && !isUserClaimer && (
             <div className="space-y-2 bg-primary/5 rounded-lg p-3">
@@ -291,15 +291,14 @@ const ItemDetail = () => {
 
         {/* Private Chat (always visible for claimer + owner when claim active) */}
         {showChat && (
-          <div className="rounded-xl border border-border mb-6">
-          <div className="border-b border-border px-4 py-3">
-              <h3 className="font-semibold text-foreground flex items-center gap-2">
+          <div className="rounded-xl border border-border mb-4">
+          <div className="border-b border-border px-4 py-2">
+              <h3 className="font-semibold text-foreground flex items-center gap-2 text-sm">
                 <Lock className="w-4 h-4" />
                 {t("item.private_chat")}
               </h3>
-              <p className="text-xs text-muted-foreground mt-1">{t("item.private_chat_desc")}</p>
             </div>
-            <div className="h-64 overflow-y-auto p-4 space-y-3">
+            <div className="h-40 sm:h-48 overflow-y-auto p-3 space-y-2">
               {activeChat.messages.length === 0 && (
                 <p className="text-muted-foreground text-sm text-center py-8">{t("item.chat_empty")}</p>
               )}
@@ -346,15 +345,14 @@ const ItemDetail = () => {
 
         {/* Public Q&A — hidden for claimer/owner with active claim */}
         {!showChat && (
-        <div className="rounded-xl border border-border mb-6">
-          <div className="border-b border-border px-4 py-3">
-            <h3 className="font-semibold text-foreground flex items-center gap-2">
+        <div className="rounded-xl border border-border mb-4">
+          <div className="border-b border-border px-4 py-2">
+            <h3 className="font-semibold text-foreground flex items-center gap-2 text-sm">
               <MessageCircle className="w-4 h-4" />
               {t("item.qa_title")}
             </h3>
-            <p className="text-xs text-muted-foreground mt-1">{t("item.qa_desc")}</p>
           </div>
-          <div className="p-4 space-y-4">
+          <div className="p-3 space-y-3">
             {/* Frozen state for other users when item is in negotiation */}
             {isInNegotiation && !isOwner && !isUserClaimer ? (
               <div className="space-y-3">
