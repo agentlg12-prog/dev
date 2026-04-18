@@ -45,9 +45,46 @@ const Profile = () => {
   const [activeTab, setActiveTab] = useState("profile");
   const [republishing, setRepublishing] = useState<string | null>(null);
 
+  const { data: myProfile, refetch: refetchProfile } = useMyProfile() as { data: any; refetch: () => void };
+  const queryClient = useQueryClient();
+  const [nameInput, setNameInput] = useState("");
+  const [countryInput, setCountryInput] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [detectingCountry, setDetectingCountry] = useState(false);
+
   useEffect(() => {
     if (!loading && !user) navigate("/login");
   }, [loading, user, navigate]);
+
+  // Auto-create profile on first login: funny name + geo-detected country
+  useEffect(() => {
+    if (!user || myProfile === undefined) return;
+    if (myProfile && myProfile.display_name && myProfile.country) return;
+
+    const init = async () => {
+      const display_name = myProfile?.display_name || generateFunnyName();
+      let country = myProfile?.country || null;
+      if (!country) {
+        country = await detectCountry();
+      }
+      await supabase.from("user_profiles").upsert(
+        { user_id: user.id, display_name, country },
+        { onConflict: "user_id" }
+      );
+      queryClient.invalidateQueries({ queryKey: ["my-profile"] });
+      queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
+      queryClient.invalidateQueries({ queryKey: ["leaderboard-countries"] });
+    };
+    init();
+  }, [user, myProfile, queryClient]);
+
+  // Sync inputs when profile loads
+  useEffect(() => {
+    if (myProfile) {
+      setNameInput(myProfile.display_name || "");
+      setCountryInput(myProfile.country || "");
+    }
+  }, [myProfile]);
 
   if (loading || !user) return null;
 
