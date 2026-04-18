@@ -272,7 +272,7 @@ const Profile = () => {
                     countryInput === (myProfile?.country || ""))
                 }
               >
-                {savingProfile ? "..." : t("profile.profile_saved").replace("!", "").replace("¡", "")}
+                {savingProfile ? "..." : t("profile.save")}
               </Button>
             </div>
 
