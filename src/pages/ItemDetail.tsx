@@ -31,7 +31,11 @@ const ItemDetail = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t } = useI18n();
-  
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [id]);
+
 
   const { data: item, isLoading } = useQuery({
     queryKey: ["item", id],
