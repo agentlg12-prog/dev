@@ -113,6 +113,18 @@ const Profile = () => {
                   <p className="text-sm text-muted-foreground">{user.email}</p>
                 </div>
               </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-lg gap-1.5 w-full sm:w-auto"
+                onClick={async () => {
+                  await signOut();
+                  navigate("/");
+                }}
+              >
+                <LogOut className="w-4 h-4" />
+                {t("nav.logout")}
+              </Button>
             </div>
 
             {/* Token balance */}
