@@ -164,12 +164,15 @@ const ItemDetail = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
         {/* Back */}
         <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground mb-4 text-sm">
           <ArrowLeft className="w-4 h-4" />
           {t("nav.explore")}
         </button>
+
+        <div className="lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start">
+        <div className="lg:sticky lg:top-4">
 
         {/* Images carousel — compact to keep unlock + chat above the fold */}
         {(() => {
@@ -232,8 +235,9 @@ const ItemDetail = () => {
             <span className="text-xs text-muted-foreground">{likesCount}</span>
           </button>
         </div>
+        </div>
+        <div>
 
-        {/* Claim / Status bar — hide entirely if owner with no claims */}
         {(!isOwner || isInNegotiation) && (
         <div className="rounded-xl border border-border p-3 mb-4 space-y-2">
           {/* Info box: what happens when you exchange a token */}
@@ -494,6 +498,8 @@ const ItemDetail = () => {
           </div>
         </div>
         )}
+        </div>
+        </div>
       </main>
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
