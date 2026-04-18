@@ -21,8 +21,8 @@ const HeroSection = () => {
 
       <div className="flex flex-col sm:flex-row gap-4 justify-center">
         <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5" onClick={() => {
-          const section = document.querySelector('[data-section="items"]');
-          section?.scrollIntoView({ behavior: 'smooth' });
+          const banner = document.querySelector('[data-section="token-banner"]');
+          banner?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }}>
           {t("hero.cta1")}
         </Button>
