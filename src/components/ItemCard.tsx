@@ -57,16 +57,16 @@ const ItemCard = ({ id, title, distance, imageUrl, userId }: ItemCardProps) => {
             <Badge variant="secondary" className="text-xs">Tuo oggetto</Badge>
           ) : (
             <Button
-              variant="claim"
+              variant="ghost"
               size="sm"
-              className="rounded-lg text-xs gap-1.5"
+              className="rounded-lg text-xs gap-1 h-8 px-2 text-primary hover:text-primary"
               onClick={(e) => {
                 e.stopPropagation();
                 navigate(`/item/${id}`);
               }}
             >
-              <img src={tokenIcon} alt="" width={16} height={16} className="w-4 h-4" />
-              Ritira ora
+              <img src={tokenIcon} alt="" width={14} height={14} className="w-3.5 h-3.5" />
+              Sblocca
             </Button>
           )}
         </div>
