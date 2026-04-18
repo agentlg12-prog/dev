@@ -171,14 +171,47 @@ const ItemDetail = () => {
           {t("nav.explore")}
         </button>
 
-        {/* Image — compact to keep unlock + chat above the fold */}
-        <div className="rounded-xl overflow-hidden mb-4 bg-secondary max-h-[40vh] sm:max-h-[45vh] flex items-center justify-center">
-          <img
-            src={item.image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop"}
-            alt={item.title}
-            className="w-full h-auto max-h-[40vh] sm:max-h-[45vh] object-contain"
-          />
-        </div>
+        {/* Images carousel — compact to keep unlock + chat above the fold */}
+        {(() => {
+          const images = (item.image_urls && item.image_urls.length > 0)
+            ? item.image_urls
+            : [item.image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop"];
+          return (
+            <div className="relative mb-4">
+              <Carousel setApi={setCarouselApi} opts={{ loop: images.length > 1 }} className="w-full">
+                <CarouselContent>
+                  {images.map((url, idx) => (
+                    <CarouselItem key={idx}>
+                      <div className="rounded-xl overflow-hidden bg-secondary max-h-[40vh] sm:max-h-[45vh] flex items-center justify-center">
+                        <img
+                          src={url}
+                          alt={`${item.title} ${idx + 1}`}
+                          className="w-full h-auto max-h-[40vh] sm:max-h-[45vh] object-contain"
+                        />
+                      </div>
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+                {images.length > 1 && (
+                  <>
+                    <CarouselPrevious className="left-2 -translate-y-1/2 top-1/2" />
+                    <CarouselNext className="right-2 -translate-y-1/2 top-1/2" />
+                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5">
+                      {images.map((_, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => carouselApi?.scrollTo(idx)}
+                          aria-label={`Slide ${idx + 1}`}
+                          className={`h-1.5 rounded-full transition-all ${idx === currentSlide ? "w-6 bg-primary" : "w-1.5 bg-background/70"}`}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+              </Carousel>
+            </div>
+          );
+        })()}
 
         {/* Title + Like + Status */}
         <div className="flex items-start justify-between gap-4 mb-3">
