@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback } from "react";
+import React, { createContext, useContext, useState, useCallback, useMemo } from "react";
 import { translations, detectLocale, type Locale } from "./translations";
 
 interface I18nContextValue {
@@ -8,9 +8,18 @@ interface I18nContextValue {
   locales: Locale[];
 }
 
-const I18nContext = createContext<I18nContextValue | null>(null);
+const LOCALES: Locale[] = ["it", "en", "de", "es", "fr"];
 
-export const I18nProvider = ({ children }: { children: React.ReactNode }) => {
+const defaultValue: I18nContextValue = {
+  locale: "it",
+  setLocale: () => {},
+  t: (key: string) => translations.it[key] ?? key,
+  locales: LOCALES,
+};
+
+const I18nContext = createContext<I18nContextValue>(defaultValue);
+
+export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocale] = useState<Locale>(detectLocale);
 
   const t = useCallback(
@@ -18,15 +27,14 @@ export const I18nProvider = ({ children }: { children: React.ReactNode }) => {
     [locale]
   );
 
-  return (
-    <I18nContext.Provider value={{ locale, setLocale, t, locales: ["it", "en", "de", "es", "fr"] }}>
-      {children}
-    </I18nContext.Provider>
+  const value = useMemo(
+    () => ({ locale, setLocale, t, locales: LOCALES }),
+    [locale, t]
   );
-};
 
-export const useI18n = () => {
-  const ctx = useContext(I18nContext);
-  if (!ctx) throw new Error("useI18n must be used within I18nProvider");
-  return ctx;
-};
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+export function useI18n() {
+  return useContext(I18nContext);
+}
