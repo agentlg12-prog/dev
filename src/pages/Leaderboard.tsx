@@ -1,10 +1,9 @@
 import Header from "@/components/Header";
-import { useLeaderboard, useAvailableCities, useMyProfile } from "@/hooks/useLeaderboard";
+import { useLeaderboard, useAvailableCities, useAvailableCountries, useMyProfile, type LeaderboardScope } from "@/hooks/useLeaderboard";
 import { useI18n } from "@/i18n/I18nContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Trophy, Crown, Medal, Star, MapPin, ChevronDown } from "lucide-react";
+import { Trophy, Crown, Medal, Star, MapPin, ChevronDown, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
@@ -21,22 +20,24 @@ const getRankIcon = (index: number) => {
 const Leaderboard = () => {
   const { t } = useI18n();
   const { user } = useAuth();
-  const navigate = useNavigate();
-  const [selectedCity, setSelectedCity] = useState("all");
-  const { data: entries = [], isLoading } = useLeaderboard(selectedCity);
+  const [scope, setScope] = useState<LeaderboardScope>("country");
+  const [selectedFilter, setSelectedFilter] = useState("all");
+  const { data: entries = [], isLoading } = useLeaderboard(scope, selectedFilter);
   const { data: cities = [] } = useAvailableCities();
-  const { data: myProfile } = useMyProfile();
+  const { data: countries = [] } = useAvailableCountries();
+  const { data: myProfile } = useMyProfile() as { data: any };
   const queryClient = useQueryClient();
 
   const [editingCity, setEditingCity] = useState(false);
   const [cityInput, setCityInput] = useState(myProfile?.city || "");
+  const [countryInput, setCountryInput] = useState(myProfile?.country || "");
   const [nameInput, setNameInput] = useState(myProfile?.display_name || "");
   const [saving, setSaving] = useState(false);
 
-  const needsSetup = user && !myProfile?.city;
+  const needsSetup = user && (!myProfile?.city || !myProfile?.country);
 
   const handleSaveProfile = async () => {
-    if (!user || !cityInput.trim()) return;
+    if (!user || !cityInput.trim() || !countryInput.trim()) return;
     setSaving(true);
     try {
       const { error } = await supabase
@@ -44,6 +45,7 @@ const Leaderboard = () => {
         .upsert({
           user_id: user.id,
           city: cityInput.trim(),
+          country: countryInput.trim(),
           display_name: nameInput.trim() || user.user_metadata?.full_name || "Anonimo",
         }, { onConflict: "user_id" });
 
@@ -51,6 +53,7 @@ const Leaderboard = () => {
       queryClient.invalidateQueries({ queryKey: ["my-profile"] });
       queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
       queryClient.invalidateQueries({ queryKey: ["leaderboard-cities"] });
+      queryClient.invalidateQueries({ queryKey: ["leaderboard-countries"] });
       setEditingCity(false);
       toast({ title: t("leaderboard.profile_saved") });
     } catch {
@@ -61,6 +64,8 @@ const Leaderboard = () => {
   };
 
   const myRank = user ? entries.findIndex((e) => e.user_id === user.id) + 1 : 0;
+  const filterOptions = scope === "city" ? cities : countries;
+  const allLabel = scope === "city" ? t("leaderboard.all_cities") : t("leaderboard.all_countries");
 
   return (
     <div className="min-h-screen bg-background">
@@ -76,6 +81,14 @@ const Leaderboard = () => {
             {t("leaderboard.title")}
           </h1>
           <p className="text-sm my-[10px]" dangerouslySetInnerHTML={{ __html: t("leaderboard.subtitle") }} />
+        </div>
+
+        {/* Points info badge */}
+        <div className="rounded-xl border border-border bg-secondary/30 p-3 mb-6 flex items-start gap-2">
+          <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            {t("leaderboard.points_info")}
+          </p>
         </div>
 
         {/* Setup profile / edit city */}
@@ -94,8 +107,13 @@ const Leaderboard = () => {
               value={cityInput}
               onChange={(e) => setCityInput(e.target.value)}
             />
+            <Input
+              placeholder={t("leaderboard.country_placeholder")}
+              value={countryInput}
+              onChange={(e) => setCountryInput(e.target.value)}
+            />
             <div className="flex gap-2">
-              <Button size="sm" className="rounded-lg" onClick={handleSaveProfile} disabled={saving || !cityInput.trim()}>
+              <Button size="sm" className="rounded-lg" onClick={handleSaveProfile} disabled={saving || !cityInput.trim() || !countryInput.trim()}>
                 {saving ? "..." : t("leaderboard.save")}
               </Button>
               {!needsSetup && (
@@ -108,7 +126,7 @@ const Leaderboard = () => {
         )}
 
         {/* My rank card */}
-        {user && myProfile?.city && !editingCity && (
+        {user && myProfile?.city && myProfile?.country && !editingCity && (
           <div className="rounded-xl border border-border bg-secondary/50 p-4 mb-6 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
@@ -120,7 +138,7 @@ const Leaderboard = () => {
                 </p>
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <MapPin className="w-3 h-3" />
-                  {myProfile.city}
+                  {myProfile.city}, {myProfile.country}
                   {myRank > 0 && ` · #${myRank}`}
                 </p>
               </div>
@@ -129,31 +147,56 @@ const Leaderboard = () => {
               <p className="text-2xl font-bold text-foreground">{myProfile.points || 0}</p>
               <p className="text-xs text-muted-foreground">{t("leaderboard.points")}</p>
             </div>
-            <Button size="sm" variant="ghost" onClick={() => { setEditingCity(true); setCityInput(myProfile.city || ""); setNameInput(myProfile.display_name || ""); }}>
+            <Button size="sm" variant="ghost" onClick={() => {
+              setEditingCity(true);
+              setCityInput(myProfile.city || "");
+              setCountryInput(myProfile.country || "");
+              setNameInput(myProfile.display_name || "");
+            }}>
               <ChevronDown className="w-4 h-4" />
             </Button>
           </div>
         )}
 
-        {/* City filter */}
+        {/* Scope toggle */}
+        <div className="flex gap-2 mb-3">
+          <Button
+            size="sm"
+            variant={scope === "country" ? "default" : "outline"}
+            className="rounded-full flex-1"
+            onClick={() => { setScope("country"); setSelectedFilter("all"); }}
+          >
+            {t("leaderboard.view_country")}
+          </Button>
+          <Button
+            size="sm"
+            variant={scope === "city" ? "default" : "outline"}
+            className="rounded-full flex-1"
+            onClick={() => { setScope("city"); setSelectedFilter("all"); }}
+          >
+            {t("leaderboard.view_city")}
+          </Button>
+        </div>
+
+        {/* Filter chips */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-none">
           <Button
             size="sm"
-            variant={selectedCity === "all" ? "default" : "outline"}
+            variant={selectedFilter === "all" ? "default" : "outline"}
             className="rounded-full shrink-0"
-            onClick={() => setSelectedCity("all")}
+            onClick={() => setSelectedFilter("all")}
           >
-            {t("leaderboard.all_cities")}
+            {allLabel}
           </Button>
-          {cities.map((city) => (
+          {filterOptions.map((opt) => (
             <Button
-              key={city}
+              key={opt}
               size="sm"
-              variant={selectedCity === city ? "default" : "outline"}
+              variant={selectedFilter === opt ? "default" : "outline"}
               className="rounded-full shrink-0"
-              onClick={() => setSelectedCity(city)}
+              onClick={() => setSelectedFilter(opt)}
             >
-              {city}
+              {opt}
             </Button>
           ))}
         </div>
@@ -187,10 +230,10 @@ const Leaderboard = () => {
                       {entry.display_name || "Anonimo"}
                       {isMe && <span className="text-primary ml-1">({t("leaderboard.you")})</span>}
                     </p>
-                    {entry.city && (
+                    {(entry.city || entry.country) && (
                       <p className="text-xs text-muted-foreground flex items-center gap-1">
                         <MapPin className="w-3 h-3" />
-                        {entry.city}
+                        {[entry.city, entry.country].filter(Boolean).join(", ")}
                       </p>
                     )}
                   </div>
