@@ -25,8 +25,9 @@ const PublishItem = () => {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("altro");
   const [address, setAddress] = useState("");
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  const [existingUrls, setExistingUrls] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [loadingItem, setLoadingItem] = useState(false);
 
