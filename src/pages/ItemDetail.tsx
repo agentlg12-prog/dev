@@ -217,21 +217,21 @@ const ItemDetail = () => {
         })()}
 
         {/* Title + Like + Status */}
-        <div className="flex items-start justify-between gap-4 mb-3">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">{item.title}</h1>
+        <div className="flex items-start justify-between gap-3 mb-2 sm:mb-3">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-2xl font-bold text-foreground truncate">{item.title}</h1>
             {item.address && (
-              <p className="text-muted-foreground text-sm mt-1">{item.address}</p>
+              <p className="text-muted-foreground text-xs sm:text-sm mt-0.5 truncate">{item.address}</p>
             )}
             {item.description && (
-              <p className="text-foreground/80 mt-3">{item.description}</p>
+              <p className="hidden sm:block text-foreground/80 mt-3">{item.description}</p>
             )}
           </div>
           <button
             onClick={() => user ? toggleLike() : navigate("/login")}
             className="flex flex-col items-center gap-0.5 shrink-0 pt-1"
           >
-            <Heart className={`w-6 h-6 transition-colors ${isLiked ? "fill-destructive text-destructive" : "text-muted-foreground hover:text-destructive"}`} />
+            <Heart className={`w-5 h-5 sm:w-6 sm:h-6 transition-colors ${isLiked ? "fill-destructive text-destructive" : "text-muted-foreground hover:text-destructive"}`} />
             <span className="text-xs text-muted-foreground">{likesCount}</span>
           </button>
         </div>
