@@ -4,9 +4,10 @@ import { useI18n } from "@/i18n/I18nContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Trophy, Crown, Medal, Star, MapPin, ChevronDown } from "lucide-react";
+import { Crown, Medal, Star, MapPin, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import tokenIcon from "@/assets/logo.png";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
@@ -69,11 +70,12 @@ const Leaderboard = () => {
         {/* Title */}
         <div className="text-center mb-6">
           <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-1.5 rounded-full text-sm font-semibold mb-3">
-            <Trophy className="w-4 h-4" />
+            <img src={tokenIcon} alt="Token" width={16} height={16} className="w-4 h-4" />
             {t("leaderboard.badge")}
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-foreground">
+          <h1 className="text-3xl sm:text-4xl font-bold text-foreground inline-flex items-center gap-2 flex-wrap justify-center">
             {t("leaderboard.title")}
+            <img src={tokenIcon} alt="Token" width={32} height={32} className="w-7 h-7 sm:w-8 sm:h-8" />
           </h1>
           <p className="text-muted-foreground mt-2 text-sm">
             {t("leaderboard.subtitle")}
@@ -165,7 +167,7 @@ const Leaderboard = () => {
           <div className="text-center text-muted-foreground py-12">{t("items.loading")}</div>
         ) : entries.length === 0 ? (
           <div className="text-center py-12">
-            <Trophy className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+            <img src={tokenIcon} alt="Token" width={48} height={48} className="w-12 h-12 mx-auto mb-3 opacity-50" />
             <p className="text-muted-foreground">{t("leaderboard.empty")}</p>
           </div>
         ) : (
