@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { Trophy, KeyRound } from "lucide-react";
+import { Trophy } from "lucide-react";
+import tokenIcon from "@/assets/logo.png";
 import { useI18n } from "@/i18n/I18nContext";
 import { useNavigate } from "react-router-dom";
 
