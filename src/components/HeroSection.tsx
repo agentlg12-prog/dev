@@ -21,8 +21,8 @@ const HeroSection = () => {
 
       <div className="flex flex-col sm:flex-row gap-4 justify-center">
         <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5" onClick={() => {
-          const section = document.querySelector('[data-section="items"]');
-          section?.scrollIntoView({ behavior: 'smooth' });
+          const banner = document.querySelector('[data-section="token-banner"]');
+          banner?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }}>
           {t("hero.cta1")}
         </Button>
@@ -39,8 +39,9 @@ const HeroSection = () => {
       {/* Token info banner */}
       <button
         type="button"
+        data-section="token-banner"
         onClick={() => navigate("/tokens")}
-        className="w-fit max-w-full mx-auto mt-8 rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 hover:border-primary/40 transition-colors p-4 flex items-center gap-3 cursor-pointer text-left"
+        className="w-fit max-w-full mx-auto mt-8 scroll-mt-4 rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 hover:border-primary/40 transition-colors p-4 flex items-center gap-3 cursor-pointer text-left"
       >
         <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
           <img src={tokenIcon} alt="Token" width={20} height={20} className="w-5 h-5" />
