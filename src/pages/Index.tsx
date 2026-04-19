@@ -6,18 +6,32 @@ import FAQ from "@/components/FAQ";
 import CategoryFilter from "@/components/CategoryFilter";
 import LocationFilter from "@/components/LocationFilter";
 import CityLeaderboardStrip from "@/components/CityLeaderboardStrip";
+import ItemsMap from "@/components/ItemsMap";
 import { useItems } from "@/hooks/useItems";
 import { useI18n } from "@/i18n/I18nContext";
 import { useState, useCallback, useMemo } from "react";
+import { List, Map as MapIcon } from "lucide-react";
 
 const FALLBACK_ITEMS = [
-  { id: "1", title: "Sedia in legno", address: "2,3 km", image_url: "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop", category: "arredamento" },
-  { id: "2", title: "Lampada da terra", address: "1,1 km", image_url: "https://images.unsplash.com/photo-1507473885765-e6ed057ab6fe?w=600&h=450&fit=crop", category: "arredamento" },
-  { id: "3", title: "Tavolo da cucina", address: "4,7 km", image_url: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&h=450&fit=crop", category: "cucina" },
-  { id: "4", title: "Scaffale vintage", address: "0,8 km", image_url: "https://images.unsplash.com/photo-1594620302200-9a762244a156?w=600&h=450&fit=crop", category: "arredamento" },
-  { id: "5", title: "Set di piatti", address: "3,2 km", image_url: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=600&h=450&fit=crop", category: "cucina" },
-  { id: "6", title: "Bicicletta da città", address: "5,1 km", image_url: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=600&h=450&fit=crop", category: "sport" },
+  { id: "1", title: "Sedia in legno", address: "2,3 km", image_url: "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop", category: "arredamento", latitude: 41.9028, longitude: 12.4964 },
+  { id: "2", title: "Lampada da terra", address: "1,1 km", image_url: "https://images.unsplash.com/photo-1507473885765-e6ed057ab6fe?w=600&h=450&fit=crop", category: "arredamento", latitude: 41.9050, longitude: 12.4900 },
+  { id: "3", title: "Tavolo da cucina", address: "4,7 km", image_url: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&h=450&fit=crop", category: "cucina", latitude: 41.8980, longitude: 12.5050 },
+  { id: "4", title: "Scaffale vintage", address: "0,8 km", image_url: "https://images.unsplash.com/photo-1594620302200-9a762244a156?w=600&h=450&fit=crop", category: "arredamento", latitude: 41.9100, longitude: 12.4880 },
+  { id: "5", title: "Set di piatti", address: "3,2 km", image_url: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=600&h=450&fit=crop", category: "cucina", latitude: 41.8950, longitude: 12.4920 },
+  { id: "6", title: "Bicicletta da città", address: "5,1 km", image_url: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=600&h=450&fit=crop", category: "sport", latitude: 41.9150, longitude: 12.5000 },
 ];
+
+// Haversine distance in km
+const distanceKm = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
+  const R = 6371;
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const lat1 = toRad(a.lat);
+  const lat2 = toRad(b.lat);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
 
 const Index = () => {
   const { data: items, isLoading } = useItems();
@@ -25,19 +39,29 @@ const Index = () => {
   const [category, setCategory] = useState("all");
   const [radius, setRadius] = useState(10);
   const [locationLabel, setLocationLabel] = useState("");
+  const [userPos, setUserPos] = useState<{ lat: number; lng: number } | null>(null);
+  const [view, setView] = useState<"list" | "map">("list");
 
   const displayItems = items && items.length > 0 ? items : FALLBACK_ITEMS;
 
   const filteredItems = useMemo(() => {
-    if (category === "all") return displayItems;
-    return displayItems.filter((item) => (item as any).category === category);
-  }, [displayItems, category]);
+    let list: any[] = displayItems;
+    if (category !== "all") list = list.filter((item) => item.category === category);
+    if (userPos) {
+      list = list.filter((item) => {
+        if (item.latitude == null || item.longitude == null) return true;
+        return distanceKm(userPos, { lat: item.latitude, lng: item.longitude }) <= radius;
+      });
+    }
+    return list;
+  }, [displayItems, category, userPos, radius]);
 
   const handleLocateMe = useCallback(() => {
     if ("geolocation" in navigator) {
       setLocationLabel(t("items.loading"));
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
+          setUserPos({ lat: pos.coords.latitude, lng: pos.coords.longitude });
           try {
             const res = await fetch(
               `https://nominatim.openstreetmap.org/reverse?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&format=json&accept-language=it`
@@ -68,9 +92,33 @@ const Index = () => {
         <CityLeaderboardStrip />
 
         <section data-section="items" className="px-4 sm:px-6 pb-12 sm:pb-16">
-          <h3 className="text-2xl sm:text-3xl font-bold text-foreground mb-6">
-            {t("items.nearby")}
-          </h3>
+          <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
+            <h3 className="text-2xl sm:text-3xl font-bold text-foreground">
+              {t("items.nearby")}
+            </h3>
+            <div className="inline-flex rounded-lg border border-border bg-secondary p-1">
+              <button
+                onClick={() => setView("list")}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                  view === "list" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
+                }`}
+                aria-pressed={view === "list"}
+              >
+                <List className="w-4 h-4" />
+                Lista
+              </button>
+              <button
+                onClick={() => setView("map")}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                  view === "map" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
+                }`}
+                aria-pressed={view === "map"}
+              >
+                <MapIcon className="w-4 h-4" />
+                Mappa
+              </button>
+            </div>
+          </div>
 
           <div className="mb-6 space-y-4">
             <CategoryFilter selected={category} onSelect={setCategory} />
@@ -84,6 +132,19 @@ const Index = () => {
 
           {isLoading ? (
             <div className="text-center text-muted-foreground py-12">{t("items.loading")}</div>
+          ) : view === "map" ? (
+            <ItemsMap
+              items={filteredItems.map((i: any) => ({
+                id: i.id,
+                title: i.title,
+                latitude: i.latitude ?? null,
+                longitude: i.longitude ?? null,
+                image_url: i.image_url ?? null,
+                address: i.address ?? null,
+              }))}
+              userPosition={userPos}
+              radiusKm={radius}
+            />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {filteredItems.map((item) => (
