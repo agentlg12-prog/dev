@@ -34,9 +34,10 @@ interface ItemsMapProps {
   items: MapItem[];
   userPosition: { lat: number; lng: number } | null;
   radiusKm: number;
+  onUserPositionChange?: (pos: { lat: number; lng: number }) => void;
 }
 
-const ItemsMap = ({ items, userPosition, radiusKm }: ItemsMapProps) => {
+const ItemsMap = ({ items, userPosition, radiusKm, onUserPositionChange }: ItemsMapProps) => {
   const navigate = useNavigate();
   const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -51,6 +52,17 @@ const ItemsMap = ({ items, userPosition, radiusKm }: ItemsMapProps) => {
     () => items.filter((i) => i.latitude != null && i.longitude != null),
     [items]
   );
+
+  // Auto-request geolocation when map mounts if not already set
+  useEffect(() => {
+    if (userPosition || !onUserPositionChange) return;
+    if (!("geolocation" in navigator)) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => onUserPositionChange({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      () => {}
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
