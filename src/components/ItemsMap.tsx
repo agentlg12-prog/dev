@@ -82,7 +82,7 @@ const ItemsMap = ({ items, userPosition, radiusKm }: ItemsMapProps) => {
 
     layerGroup.clearLayers();
 
-    const bounds: L.LatLngExpression[] = [];
+    const bounds: L.LatLngTuple[] = [];
 
     if (userPosition) {
       const userLatLng: L.LatLngExpression = [userPosition.lat, userPosition.lng];
