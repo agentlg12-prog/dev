@@ -1,11 +1,9 @@
-import { useEffect, useMemo } from "react";
-import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from "react-leaflet";
+import { useEffect, useMemo, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
 
-// Fix default marker icons (Leaflet + bundlers)
 const DefaultIcon = L.icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
   iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
@@ -15,11 +13,10 @@ const DefaultIcon = L.icon({
   popupAnchor: [1, -34],
   shadowSize: [41, 41],
 });
-L.Marker.prototype.options.icon = DefaultIcon;
 
 const userIcon = L.divIcon({
   className: "user-location-marker",
-  html: `<div style="width:18px;height:18px;border-radius:50%;background:hsl(173 58% 39%);border:3px solid white;box-shadow:0 0 0 2px hsl(173 58% 39%);"></div>`,
+  html: `<div style="width:18px;height:18px;border-radius:50%;background:hsl(var(--primary));border:3px solid white;box-shadow:0 0 0 2px hsl(var(--primary));"></div>`,
   iconSize: [18, 18],
   iconAnchor: [9, 9],
 });
@@ -39,79 +36,105 @@ interface ItemsMapProps {
   radiusKm: number;
 }
 
-const FitBounds = ({ items, user }: { items: MapItem[]; user: { lat: number; lng: number } | null }) => {
-  const map = useMap();
-  useEffect(() => {
-    const points: [number, number][] = [];
-    if (user) points.push([user.lat, user.lng]);
-    items.forEach((i) => {
-      if (i.latitude != null && i.longitude != null) points.push([i.latitude, i.longitude]);
-    });
-    if (points.length === 0) return;
-    if (points.length === 1) {
-      map.setView(points[0], 13);
-    } else {
-      map.fitBounds(L.latLngBounds(points), { padding: [40, 40] });
-    }
-  }, [items, user, map]);
-  return null;
-};
-
 const ItemsMap = ({ items, userPosition, radiusKm }: ItemsMapProps) => {
   const navigate = useNavigate();
   const { t } = useI18n();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const layerGroupRef = useRef<L.LayerGroup | null>(null);
 
   const center: [number, number] = userPosition
     ? [userPosition.lat, userPosition.lng]
-    : [41.9028, 12.4964]; // Rome fallback
+    : [41.9028, 12.4964];
 
   const validItems = useMemo(
     () => items.filter((i) => i.latitude != null && i.longitude != null),
     [items]
   );
 
-  return (
-    <div className="w-full h-[60vh] sm:h-[70vh] rounded-xl overflow-hidden border border-border">
-      <MapContainer center={center} zoom={13} style={{ height: "100%", width: "100%" }} scrollWheelZoom>
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-        {userPosition && (
-          <>
-            <Marker position={[userPosition.lat, userPosition.lng]} icon={userIcon}>
-              <Popup>{t("loc.your_position")}</Popup>
-            </Marker>
-            <Circle
-              center={[userPosition.lat, userPosition.lng]}
-              radius={radiusKm * 1000}
-              pathOptions={{ color: "hsl(173 58% 39%)", fillColor: "hsl(173 58% 39%)", fillOpacity: 0.08, weight: 1.5 }}
-            />
-          </>
-        )}
-        {validItems.map((item) => (
-          <Marker key={item.id} position={[item.latitude!, item.longitude!]}>
-            <Popup>
-              <div className="space-y-2 min-w-[180px]">
-                {item.image_url && (
-                  <img src={item.image_url} alt={item.title} className="w-full h-24 object-cover rounded" />
-                )}
-                <div className="font-semibold text-sm">{item.title}</div>
-                {item.address && <div className="text-xs text-muted-foreground">{item.address}</div>}
-                <button
-                  onClick={() => navigate(`/item/${item.id}`)}
-                  className="w-full bg-primary text-primary-foreground text-xs font-medium py-1.5 rounded hover:opacity-90"
-                >
-                  {t("items.token") ? "Vedi oggetto" : "Open"}
-                </button>
-              </div>
-            </Popup>
-          </Marker>
-        ))}
-        <FitBounds items={validItems} user={userPosition} />
-      </MapContainer>
-    </div>
-  );
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = L.map(containerRef.current, {
+      zoomControl: true,
+      scrollWheelZoom: true,
+    }).setView(center, userPosition ? 13 : 6);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+
+    mapRef.current = map;
+    layerGroupRef.current = L.layerGroup().addTo(map);
+
+    return () => {
+      layerGroupRef.current?.clearLayers();
+      layerGroupRef.current = null;
+      map.remove();
+      mapRef.current = null;
+    };
+  }, [center, userPosition]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const layerGroup = layerGroupRef.current;
+    if (!map || !layerGroup) return;
+
+    layerGroup.clearLayers();
+
+    const bounds: L.LatLngExpression[] = [];
+
+    if (userPosition) {
+      const userLatLng: L.LatLngExpression = [userPosition.lat, userPosition.lng];
+      bounds.push(userLatLng);
+
+      L.marker(userLatLng, { icon: userIcon })
+        .bindPopup(t("loc.your_position"))
+        .addTo(layerGroup);
+
+      L.circle(userLatLng, {
+        radius: radiusKm * 1000,
+        color: "hsl(var(--primary))",
+        fillColor: "hsl(var(--primary))",
+        fillOpacity: 0.08,
+        weight: 1.5,
+      }).addTo(layerGroup);
+    }
+
+    validItems.forEach((item) => {
+      const latLng: L.LatLngExpression = [item.latitude!, item.longitude!];
+      bounds.push(latLng);
+
+      const marker = L.marker(latLng, { icon: DefaultIcon }).addTo(layerGroup);
+
+      const popupHtml = `
+        <div style="min-width:180px;display:flex;flex-direction:column;gap:8px;">
+          ${item.image_url ? `<img src="${item.image_url}" alt="${item.title}" style="width:100%;height:96px;object-fit:cover;border-radius:8px;" />` : ""}
+          <div style="font-weight:600;font-size:14px;color:hsl(var(--foreground));">${item.title}</div>
+          ${item.address ? `<div style="font-size:12px;color:hsl(var(--muted-foreground));">${item.address}</div>` : ""}
+          <button data-item-id="${item.id}" style="width:100%;background:hsl(var(--primary));color:hsl(var(--primary-foreground));border:none;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:600;cursor:pointer;">Vedi oggetto</button>
+        </div>
+      `;
+
+      marker.bindPopup(popupHtml);
+      marker.on("popupopen", () => {
+        const button = document.querySelector(`button[data-item-id="${item.id}"]`);
+        button?.addEventListener("click", () => navigate(`/item/${item.id}`), { once: true });
+      });
+    });
+
+    if (bounds.length === 1) {
+      map.setView(bounds[0] as L.LatLngExpression, 13);
+    } else if (bounds.length > 1) {
+      map.fitBounds(bounds, { padding: [32, 32] });
+    } else {
+      map.setView(center, userPosition ? 13 : 6);
+    }
+
+    window.setTimeout(() => map.invalidateSize(), 0);
+  }, [validItems, userPosition, radiusKm, center, navigate, t]);
+
+  return <div ref={containerRef} className="w-full h-[60vh] sm:h-[70vh] rounded-xl overflow-hidden border border-border" />;
 };
 
 export default ItemsMap;
