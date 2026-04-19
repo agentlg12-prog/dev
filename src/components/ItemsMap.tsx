@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useNavigate } from "react-router-dom";
@@ -43,26 +43,84 @@ const ItemsMap = ({ items, userPosition, radiusKm, onUserPositionChange }: Items
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
+  const geocodeCacheRef = useRef<Record<string, { lat: number; lng: number }>>({});
+  const [resolvedItems, setResolvedItems] = useState<MapItem[]>(items);
 
   const center: [number, number] = userPosition
     ? [userPosition.lat, userPosition.lng]
     : [41.9028, 12.4964];
 
+  useEffect(() => {
+    let cancelled = false;
+
+    const resolveItems = async () => {
+      const nextItems = await Promise.all(
+        items.map(async (item) => {
+          if (item.latitude != null && item.longitude != null) return item;
+          if (!item.address) return item;
+
+          const cacheKey = `${item.id}:${item.address}`;
+          const cached = geocodeCacheRef.current[cacheKey];
+          if (cached) {
+            return { ...item, latitude: cached.lat, longitude: cached.lng };
+          }
+
+          try {
+            const response = await fetch(
+              `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(item.address)}`,
+              {
+                headers: {
+                  "Accept-Language": "it",
+                },
+              }
+            );
+
+            if (!response.ok) return item;
+
+            const results = (await response.json()) as Array<{ lat: string; lon: string }>;
+            const match = results[0];
+            if (!match) return item;
+
+            const coords = { lat: Number(match.lat), lng: Number(match.lon) };
+            geocodeCacheRef.current[cacheKey] = coords;
+
+            return {
+              ...item,
+              latitude: coords.lat,
+              longitude: coords.lng,
+            };
+          } catch {
+            return item;
+          }
+        })
+      );
+
+      if (!cancelled) {
+        setResolvedItems(nextItems);
+      }
+    };
+
+    void resolveItems();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [items]);
+
   const validItems = useMemo(
-    () => items.filter((i) => i.latitude != null && i.longitude != null),
-    [items]
+    () => resolvedItems.filter((item) => item.latitude != null && item.longitude != null),
+    [resolvedItems]
   );
 
-  // Auto-request geolocation when map mounts if not already set
   useEffect(() => {
     if (userPosition || !onUserPositionChange) return;
     if (!("geolocation" in navigator)) return;
+
     navigator.geolocation.getCurrentPosition(
       (pos) => onUserPositionChange({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
       () => {}
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [userPosition, onUserPositionChange]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
