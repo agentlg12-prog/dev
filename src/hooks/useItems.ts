@@ -13,6 +13,8 @@ export interface Item {
   longitude: number | null;
   status: string;
   created_at: string;
+  category?: string | null;
+  user_id?: string;
 }
 
 export const useItems = () => {
