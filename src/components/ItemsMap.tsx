@@ -193,12 +193,17 @@ const ItemsMap = ({ items, userPosition, radiusKm, onUserPositionChange }: Items
       });
     });
 
-    if (bounds.length === 1) {
-      map.setView(bounds[0] as L.LatLngExpression, 13);
+    if (userPosition) {
+      // Center on user and fit the selected radius circle
+      const userLatLng = L.latLng(userPosition.lat, userPosition.lng);
+      const circleBounds = userLatLng.toBounds(radiusKm * 2 * 1000);
+      map.fitBounds(circleBounds, { padding: [16, 16] });
     } else if (bounds.length > 1) {
       map.fitBounds(bounds, { padding: [32, 32] });
+    } else if (bounds.length === 1) {
+      map.setView(bounds[0] as L.LatLngExpression, 13);
     } else {
-      map.setView(center, userPosition ? 13 : 6);
+      map.setView(center, 6);
     }
 
     window.setTimeout(() => map.invalidateSize(), 0);
