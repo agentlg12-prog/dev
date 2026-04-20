@@ -248,7 +248,39 @@ const ItemsMap = ({ items, userPosition, radiusKm, onUserPositionChange }: Items
     window.setTimeout(() => map.invalidateSize(), 0);
   }, [validItems, userPosition, radiusKm, center, navigate, t]);
 
-  return <div ref={containerRef} className="w-full h-[60vh] sm:h-[70vh] rounded-xl overflow-hidden border border-border" />;
+  return (
+    <>
+      <div ref={containerRef} className="w-full h-[60vh] sm:h-[70vh] rounded-xl overflow-hidden border border-border" />
+      <Dialog open={askLocationOpen} onOpenChange={setAskLocationOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Inserisci la tua posizione</DialogTitle>
+            <DialogDescription>
+              Non siamo riusciti a rilevare automaticamente la tua posizione. Inserisci un indirizzo, una città o un CAP per centrare la mappa, oppure annulla.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Input
+              placeholder="Es. Via Roma 1, Milano"
+              value={manualAddress}
+              onChange={(e) => setManualAddress(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleManualSubmit()}
+              autoFocus
+            />
+            {manualError && <p className="text-sm text-destructive">{manualError}</p>}
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setAskLocationOpen(false)}>
+              Annulla
+            </Button>
+            <Button onClick={handleManualSubmit} disabled={manualLoading || !manualAddress.trim()}>
+              {manualLoading ? "Ricerca..." : "Conferma"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
 };
 
 export default ItemsMap;
