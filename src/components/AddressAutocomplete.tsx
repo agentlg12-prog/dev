@@ -16,42 +16,51 @@ interface AddressAutocompleteProps {
   autoFocus?: boolean;
 }
 
-interface NominatimResult {
-  display_name: string;
-  lat: string;
-  lon: string;
-  name?: string;
-  address?: {
+interface PhotonFeature {
+  geometry: { coordinates: [number, number] };
+  properties: {
+    name?: string;
+    street?: string;
+    housenumber?: string;
+    postcode?: string;
     city?: string;
-    town?: string;
-    village?: string;
-    municipality?: string;
-    suburb?: string;
-    neighbourhood?: string;
-    city_district?: string;
-    borough?: string;
-    quarter?: string;
+    district?: string;
+    locality?: string;
     county?: string;
     state?: string;
     country?: string;
-    postcode?: string;
+    type?: string;
+    osm_value?: string;
   };
 }
 
-const buildShortLabel = (r: NominatimResult): string => {
-  const a = r.address || {};
-  const city = a.city || a.town || a.village || a.municipality || a.county || "";
-  const district =
-    a.quarter || a.neighbourhood || a.suburb || a.city_district || a.borough || "";
-  const poi = r.name && r.name !== city && r.name !== district ? r.name : "";
+const buildShortLabel = (f: PhotonFeature): string => {
+  const p = f.properties;
+  const name = p.name || "";
+  const district = p.district || p.locality || "";
+  const city = p.city || p.county || "";
 
   const parts: string[] = [];
-  if (poi) parts.push(poi);
-  if (district && district !== poi) parts.push(district);
-  if (city && city !== district && city !== poi) parts.push(city);
+  if (name) parts.push(name);
+  if (district && district !== name) parts.push(district);
+  if (city && city !== district && city !== name) parts.push(city);
 
-  if (parts.length > 0) return parts.join(", ");
-  return r.display_name.split(",").slice(0, 2).join(",").trim();
+  return parts.length > 0 ? parts.join(", ") : (p.country || "");
+};
+
+const buildDisplayName = (f: PhotonFeature): string => {
+  const p = f.properties;
+  const parts = [
+    p.name,
+    [p.housenumber, p.street].filter(Boolean).join(" "),
+    p.district,
+    p.city,
+    p.postcode,
+    p.state,
+    p.country,
+  ].filter((x) => x && x.length > 0);
+  // dedupe consecutive duplicates
+  return Array.from(new Set(parts)).join(", ");
 };
 
 const AddressAutocomplete = ({ onSelect, selected, placeholder, autoFocus }: AddressAutocompleteProps) => {
@@ -73,7 +82,6 @@ const AddressAutocomplete = ({ onSelect, selected, placeholder, autoFocus }: Add
       return;
     }
 
-    // Don't search if query equals the last selected label
     if (trimmed === lastValidRef.current) {
       setLoading(false);
       return;
@@ -85,17 +93,16 @@ const AddressAutocomplete = ({ onSelect, selected, placeholder, autoFocus }: Add
     debounceRef.current = window.setTimeout(async () => {
       try {
         const res = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&q=${encodeURIComponent(trimmed)}`,
-          { headers: { "Accept-Language": "it" } }
+          `https://photon.komoot.io/api/?q=${encodeURIComponent(trimmed)}&limit=8&lang=it`
         );
-        const data = (await res.json()) as NominatimResult[];
-        if (myId !== requestIdRef.current) return; // stale
-        const mapped: AddressSuggestion[] = data.map((r) => ({
-          display_name: r.display_name,
-          lat: Number(r.lat),
-          lng: Number(r.lon),
-          short_label: buildShortLabel(r),
-        }));
+        const data = (await res.json()) as { features: PhotonFeature[] };
+        if (myId !== requestIdRef.current) return;
+        const mapped: AddressSuggestion[] = (data.features || []).map((f) => ({
+          display_name: buildDisplayName(f),
+          lat: f.geometry.coordinates[1],
+          lng: f.geometry.coordinates[0],
+          short_label: buildShortLabel(f),
+        })).filter((s) => s.short_label);
         setSuggestions(mapped);
         setOpen(true);
       } catch {
@@ -103,7 +110,7 @@ const AddressAutocomplete = ({ onSelect, selected, placeholder, autoFocus }: Add
       } finally {
         if (myId === requestIdRef.current) setLoading(false);
       }
-    }, 300);
+    }, 250);
 
     return () => {
       if (debounceRef.current) window.clearTimeout(debounceRef.current);
