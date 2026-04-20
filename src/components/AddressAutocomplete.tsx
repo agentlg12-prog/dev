@@ -20,6 +20,7 @@ interface NominatimResult {
   display_name: string;
   lat: string;
   lon: string;
+  name?: string;
   address?: {
     city?: string;
     town?: string;
@@ -28,6 +29,8 @@ interface NominatimResult {
     suburb?: string;
     neighbourhood?: string;
     city_district?: string;
+    borough?: string;
+    quarter?: string;
     county?: string;
     state?: string;
     country?: string;
@@ -38,9 +41,16 @@ interface NominatimResult {
 const buildShortLabel = (r: NominatimResult): string => {
   const a = r.address || {};
   const city = a.city || a.town || a.village || a.municipality || a.county || "";
-  const district = a.suburb || a.neighbourhood || a.city_district || "";
-  if (city && district) return `${district}, ${city}`;
-  if (city) return city;
+  const district =
+    a.quarter || a.neighbourhood || a.suburb || a.city_district || a.borough || "";
+  const poi = r.name && r.name !== city && r.name !== district ? r.name : "";
+
+  const parts: string[] = [];
+  if (poi) parts.push(poi);
+  if (district && district !== poi) parts.push(district);
+  if (city && city !== district && city !== poi) parts.push(city);
+
+  if (parts.length > 0) return parts.join(", ");
   return r.display_name.split(",").slice(0, 2).join(",").trim();
 };
 
@@ -55,7 +65,7 @@ const AddressAutocomplete = ({ onSelect, selected, placeholder, autoFocus }: Add
   useEffect(() => {
     if (debounceRef.current) window.clearTimeout(debounceRef.current);
 
-    if (!query.trim() || query.trim().length < 3) {
+    if (!query.trim() || query.trim().length < 2) {
       setSuggestions([]);
       setLoading(false);
       return;
