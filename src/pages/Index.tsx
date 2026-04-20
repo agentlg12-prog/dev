@@ -54,7 +54,7 @@ const Index = () => {
     if (category !== "all") list = list.filter((item) => item.category === category);
     if (userPos) {
       list = list.filter((item) => {
-        if (item.latitude == null || item.longitude == null) return true;
+        if (item.latitude == null || item.longitude == null) return false;
         return distanceKm(userPos, { lat: item.latitude, lng: item.longitude }) <= radius;
       });
     }
