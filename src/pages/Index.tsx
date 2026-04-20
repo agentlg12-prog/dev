@@ -11,6 +11,9 @@ import { useItems } from "@/hooks/useItems";
 import { useI18n } from "@/i18n/I18nContext";
 import { useState, useCallback, useMemo } from "react";
 import { List, Map as MapIcon } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 const FALLBACK_ITEMS = [
   { id: "1", title: "Sedia in legno", address: "2,3 km", image_url: "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop", category: "arredamento", latitude: 41.9028, longitude: 12.4964 },
@@ -41,6 +44,10 @@ const Index = () => {
   const [locationLabel, setLocationLabel] = useState("");
   const [userPos, setUserPos] = useState<{ lat: number; lng: number } | null>(null);
   const [view, setView] = useState<"list" | "map">("list");
+  const [manualOpen, setManualOpen] = useState(false);
+  const [manualAddress, setManualAddress] = useState("");
+  const [manualError, setManualError] = useState<string | null>(null);
+  const [manualLoading, setManualLoading] = useState(false);
 
   const displayItems = items && items.length > 0 ? items : FALLBACK_ITEMS;
 
@@ -56,33 +63,69 @@ const Index = () => {
     return list;
   }, [displayItems, category, userPos, radius]);
 
-  const handleLocateMe = useCallback(() => {
-    if ("geolocation" in navigator) {
-      setLocationLabel(t("items.loading"));
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-          setUserPos({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-          try {
-            const res = await fetch(
-              `https://nominatim.openstreetmap.org/reverse?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&format=json&accept-language=it`
-            );
-            const data = await res.json();
-            const addr = data.address;
-            const label =
-              addr?.suburb || addr?.neighbourhood || addr?.city_district ||
-              addr?.city || addr?.town || addr?.village ||
-              `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`;
-            setLocationLabel(label);
-          } catch {
-            setLocationLabel(`${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`);
-          }
-        },
-        () => {
-          setLocationLabel(t("loc.your_position"));
-        }
+  const reverseGeocode = useCallback(async (lat: number, lng: number) => {
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=it`
       );
+      const data = await res.json();
+      const addr = data.address;
+      return (
+        addr?.suburb || addr?.neighbourhood || addr?.city_district ||
+        addr?.city || addr?.town || addr?.village ||
+        `${lat.toFixed(2)}, ${lng.toFixed(2)}`
+      );
+    } catch {
+      return `${lat.toFixed(2)}, ${lng.toFixed(2)}`;
     }
-  }, [t]);
+  }, []);
+
+  const handleLocateMe = useCallback(() => {
+    if (!("geolocation" in navigator)) {
+      setManualOpen(true);
+      return;
+    }
+    setLocationLabel(t("items.loading"));
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        setUserPos({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        const label = await reverseGeocode(pos.coords.latitude, pos.coords.longitude);
+        setLocationLabel(label);
+      },
+      () => {
+        setLocationLabel("");
+        setManualOpen(true);
+      }
+    );
+  }, [t, reverseGeocode]);
+
+  const handleManualSubmit = async () => {
+    if (!manualAddress.trim()) return;
+    setManualLoading(true);
+    setManualError(null);
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(manualAddress)}`,
+        { headers: { "Accept-Language": "it" } }
+      );
+      const data = (await res.json()) as Array<{ lat: string; lon: string; display_name: string }>;
+      const match = data[0];
+      if (!match) {
+        setManualError("Indirizzo non trovato. Riprova.");
+        return;
+      }
+      const lat = Number(match.lat);
+      const lng = Number(match.lon);
+      setUserPos({ lat, lng });
+      setLocationLabel(manualAddress);
+      setManualOpen(false);
+      setManualAddress("");
+    } catch {
+      setManualError("Errore nella ricerca. Riprova.");
+    } finally {
+      setManualLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -127,6 +170,7 @@ const Index = () => {
               onRadiusChange={setRadius}
               onLocateMe={handleLocateMe}
               locationLabel={locationLabel}
+              hasPosition={!!userPos}
             />
           </div>
 
@@ -144,7 +188,10 @@ const Index = () => {
               }))}
               userPosition={userPos}
               radiusKm={radius}
-              onUserPositionChange={setUserPos}
+              onUserPositionChange={(pos) => {
+                setUserPos(pos);
+                void reverseGeocode(pos.lat, pos.lng).then(setLocationLabel);
+              }}
             />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
@@ -169,6 +216,35 @@ const Index = () => {
       <footer className="py-8 text-center text-sm text-muted-foreground border-t border-border">
         <p>{t("footer.copy")}</p>
       </footer>
+
+      <Dialog open={manualOpen} onOpenChange={setManualOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Imposta la tua posizione</DialogTitle>
+            <DialogDescription>
+              Non siamo riusciti a rilevare automaticamente la tua posizione. Inserisci un indirizzo, una città o un CAP, oppure annulla.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Input
+              placeholder="Es. Via Roma 1, Milano"
+              value={manualAddress}
+              onChange={(e) => setManualAddress(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleManualSubmit()}
+              autoFocus
+            />
+            {manualError && <p className="text-sm text-destructive">{manualError}</p>}
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setManualOpen(false)}>
+              Annulla
+            </Button>
+            <Button onClick={handleManualSubmit} disabled={manualLoading || !manualAddress.trim()}>
+              {manualLoading ? "Ricerca..." : "Conferma"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
