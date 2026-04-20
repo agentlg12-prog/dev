@@ -250,9 +250,9 @@ const ItemsMap = ({ items, userPosition, radiusKm, onUserPositionChange }: Items
 
   return (
     <>
-      <div ref={containerRef} className="w-full h-[60vh] sm:h-[70vh] rounded-xl overflow-hidden border border-border" />
+      <div ref={containerRef} className="relative z-0 w-full h-[60vh] sm:h-[70vh] rounded-xl overflow-hidden border border-border" />
       <Dialog open={askLocationOpen} onOpenChange={setAskLocationOpen}>
-        <DialogContent>
+        <DialogContent className="z-[1000]">
           <DialogHeader>
             <DialogTitle>Inserisci la tua posizione</DialogTitle>
             <DialogDescription>
