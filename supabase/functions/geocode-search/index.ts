@@ -13,7 +13,10 @@ Deno.serve(async (req) => {
   try {
     const url = new URL(req.url);
     const q = url.searchParams.get("q")?.trim();
-    const lang = url.searchParams.get("lang") || "it";
+    const langParam = url.searchParams.get("lang") || "en";
+    // Photon supports only: default, de, en, fr
+    const allowed = new Set(["default", "de", "en", "fr"]);
+    const lang = allowed.has(langParam) ? langParam : "en";
     const limit = url.searchParams.get("limit") || "8";
 
     if (!q || q.length < 2) {
