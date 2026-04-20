@@ -122,13 +122,44 @@ const ItemsMap = ({ items, userPosition, radiusKm, onUserPositionChange }: Items
 
   useEffect(() => {
     if (userPosition || !onUserPositionChange) return;
-    if (!("geolocation" in navigator)) return;
+    if (askedRef.current) return;
+    askedRef.current = true;
+
+    if (!("geolocation" in navigator)) {
+      setAskLocationOpen(true);
+      return;
+    }
 
     navigator.geolocation.getCurrentPosition(
       (pos) => onUserPositionChange({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      () => {}
+      () => setAskLocationOpen(true)
     );
   }, [userPosition, onUserPositionChange]);
+
+  const handleManualSubmit = async () => {
+    if (!manualAddress.trim() || !onUserPositionChange) return;
+    setManualLoading(true);
+    setManualError(null);
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(manualAddress)}`,
+        { headers: { "Accept-Language": "it" } }
+      );
+      const data = (await res.json()) as Array<{ lat: string; lon: string }>;
+      const match = data[0];
+      if (!match) {
+        setManualError("Indirizzo non trovato. Riprova.");
+        return;
+      }
+      onUserPositionChange({ lat: Number(match.lat), lng: Number(match.lon) });
+      setAskLocationOpen(false);
+      setManualAddress("");
+    } catch {
+      setManualError("Errore nella ricerca. Riprova.");
+    } finally {
+      setManualLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
