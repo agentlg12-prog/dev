@@ -10,7 +10,7 @@ export interface AddressSuggestion {
 }
 
 interface AddressAutocompleteProps {
-  onSelect: (s: AddressSuggestion) => void;
+  onSelect: (s: AddressSuggestion | null) => void;
   selected: AddressSuggestion | null;
   placeholder?: string;
   autoFocus?: boolean;
@@ -61,29 +61,35 @@ const AddressAutocomplete = ({ onSelect, selected, placeholder, autoFocus }: Add
   const [open, setOpen] = useState(false);
   const debounceRef = useRef<number | null>(null);
   const lastValidRef = useRef<string>(selected?.short_label || "");
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
     if (debounceRef.current) window.clearTimeout(debounceRef.current);
 
-    if (!query.trim() || query.trim().length < 2) {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
       setSuggestions([]);
       setLoading(false);
       return;
     }
 
-    // If user types again, invalidate selection until they pick a suggestion
-    if (query !== lastValidRef.current) {
-      // mark as invalid (no selection) — handled by parent via onSelect
+    // Don't search if query equals the last selected label
+    if (trimmed === lastValidRef.current) {
+      setLoading(false);
+      return;
     }
 
     setLoading(true);
+    const myId = ++requestIdRef.current;
+
     debounceRef.current = window.setTimeout(async () => {
       try {
         const res = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&q=${encodeURIComponent(query)}`,
+          `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&q=${encodeURIComponent(trimmed)}`,
           { headers: { "Accept-Language": "it" } }
         );
         const data = (await res.json()) as NominatimResult[];
+        if (myId !== requestIdRef.current) return; // stale
         const mapped: AddressSuggestion[] = data.map((r) => ({
           display_name: r.display_name,
           lat: Number(r.lat),
@@ -93,11 +99,11 @@ const AddressAutocomplete = ({ onSelect, selected, placeholder, autoFocus }: Add
         setSuggestions(mapped);
         setOpen(true);
       } catch {
-        setSuggestions([]);
+        if (myId === requestIdRef.current) setSuggestions([]);
       } finally {
-        setLoading(false);
+        if (myId === requestIdRef.current) setLoading(false);
       }
-    }, 350);
+    }, 300);
 
     return () => {
       if (debounceRef.current) window.clearTimeout(debounceRef.current);
@@ -120,18 +126,18 @@ const AddressAutocomplete = ({ onSelect, selected, placeholder, autoFocus }: Add
         maxLength={120}
         autoFocus={autoFocus}
         onChange={(e) => {
-          setQuery(e.target.value);
-          if (e.target.value !== lastValidRef.current) {
-            // Invalidate parent selection
-            onSelect(null as unknown as AddressSuggestion);
+          const v = e.target.value;
+          setQuery(v);
+          if (v !== lastValidRef.current) {
+            onSelect(null);
             lastValidRef.current = "";
           }
           setOpen(true);
         }}
-        onFocus={() => suggestions.length > 0 && setOpen(true)}
-        onBlur={() => window.setTimeout(() => setOpen(false), 150)}
+        onFocus={() => setOpen(true)}
+        onBlur={() => window.setTimeout(() => setOpen(false), 200)}
       />
-      {open && (loading || suggestions.length > 0) && (
+      {open && query.trim().length >= 2 && (
         <div className="absolute z-50 mt-1 w-full bg-popover border border-border rounded-md shadow-lg max-h-64 overflow-y-auto">
           {loading && (
             <div className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground">
@@ -139,7 +145,7 @@ const AddressAutocomplete = ({ onSelect, selected, placeholder, autoFocus }: Add
               Ricerca...
             </div>
           )}
-          {!loading && suggestions.length === 0 && query.trim().length >= 3 && (
+          {!loading && suggestions.length === 0 && (
             <div className="px-3 py-2 text-sm text-muted-foreground">Nessun risultato</div>
           )}
           {!loading &&
