@@ -48,6 +48,11 @@ const ItemsMap = ({ items, userPosition, radiusKm, onUserPositionChange }: Items
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
   const geocodeCacheRef = useRef<Record<string, { lat: number; lng: number }>>({});
   const [resolvedItems, setResolvedItems] = useState<MapItem[]>(items);
+  const [askLocationOpen, setAskLocationOpen] = useState(false);
+  const [manualAddress, setManualAddress] = useState("");
+  const [manualError, setManualError] = useState<string | null>(null);
+  const [manualLoading, setManualLoading] = useState(false);
+  const askedRef = useRef(false);
 
   const center: [number, number] = userPosition
     ? [userPosition.lat, userPosition.lng]
