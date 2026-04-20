@@ -3,6 +3,9 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 const DefaultIcon = L.icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
@@ -45,6 +48,11 @@ const ItemsMap = ({ items, userPosition, radiusKm, onUserPositionChange }: Items
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
   const geocodeCacheRef = useRef<Record<string, { lat: number; lng: number }>>({});
   const [resolvedItems, setResolvedItems] = useState<MapItem[]>(items);
+  const [askLocationOpen, setAskLocationOpen] = useState(false);
+  const [manualAddress, setManualAddress] = useState("");
+  const [manualError, setManualError] = useState<string | null>(null);
+  const [manualLoading, setManualLoading] = useState(false);
+  const askedRef = useRef(false);
 
   const center: [number, number] = userPosition
     ? [userPosition.lat, userPosition.lng]
@@ -114,13 +122,44 @@ const ItemsMap = ({ items, userPosition, radiusKm, onUserPositionChange }: Items
 
   useEffect(() => {
     if (userPosition || !onUserPositionChange) return;
-    if (!("geolocation" in navigator)) return;
+    if (askedRef.current) return;
+    askedRef.current = true;
+
+    if (!("geolocation" in navigator)) {
+      setAskLocationOpen(true);
+      return;
+    }
 
     navigator.geolocation.getCurrentPosition(
       (pos) => onUserPositionChange({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      () => {}
+      () => setAskLocationOpen(true)
     );
   }, [userPosition, onUserPositionChange]);
+
+  const handleManualSubmit = async () => {
+    if (!manualAddress.trim() || !onUserPositionChange) return;
+    setManualLoading(true);
+    setManualError(null);
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(manualAddress)}`,
+        { headers: { "Accept-Language": "it" } }
+      );
+      const data = (await res.json()) as Array<{ lat: string; lon: string }>;
+      const match = data[0];
+      if (!match) {
+        setManualError("Indirizzo non trovato. Riprova.");
+        return;
+      }
+      onUserPositionChange({ lat: Number(match.lat), lng: Number(match.lon) });
+      setAskLocationOpen(false);
+      setManualAddress("");
+    } catch {
+      setManualError("Errore nella ricerca. Riprova.");
+    } finally {
+      setManualLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -209,7 +248,39 @@ const ItemsMap = ({ items, userPosition, radiusKm, onUserPositionChange }: Items
     window.setTimeout(() => map.invalidateSize(), 0);
   }, [validItems, userPosition, radiusKm, center, navigate, t]);
 
-  return <div ref={containerRef} className="w-full h-[60vh] sm:h-[70vh] rounded-xl overflow-hidden border border-border" />;
+  return (
+    <>
+      <div ref={containerRef} className="w-full h-[60vh] sm:h-[70vh] rounded-xl overflow-hidden border border-border" />
+      <Dialog open={askLocationOpen} onOpenChange={setAskLocationOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Inserisci la tua posizione</DialogTitle>
+            <DialogDescription>
+              Non siamo riusciti a rilevare automaticamente la tua posizione. Inserisci un indirizzo, una città o un CAP per centrare la mappa, oppure annulla.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Input
+              placeholder="Es. Via Roma 1, Milano"
+              value={manualAddress}
+              onChange={(e) => setManualAddress(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleManualSubmit()}
+              autoFocus
+            />
+            {manualError && <p className="text-sm text-destructive">{manualError}</p>}
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setAskLocationOpen(false)}>
+              Annulla
+            </Button>
+            <Button onClick={handleManualSubmit} disabled={manualLoading || !manualAddress.trim()}>
+              {manualLoading ? "Ricerca..." : "Conferma"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
 };
 
 export default ItemsMap;
