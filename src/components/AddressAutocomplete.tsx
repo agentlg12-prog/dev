@@ -92,8 +92,9 @@ const AddressAutocomplete = ({ onSelect, selected, placeholder, autoFocus }: Add
 
     debounceRef.current = window.setTimeout(async () => {
       try {
+        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
         const res = await fetch(
-          `https://photon.komoot.io/api/?q=${encodeURIComponent(trimmed)}&limit=8&lang=it`
+          `${supabaseUrl}/functions/v1/geocode-search?q=${encodeURIComponent(trimmed)}&limit=8&lang=it`
         );
         const data = (await res.json()) as { features: PhotonFeature[] };
         if (myId !== requestIdRef.current) return;
