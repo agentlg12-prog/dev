@@ -7,10 +7,15 @@ interface LocationFilterProps {
   onRadiusChange: (r: number) => void;
   onLocateMe: () => void;
   locationLabel: string;
+  hasPosition: boolean;
 }
 
-const LocationFilter = ({ radius, onRadiusChange, onLocateMe, locationLabel }: LocationFilterProps) => {
+const LocationFilter = ({ radius, onRadiusChange, onLocateMe, locationLabel, hasPosition }: LocationFilterProps) => {
   const { t } = useI18n();
+
+  const label = hasPosition
+    ? (locationLabel || t("loc.your_position"))
+    : "Imposta la tua posizione";
 
   return (
     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
@@ -19,7 +24,7 @@ const LocationFilter = ({ radius, onRadiusChange, onLocateMe, locationLabel }: L
         className="flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
       >
         <MapPin className="w-4 h-4" />
-        {locationLabel || t("loc.your_position")}
+        {label}
       </button>
       <div className="flex items-center gap-3 flex-1 max-w-xs">
         <span className="text-sm text-muted-foreground whitespace-nowrap">
