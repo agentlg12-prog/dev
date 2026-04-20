@@ -12,8 +12,8 @@ import { useI18n } from "@/i18n/I18nContext";
 import { useState, useCallback, useMemo } from "react";
 import { List, Map as MapIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import AddressAutocomplete, { type AddressSuggestion } from "@/components/AddressAutocomplete";
 
 const FALLBACK_ITEMS = [
   { id: "1", title: "Sedia in legno", address: "2,3 km", image_url: "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop", category: "arredamento", latitude: 41.9028, longitude: 12.4964 },
@@ -45,9 +45,7 @@ const Index = () => {
   const [userPos, setUserPos] = useState<{ lat: number; lng: number } | null>(null);
   const [view, setView] = useState<"list" | "map">("list");
   const [manualOpen, setManualOpen] = useState(false);
-  const [manualAddress, setManualAddress] = useState("");
-  const [manualError, setManualError] = useState<string | null>(null);
-  const [manualLoading, setManualLoading] = useState(false);
+  const [manualSelected, setManualSelected] = useState<AddressSuggestion | null>(null);
 
   const displayItems = items && items.length > 0 ? items : FALLBACK_ITEMS;
 
@@ -99,32 +97,12 @@ const Index = () => {
     );
   }, [t, reverseGeocode]);
 
-  const handleManualSubmit = async () => {
-    if (!manualAddress.trim()) return;
-    setManualLoading(true);
-    setManualError(null);
-    try {
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(manualAddress)}`,
-        { headers: { "Accept-Language": "it" } }
-      );
-      const data = (await res.json()) as Array<{ lat: string; lon: string; display_name: string }>;
-      const match = data[0];
-      if (!match) {
-        setManualError("Indirizzo non trovato. Riprova.");
-        return;
-      }
-      const lat = Number(match.lat);
-      const lng = Number(match.lon);
-      setUserPos({ lat, lng });
-      setLocationLabel(manualAddress);
-      setManualOpen(false);
-      setManualAddress("");
-    } catch {
-      setManualError("Errore nella ricerca. Riprova.");
-    } finally {
-      setManualLoading(false);
-    }
+  const handleManualConfirm = () => {
+    if (!manualSelected) return;
+    setUserPos({ lat: manualSelected.lat, lng: manualSelected.lng });
+    setLocationLabel(manualSelected.short_label);
+    setManualOpen(false);
+    setManualSelected(null);
   };
 
   return (
@@ -226,21 +204,22 @@ const Index = () => {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
-            <Input
-              placeholder="Es. Via Roma 1, Milano"
-              value={manualAddress}
-              onChange={(e) => setManualAddress(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleManualSubmit()}
+            <AddressAutocomplete
+              selected={manualSelected}
+              onSelect={setManualSelected}
+              placeholder="Inizia a digitare città, quartiere o indirizzo..."
               autoFocus
             />
-            {manualError && <p className="text-sm text-destructive">{manualError}</p>}
+            <p className="text-xs text-muted-foreground">
+              Seleziona un risultato dall'elenco per confermare la posizione.
+            </p>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setManualOpen(false)}>
               Annulla
             </Button>
-            <Button onClick={handleManualSubmit} disabled={manualLoading || !manualAddress.trim()}>
-              {manualLoading ? "Ricerca..." : "Conferma"}
+            <Button onClick={handleManualConfirm} disabled={!manualSelected}>
+              Conferma
             </Button>
           </DialogFooter>
         </DialogContent>
