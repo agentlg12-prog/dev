@@ -27,6 +27,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { useMyProfile } from "@/hooks/useLeaderboard";
+import { useSubscription } from "@/hooks/useSubscription";
 import { generateFunnyName } from "@/lib/nameGenerator";
 import { detectCountry } from "@/lib/geoCountry";
 import { useQueryClient } from "@tanstack/react-query";
@@ -46,6 +47,7 @@ const Profile = () => {
   const [republishing, setRepublishing] = useState<string | null>(null);
 
   const { data: myProfile, refetch: refetchProfile } = useMyProfile() as { data: any; refetch: () => void };
+  const { isPremium, subscription } = useSubscription();
   const queryClient = useQueryClient();
   const [nameInput, setNameInput] = useState("");
   const [countryInput, setCountryInput] = useState("");
@@ -221,6 +223,47 @@ const Profile = () => {
                 {t("profile.buy_tokens")}
               </Button>
             </div>
+
+            {/* Premium badge / CTA */}
+            {isPremium ? (
+              <div className="rounded-xl border border-primary/40 bg-primary/5 p-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                    <span className="text-primary text-lg">👑</span>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-foreground flex items-center gap-2">
+                      Premium attivo
+                      <span className="px-2 py-0.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-wide">Premium</span>
+                    </p>
+                    <p className="text-xs text-muted-foreground truncate">
+                      Sblocchi illimitati senza token
+                      {subscription?.current_period_end && (
+                        <> · {subscription.cancel_at_period_end ? "termina" : "rinnovo"} il {new Date(subscription.current_period_end).toLocaleDateString("it-IT")}</>
+                      )}
+                    </p>
+                  </div>
+                </div>
+                <Button variant="outline" size="sm" className="rounded-lg shrink-0" onClick={() => navigate("/premium")}>
+                  Gestisci
+                </Button>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-border p-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                    <span className="text-primary text-lg">✨</span>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-foreground">Passa a Premium</p>
+                    <p className="text-xs text-muted-foreground truncate">Sblocchi illimitati a €4,99/mese</p>
+                  </div>
+                </div>
+                <Button size="sm" className="rounded-lg shrink-0" onClick={() => navigate("/premium")}>
+                  Scopri
+                </Button>
+              </div>
+            )}
 
             {/* Leaderboard profile */}
             <div className="rounded-xl border border-border p-4 space-y-3">
