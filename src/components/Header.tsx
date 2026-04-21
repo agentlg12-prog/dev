@@ -6,6 +6,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import NotificationBell from "@/components/NotificationBell";
+import { useMyProfile } from "@/hooks/useLeaderboard";
 import logoImg from "@/assets/logo.png";
 
 const Header = () => {
@@ -13,6 +14,8 @@ const Header = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const { t } = useI18n();
+  const { data: myProfile } = useMyProfile();
+  const displayName = myProfile?.display_name || user?.email?.split("@")[0] || "";
 
   const handleAuth = () => {
     if (user) {
@@ -61,7 +64,7 @@ const Header = () => {
           {user ? (
             <Link to="/profile" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
               <UserCircle className="w-4 h-4" />
-              {t("nav.profile")}
+              <span className="max-w-[140px] truncate">{displayName || t("nav.profile")}</span>
             </Link>
           ) : (
             <Button size="default" className="rounded-lg" onClick={handleAuth}>{t("nav.login")}</Button>
@@ -101,7 +104,7 @@ const Header = () => {
           {user && (
             <Link to="/profile" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
               <UserCircle className="w-4 h-4" />
-              {t("nav.profile")}
+              <span className="truncate">{displayName || t("nav.profile")}</span>
             </Link>
           )}
           <div className="flex items-center justify-between py-2">
