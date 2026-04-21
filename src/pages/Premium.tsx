@@ -6,13 +6,35 @@ import { StripeEmbeddedCheckout } from "@/components/StripeEmbeddedCheckout";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Check, Crown } from "lucide-react";
+import { Sparkles, Check, Crown, Settings } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { getStripeEnvironment } from "@/lib/stripe";
+import { toast } from "@/hooks/use-toast";
 
 export default function Premium() {
   const { user, loading } = useAuth();
   const { subscription, isPremium } = useSubscription();
   const navigate = useNavigate();
   const [showCheckout, setShowCheckout] = useState(false);
+  const [openingPortal, setOpeningPortal] = useState(false);
+
+  const handleManage = async () => {
+    setOpeningPortal(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("create-portal-session", {
+        body: {
+          environment: getStripeEnvironment(),
+          returnUrl: `${window.location.origin}/premium`,
+        },
+      });
+      if (error || !data?.url) throw new Error(error?.message || "Errore portale");
+      window.open(data.url, "_blank");
+    } catch (e: any) {
+      toast({ title: "Errore", description: e.message, variant: "destructive" });
+    } finally {
+      setOpeningPortal(false);
+    }
+  };
 
   useEffect(() => {
     if (!loading && !user) navigate("/login");
@@ -51,9 +73,18 @@ export default function Premium() {
                   : `Si rinnova il ${new Date(subscription.current_period_end).toLocaleDateString("it-IT")}`}
               </p>
             )}
-            <Button variant="outline" className="rounded-lg" onClick={() => navigate("/profile")}>
-              Torna al profilo
-            </Button>
+            <div className="flex flex-col sm:flex-row gap-2 justify-center pt-2">
+              <Button className="rounded-lg gap-2" onClick={handleManage} disabled={openingPortal}>
+                <Settings className="w-4 h-4" />
+                {openingPortal ? "Apertura..." : "Gestisci abbonamento"}
+              </Button>
+              <Button variant="outline" className="rounded-lg" onClick={() => navigate("/profile")}>
+                Torna al profilo
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Il portale si apre in una nuova scheda. Per cambiare piano, aggiornare il metodo di pagamento o annullare.
+            </p>
           </div>
         ) : showCheckout ? (
           <StripeEmbeddedCheckout
