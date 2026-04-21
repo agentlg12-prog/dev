@@ -1,8 +1,9 @@
-import { ShoppingCart, Check } from "lucide-react";
+import { ShoppingCart, Check, Crown, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUserTokens } from "@/hooks/useUserTokens";
+import { useSubscription } from "@/hooks/useSubscription";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
 import { getLocalCurrency } from "@/lib/currency";
@@ -36,6 +37,7 @@ function getBasePrice(symbol: string): number {
 const TokenShop = () => {
   const { user } = useAuth();
   const { balance } = useUserTokens();
+  const { isPremium } = useSubscription();
   const navigate = useNavigate();
   const { t } = useI18n();
   const { symbol } = getLocalCurrency();
@@ -75,6 +77,39 @@ const TokenShop = () => {
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">{t("shop.title")}</h1>
           <p className="text-muted-foreground">{t("shop.subtitle")}</p>
         </div>
+
+        {/* Premium banner */}
+        <Card
+          className={`mb-6 cursor-pointer transition-all hover:shadow-lg ${
+            isPremium ? "border-primary/40 bg-primary/5" : "border-primary/30 bg-gradient-to-br from-primary/10 to-accent/30"
+          }`}
+          onClick={() => navigate("/premium")}
+        >
+          <CardContent className="flex items-center justify-between gap-3 py-5">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
+                <Crown className="w-6 h-6 text-primary" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold text-foreground flex items-center gap-2">
+                  {isPremium ? "Premium attivo" : "Sblocchi illimitati con Premium"}
+                  <span className="px-2 py-0.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-wide">
+                    Premium
+                  </span>
+                </p>
+                <p className="text-xs sm:text-sm text-muted-foreground truncate">
+                  {isPremium
+                    ? "Sblocchi illimitati senza spendere token"
+                    : "Nessun token, sblocca quanti oggetti vuoi · €4,99/mese"}
+                </p>
+              </div>
+            </div>
+            <Button size="sm" className="rounded-lg gap-1.5 shrink-0">
+              <Sparkles className="w-3.5 h-3.5" />
+              {isPremium ? "Gestisci" : "Scopri"}
+            </Button>
+          </CardContent>
+        </Card>
 
         {/* Packages */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
