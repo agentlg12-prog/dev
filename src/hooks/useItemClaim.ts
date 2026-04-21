@@ -49,12 +49,43 @@ export const useItemClaim = (itemId: string) => {
         .select("*")
         .eq("item_id", itemId)
         .eq("claimer_id", user.id)
-        .eq("status", "pending")
+        .in("status", ["pending", "queued"])
+        .order("created_at", { ascending: false })
+        .limit(1)
         .maybeSingle();
       if (error) throw error;
       return data as Claim | null;
     },
     enabled: !!user,
+  });
+
+  // Queue position for current user (if queued)
+  const { data: queuePosition } = useQuery({
+    queryKey: ["queue-position", itemId, user?.id],
+    queryFn: async () => {
+      if (!user) return null;
+      const { data, error } = await supabase.rpc("get_queue_position", {
+        p_item_id: itemId,
+        p_user_id: user.id,
+      });
+      if (error) throw error;
+      return (data as number | null) ?? null;
+    },
+    enabled: !!user && userClaim?.status === "queued",
+  });
+
+  // Total queue size
+  const { data: queueSize = 0 } = useQuery({
+    queryKey: ["queue-size", itemId],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from("claims")
+        .select("id", { count: "exact", head: true })
+        .eq("item_id", itemId)
+        .eq("status", "queued");
+      if (error) throw error;
+      return count ?? 0;
+    },
   });
 
   const createClaim = useMutation({
@@ -83,7 +114,11 @@ export const useItemClaim = (itemId: string) => {
       if (error?.message?.includes("insufficient_tokens")) {
         navigate("/tokens");
       } else if (error?.message?.includes("item_already_claimed") || error?.message?.includes("item_not_available")) {
-        toast({ title: "Non disponibile", description: "Questo oggetto è già stato reclamato da qualcun altro.", variant: "destructive" });
+        toast({ title: "Non disponibile", description: "Questo oggetto è già stato reclamato. Passa a Premium per metterti in coda con priorità.", variant: "destructive" });
+      } else if (error?.message?.includes("already_claimed_by_user")) {
+        toast({ title: "Già in coda", description: "Hai già un claim attivo su questo oggetto.", variant: "destructive" });
+      } else if (error?.message?.includes("cannot_claim_own_item")) {
+        toast({ title: "Non permesso", description: "Non puoi reclamare un tuo oggetto.", variant: "destructive" });
       } else {
         toast({ title: "Errore", description: error.message, variant: "destructive" });
       }
@@ -135,7 +170,9 @@ export const useItemClaim = (itemId: string) => {
   const currentUserClaim = userClaim ?? null;
 
   const isInNegotiation = !!currentActiveClaim;
+  const isUserQueued = currentUserClaim?.status === "queued";
   const isUserClaimer =
+    !isUserQueued &&
     !!currentActiveClaim &&
     !!currentUserClaim &&
     currentUserClaim.id === currentActiveClaim.id;
@@ -145,6 +182,9 @@ export const useItemClaim = (itemId: string) => {
     userClaim: currentUserClaim,
     isInNegotiation,
     isUserClaimer,
+    isUserQueued,
+    queuePosition: queuePosition ?? null,
+    queueSize: queueSize ?? 0,
     createClaim: createClaim.mutate,
     isCreating: createClaim.isPending,
     cancelClaim: cancelClaim.mutate,
