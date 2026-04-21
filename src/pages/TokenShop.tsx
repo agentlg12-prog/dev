@@ -58,16 +58,16 @@ const TokenShop = () => {
       <main className="max-w-4xl mx-auto px-4 py-8">
         {/* Balance */}
         {user && (
-          <Card className="mb-8 border-primary/20 bg-accent/30">
-            <CardContent className="flex items-center justify-between py-6">
-              <div className="flex items-center gap-3">
-                <img src={logoImg} alt="Token" className="w-10 h-10" />
-                <div>
-                  <p className="text-sm text-muted-foreground">{t("shop.your_balance")}</p>
-                  <p className="text-3xl font-bold text-foreground">{balance}</p>
+          <Card className="mb-6 border-primary/20 bg-accent/30">
+            <CardContent className="flex items-center justify-between py-3 px-4">
+              <div className="flex items-center gap-2">
+                <img src={logoImg} alt="Token" className="w-7 h-7" />
+                <div className="leading-tight">
+                  <p className="text-xs text-muted-foreground">{t("shop.your_balance")}</p>
+                  <p className="text-xl font-bold text-foreground">{balance}</p>
                 </div>
               </div>
-              <span className="text-sm text-muted-foreground">{t("shop.token_label")}</span>
+              <span className="text-xs text-muted-foreground">{t("shop.token_label")}</span>
             </CardContent>
           </Card>
         )}
