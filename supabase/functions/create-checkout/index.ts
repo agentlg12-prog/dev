@@ -8,7 +8,7 @@ serve(async (req) => {
   }
 
   try {
-    const { priceId, customerEmail, userId, returnUrl, environment, tokenAmount } = await req.json();
+    const { priceId, customerEmail, userId, returnUrl, environment, tokenAmount, mode } = await req.json();
     if (!priceId || typeof priceId !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(priceId)) {
       return new Response(JSON.stringify({ error: "Invalid priceId" }), {
         status: 400,
@@ -27,9 +27,12 @@ serve(async (req) => {
       });
     }
 
+    const stripePrice = prices.data[0];
+    const isRecurring = mode === 'subscription' || stripePrice.type === 'recurring';
+
     const session = await stripe.checkout.sessions.create({
-      line_items: [{ price: prices.data[0].id, quantity: 1 }],
-      mode: "payment",
+      line_items: [{ price: stripePrice.id, quantity: 1 }],
+      mode: isRecurring ? "subscription" : "payment",
       ui_mode: "embedded",
       return_url: returnUrl || `${req.headers.get("origin")}/checkout/return?session_id={CHECKOUT_SESSION_ID}`,
       ...(customerEmail && { customer_email: customerEmail }),
@@ -37,6 +40,9 @@ serve(async (req) => {
         ...(userId && { userId }),
         ...(tokenAmount && { tokenAmount: String(tokenAmount) }),
       },
+      ...(isRecurring && userId && {
+        subscription_data: { metadata: { userId } },
+      }),
       payment_method_types: ['card'],
     });
 

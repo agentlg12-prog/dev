@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUserTokens } from "@/hooks/useUserTokens";
+import { useSubscription } from "@/hooks/useSubscription";
 import { toast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 
@@ -17,6 +18,7 @@ export interface Claim {
 export const useItemClaim = (itemId: string) => {
   const { user } = useAuth();
   const { balance } = useUserTokens();
+  const { isPremium } = useSubscription();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -58,9 +60,9 @@ export const useItemClaim = (itemId: string) => {
   const createClaim = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error("Not authenticated");
-      if (balance < 1) {
-        toast({ title: "Token insufficienti", description: "Acquista token per poter ritirare questo oggetto.", variant: "destructive" });
-        navigate("/tokens");
+      if (!isPremium && balance < 1) {
+        toast({ title: "Token insufficienti", description: "Acquista token o passa a Premium per sblocchi illimitati.", variant: "destructive" });
+        navigate("/premium");
         throw new Error("redirect");
       }
       const { data, error } = await supabase.rpc("claim_item", {
