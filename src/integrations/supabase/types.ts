@@ -364,10 +364,15 @@ export type Database = {
         Args: { p_claim_id: string; p_user_id: string }
         Returns: undefined
       }
+      get_queue_position: {
+        Args: { p_item_id: string; p_user_id: string }
+        Returns: number
+      }
       has_active_subscription: {
         Args: { check_env?: string; user_uuid: string }
         Returns: boolean
       }
+      promote_next_claim: { Args: { p_item_id: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never
