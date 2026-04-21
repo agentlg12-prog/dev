@@ -7,7 +7,8 @@ interface StripeEmbeddedCheckoutProps {
   customerEmail?: string;
   userId?: string;
   returnUrl?: string;
-  tokenAmount: number;
+  tokenAmount?: number;
+  mode?: "payment" | "subscription";
 }
 
 export function StripeEmbeddedCheckout({
@@ -16,10 +17,11 @@ export function StripeEmbeddedCheckout({
   userId,
   returnUrl,
   tokenAmount,
+  mode,
 }: StripeEmbeddedCheckoutProps) {
   const fetchClientSecret = async (): Promise<string> => {
     const { data, error } = await supabase.functions.invoke("create-checkout", {
-      body: { priceId, customerEmail, userId, returnUrl, environment: getStripeEnvironment(), tokenAmount },
+      body: { priceId, customerEmail, userId, returnUrl, environment: getStripeEnvironment(), tokenAmount, mode },
     });
     if (error || !data?.clientSecret) {
       throw new Error(error?.message || "Failed to create checkout session");
