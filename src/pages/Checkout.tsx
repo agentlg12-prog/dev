@@ -34,7 +34,7 @@ export default function Checkout() {
       <Header />
       <main className="max-w-2xl mx-auto px-4 py-8">
         <h1 className="text-xl font-bold text-foreground mb-4 text-center">
-          {t("checkout.buying")} {tokenPkg.amount} token
+          {t("checkout.buying")} {tokenPkg.amount} Token
         </h1>
         <StripeEmbeddedCheckout
           priceId={tokenPkg.priceId}
