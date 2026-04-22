@@ -129,25 +129,7 @@ const Index = () => {
                   hasPosition={!!userPos}
                 />
               </div>
-              {/* Mobile: single toggle button */}
-              <button
-                onClick={() => setView(view === "list" ? "map" : "list")}
-                className="sm:hidden self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-secondary text-sm font-medium text-foreground shadow-sm shrink-0"
-              >
-                {view === "list" ? (
-                  <>
-                    <MapIcon className="w-4 h-4" />
-                    Mappa
-                  </>
-                ) : (
-                  <>
-                    <List className="w-4 h-4" />
-                    Lista
-                  </>
-                )}
-              </button>
-              {/* Desktop: segmented control */}
-              <div className="hidden sm:inline-flex flex-row rounded-lg border border-border bg-secondary p-1 shrink-0">
+              <div className="inline-flex flex-row self-start sm:self-auto rounded-lg border border-border bg-secondary p-1 shrink-0">
                 <button
                   onClick={() => setView("list")}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
