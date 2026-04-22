@@ -97,17 +97,22 @@ const TokenShop = () => {
                     Premium
                   </span>
                 </p>
-                <p className="text-[11px] sm:text-sm text-muted-foreground line-clamp-2 sm:truncate">
-                  {isPremium
-                    ? "Sblocchi illimitati senza spendere token"
-                    : "Sblocca quanti oggetti vuoi · €4,99/mese"}
-                </p>
+                {isPremium && (
+                  <p className="text-[11px] sm:text-sm text-muted-foreground line-clamp-2 sm:truncate">
+                    Sblocchi illimitati senza spendere token
+                  </p>
+                )}
+                {!isPremium && (
+                  <p className="text-[11px] sm:text-sm text-muted-foreground">€4,99/mese</p>
+                )}
               </div>
             </div>
-            <Button size="sm" className="rounded-lg gap-1 shrink-0 px-2.5 sm:px-3 text-xs">
-              <Sparkles className="w-3.5 h-3.5" />
-              {isPremium ? "Gestisci" : "Scopri"}
-            </Button>
+            {isPremium && (
+              <Button size="sm" className="rounded-lg gap-1 shrink-0 px-2.5 sm:px-3 text-xs">
+                <Sparkles className="w-3.5 h-3.5" />
+                Gestisci
+              </Button>
+            )}
           </CardContent>
         </Card>
 
