@@ -17,6 +17,20 @@ const Header = () => {
   const { data: myProfile } = useMyProfile();
   const displayName = myProfile?.display_name || user?.email?.split("@")[0] || "";
 
+  const handleExplore = () => {
+    setMenuOpen(false);
+    const scrollToBanner = () => {
+      const banner = document.querySelector('[data-section="token-banner"]');
+      banner?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    if (window.location.pathname !== "/") {
+      navigate("/");
+      setTimeout(scrollToBanner, 150);
+    } else {
+      scrollToBanner();
+    }
+  };
+
   const handleAuth = () => {
     if (user) {
       signOut();
@@ -39,10 +53,10 @@ const Header = () => {
         </div>
 
         <nav className="hidden sm:flex items-center gap-6">
-          <Link to="/" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+          <button onClick={handleExplore} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
             <Search className="w-4 h-4" />
             {t("nav.explore")}
-          </Link>
+          </button>
           <Link to="/publish" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
             <Plus className="w-4 h-4" />
             {t("nav.publish")}
@@ -81,10 +95,10 @@ const Header = () => {
 
       {menuOpen && (
         <div className="sm:hidden border-t border-border px-4 py-4 flex flex-col gap-3 bg-background">
-          <Link to="/" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
+          <button onClick={handleExplore} className="text-left text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
             <Search className="w-4 h-4" />
             {t("nav.explore")}
-          </Link>
+          </button>
           <Link to="/publish" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
             <Plus className="w-4 h-4" />
             {t("nav.publish")}
