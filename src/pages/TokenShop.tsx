@@ -64,59 +64,51 @@ const TokenShop = () => {
 
         {/* Balance */}
         {user && (
-          <Card className="mb-4 overflow-hidden border-0 bg-gradient-to-br from-primary/15 via-primary/5 to-accent/20 shadow-sm">
-            <CardContent className="flex items-center gap-3 py-4 px-4">
-              <div className="relative shrink-0">
-                <div className="absolute inset-0 rounded-full bg-primary/30 blur-md" />
-                <div className="relative w-12 h-12 rounded-full bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center ring-2 ring-primary/40">
-                  <img src={logoImg} alt="Token" className="w-8 h-8" />
+          <Card className="mb-6 border-primary/20 bg-accent/30">
+            <CardContent className="flex items-center justify-between py-3 px-4">
+              <div className="flex items-center gap-2">
+                <img src={logoImg} alt="Token" className="w-7 h-7" />
+                <div className="leading-tight">
+                  <p className="text-xs text-muted-foreground">{t("shop.your_balance")}</p>
+                  <p className="text-xl font-bold text-foreground">{balance}</p>
                 </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
-                  {t("shop.your_balance")}
-                </p>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-3xl font-extrabold text-foreground leading-none">{balance}</span>
-                  <span className="text-xs text-muted-foreground">{t("shop.token_label")}</span>
-                </div>
-              </div>
+              <span className="text-xs text-muted-foreground">{t("shop.token_label")}</span>
             </CardContent>
           </Card>
         )}
 
         {/* Premium banner */}
         <Card
-          className="relative mb-6 cursor-pointer overflow-hidden border-0 bg-gradient-to-br from-primary via-primary/90 to-primary/70 text-primary-foreground shadow-lg transition-all hover:shadow-xl hover:scale-[1.01]"
+          className={`mb-6 cursor-pointer transition-all hover:shadow-lg ${
+            isPremium ? "border-primary/40 bg-primary/5" : "border-primary/30 bg-gradient-to-br from-primary/10 to-accent/30"
+          }`}
           onClick={() => navigate("/premium")}
         >
-          {/* decorative glow */}
-          <div className="pointer-events-none absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/10 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-12 -left-8 w-32 h-32 rounded-full bg-white/5 blur-2xl" />
-          <CardContent className="relative flex items-center justify-between gap-3 py-4 px-4 sm:px-5 sm:py-5">
+          <CardContent className="flex items-center justify-between gap-2 py-4 px-3 sm:px-5 sm:py-5">
             <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0 ring-1 ring-white/30">
-                <Crown className="w-5 h-5 sm:w-6 sm:h-6 text-primary-foreground" />
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
+                <Crown className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="font-bold text-primary-foreground text-sm sm:text-base flex items-center gap-1.5 flex-wrap">
+                <p className="font-bold text-foreground text-sm sm:text-base flex items-center gap-1.5 flex-wrap">
                   <span className="truncate">{isPremium ? "Premium attivo" : "Sblocchi illimitati"}</span>
-                  <span className="px-1.5 py-0.5 rounded-full bg-primary-foreground/95 text-primary text-[9px] font-bold uppercase tracking-wide shrink-0">
+                  <span className="px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[9px] font-bold uppercase tracking-wide shrink-0">
                     Premium
                   </span>
                 </p>
                 {isPremium && (
-                  <p className="text-[11px] sm:text-sm text-primary-foreground/85 line-clamp-2 sm:truncate">
+                  <p className="text-[11px] sm:text-sm text-muted-foreground line-clamp-2 sm:truncate">
                     Sblocchi illimitati senza spendere token
                   </p>
                 )}
                 {!isPremium && (
-                  <p className="text-[11px] sm:text-sm text-primary-foreground/85 font-medium">€4,99/mese</p>
+                  <p className="text-[11px] sm:text-sm text-muted-foreground">€4,99/mese</p>
                 )}
               </div>
             </div>
             {isPremium && (
-              <Button size="sm" variant="secondary" className="rounded-lg gap-1 shrink-0 px-2.5 sm:px-3 text-xs">
+              <Button size="sm" className="rounded-lg gap-1 shrink-0 px-2.5 sm:px-3 text-xs">
                 <Sparkles className="w-3.5 h-3.5" />
                 Gestisci
               </Button>
