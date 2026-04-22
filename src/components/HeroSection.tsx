@@ -50,7 +50,7 @@ const HeroSection = () => {
         <Button
           variant="hero"
           size="sm"
-          className="rounded-lg shrink-0"
+          className="rounded-lg shrink-0 h-8 px-3 text-xs"
           onClick={() => navigate("/tokens")}
         >
           {t("hero.buy_now")}
