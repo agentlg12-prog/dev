@@ -87,3 +87,12 @@
     font-family: 'Space Grotesk', system-ui, sans-serif;
   }
 }
+
+@keyframes hero-bg-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.hero-bg-scroll {
+  animation: hero-bg-scroll 80s linear infinite;
+}

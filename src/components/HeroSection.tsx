@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Trophy } from "lucide-react";
 import tokenIcon from "@/assets/logo.png";
+import heroBg from "@/assets/hero-pixel-city.png";
 import { useI18n } from "@/i18n/I18nContext";
 import { useNavigate } from "react-router-dom";
 import { scrollToSection } from "@/lib/scrollToSection";
@@ -10,17 +11,34 @@ const HeroSection = () => {
   const navigate = useNavigate();
 
   return (
-    <section className="sm:py-20 text-center px-4 py-[32px]">
-      <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-6 leading-tight">
+    <section className="relative overflow-hidden sm:py-20 text-center px-4 py-[32px]">
+      {/* Scrolling pixel-art background */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 opacity-30 [mask-image:linear-gradient(to_bottom,black,transparent)]"
+      >
+        <div
+          className="absolute inset-y-0 left-0 hero-bg-scroll"
+          style={{
+            width: "200%",
+            backgroundImage: `url(${heroBg})`,
+            backgroundRepeat: "repeat-x",
+            backgroundSize: "auto 100%",
+            imageRendering: "pixelated",
+          }}
+        />
+      </div>
+
+      <h2 className="relative text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-6 leading-tight">
         {t("hero.title1")}<br />
         {t("hero.title2")}<br />
         <span className="text-primary">{t("hero.title3")}</span>
       </h2>
-      <p className="text-lg sm:text-xl text-muted-foreground max-w-xl mx-auto mb-8">
+      <p className="relative text-lg sm:text-xl text-muted-foreground max-w-xl mx-auto mb-8">
         {t("hero.subtitle")}
       </p>
 
-      <div className="flex flex-col sm:flex-row gap-4 justify-center">
+      <div className="relative flex flex-col sm:flex-row gap-4 justify-center">
         <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5" onClick={() => scrollToSection("token-banner")}>
           {t("hero.cta1")}
         </Button>
