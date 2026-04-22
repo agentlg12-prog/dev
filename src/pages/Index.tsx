@@ -111,43 +111,47 @@ const Index = () => {
         <HeroSection />
 
         <section data-section="items" className="px-4 sm:px-6 pb-12 sm:pb-16">
-          <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
+          <div className="mb-6">
             <h3 className="text-2xl sm:text-3xl font-bold text-foreground">
               {t("items.nearby")}
             </h3>
-            <div className="inline-flex flex-col sm:flex-row rounded-lg border border-border bg-secondary p-1 gap-1 sm:gap-0">
-              <button
-                onClick={() => setView("list")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                  view === "list" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
-                }`}
-                aria-pressed={view === "list"}
-              >
-                <List className="w-4 h-4" />
-                Lista
-              </button>
-              <button
-                onClick={() => setView("map")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                  view === "map" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
-                }`}
-                aria-pressed={view === "map"}
-              >
-                <MapIcon className="w-4 h-4" />
-                Mappa
-              </button>
-            </div>
           </div>
 
           <div className="mb-6 space-y-4">
             <CategoryFilter selected={category} onSelect={setCategory} />
-            <LocationFilter
-              radius={radius}
-              onRadiusChange={setRadius}
-              onLocateMe={handleLocateMe}
-              locationLabel={locationLabel}
-              hasPosition={!!userPos}
-            />
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex-1 min-w-0">
+                <LocationFilter
+                  radius={radius}
+                  onRadiusChange={setRadius}
+                  onLocateMe={handleLocateMe}
+                  locationLabel={locationLabel}
+                  hasPosition={!!userPos}
+                />
+              </div>
+              <div className="inline-flex flex-row rounded-lg border border-border bg-secondary p-1 shrink-0">
+                <button
+                  onClick={() => setView("list")}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                    view === "list" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
+                  }`}
+                  aria-pressed={view === "list"}
+                >
+                  <List className="w-4 h-4" />
+                  Lista
+                </button>
+                <button
+                  onClick={() => setView("map")}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                    view === "map" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
+                  }`}
+                  aria-pressed={view === "map"}
+                >
+                  <MapIcon className="w-4 h-4" />
+                  Mappa
+                </button>
+              </div>
+            </div>
           </div>
 
           {isLoading ? (
