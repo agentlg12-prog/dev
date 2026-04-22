@@ -161,9 +161,6 @@ const TokenShop = () => {
                   <p className="text-base lg:text-lg font-bold text-foreground">
                     {formatPrice(price, symbol)}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">
-                    {formatPrice(price / pkg.amount, symbol)}/{t("shop.each")}
-                  </p>
                   <Button
                     size="sm"
                     className="w-full mt-1.5 rounded-lg text-xs h-8"
