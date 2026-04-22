@@ -7,6 +7,7 @@ import { useI18n } from "@/i18n/I18nContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import NotificationBell from "@/components/NotificationBell";
 import { useMyProfile } from "@/hooks/useLeaderboard";
+import { scrollToSection } from "@/lib/scrollToSection";
 import logoImg from "@/assets/logo.png";
 
 const Header = () => {
@@ -19,25 +20,10 @@ const Header = () => {
 
   const handleExplore = () => {
     setMenuOpen(false);
-    const scrollToBanner = () => {
-      const banner = document.querySelector('[data-section="token-banner"]');
-      if (banner) {
-        banner.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    };
-    const tryScroll = (attempts = 0) => {
-      const banner = document.querySelector('[data-section="token-banner"]');
-      if (banner) {
-        scrollToBanner();
-      } else if (attempts < 20) {
-        setTimeout(() => tryScroll(attempts + 1), 100);
-      }
-    };
     if (window.location.pathname !== "/") {
-      navigate("/");
-      setTimeout(() => tryScroll(), 100);
+      navigate("/", { state: { scrollToSection: "token-banner" } });
     } else {
-      tryScroll();
+      scrollToSection("token-banner");
     }
   };
 

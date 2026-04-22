@@ -3,6 +3,7 @@ import { Trophy } from "lucide-react";
 import tokenIcon from "@/assets/logo.png";
 import { useI18n } from "@/i18n/I18nContext";
 import { useNavigate } from "react-router-dom";
+import { scrollToSection } from "@/lib/scrollToSection";
 
 const HeroSection = () => {
   const { t } = useI18n();
@@ -20,10 +21,7 @@ const HeroSection = () => {
       </p>
 
       <div className="flex flex-col sm:flex-row gap-4 justify-center">
-        <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5" onClick={() => {
-          const banner = document.querySelector('[data-section="token-banner"]');
-          banner?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }}>
+        <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5" onClick={() => scrollToSection("token-banner")}>
           {t("hero.cta1")}
         </Button>
         <Button variant="hero-outline" size="lg" className="rounded-lg px-8 py-3.5 gap-2" onClick={() => navigate("/publish")}>
