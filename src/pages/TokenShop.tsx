@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { ShoppingCart, Check, Crown, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,6 +39,10 @@ const TokenShop = () => {
   const { user } = useAuth();
   const { balance } = useUserTokens();
   const { isPremium } = useSubscription();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   const navigate = useNavigate();
   const { t } = useI18n();
   const { symbol } = getLocalCurrency();
