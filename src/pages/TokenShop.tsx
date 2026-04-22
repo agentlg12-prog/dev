@@ -56,6 +56,12 @@ const TokenShop = () => {
       <PaymentTestModeBanner />
       <Header />
       <main className="max-w-4xl mx-auto px-4 py-8">
+        {/* Title */}
+        <div className="text-center mb-6">
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">{t("shop.title")}</h1>
+          <p className="text-muted-foreground">{t("shop.subtitle")}</p>
+        </div>
+
         {/* Balance */}
         {user && (
           <Card className="mb-6 border-primary/20 bg-accent/30">
@@ -71,12 +77,6 @@ const TokenShop = () => {
             </CardContent>
           </Card>
         )}
-
-        {/* Title */}
-        <div className="text-center mb-8">
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">{t("shop.title")}</h1>
-          <p className="text-muted-foreground">{t("shop.subtitle")}</p>
-        </div>
 
         {/* Premium banner */}
         <Card
