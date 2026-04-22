@@ -15,7 +15,7 @@ const HeroSection = () => {
       {/* Scrolling pixel-art background */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-0 opacity-25"
+        className="pointer-events-none absolute inset-0 z-0 opacity-90"
       >
         <div
           className="absolute inset-y-0 left-0 hero-bg-scroll"
@@ -27,28 +27,28 @@ const HeroSection = () => {
             imageRendering: "pixelated",
           }}
         />
-        {/* Soft top-to-bottom fade to keep text readable */}
-        <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/60 to-background" />
+        {/* Soft overlay to keep text readable */}
+        <div className="absolute inset-0 bg-background/50" />
       </div>
 
-      <h2 className="relative text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-6 leading-tight">
+      <h2 className="relative text-4xl sm:text-5xl lg:text-6xl font-extrabold text-foreground mb-6 leading-tight [text-shadow:0_1px_2px_hsl(var(--background)/0.8)]">
         {t("hero.title1")}<br />
         {t("hero.title2")}<br />
         <span className="text-primary">{t("hero.title3")}</span>
       </h2>
-      <p className="relative text-lg sm:text-xl text-muted-foreground max-w-xl mx-auto mb-8">
+      <p className="relative text-lg sm:text-xl font-medium text-foreground/90 max-w-xl mx-auto mb-8 [text-shadow:0_1px_2px_hsl(var(--background)/0.8)]">
         {t("hero.subtitle")}
       </p>
 
       <div className="relative flex flex-col sm:flex-row gap-4 justify-center">
-        <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5" onClick={() => scrollToSection("token-banner")}>
+        <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5 shadow-lg" onClick={() => scrollToSection("token-banner")}>
           {t("hero.cta1")}
         </Button>
-        <Button variant="hero-outline" size="lg" className="rounded-lg px-8 py-3.5 gap-2" onClick={() => navigate("/publish")}>
+        <Button variant="hero-outline" size="lg" className="rounded-lg px-8 py-3.5 gap-2 bg-background shadow-lg" onClick={() => navigate("/publish")}>
           <Trophy className="w-4 h-4" />
           {t("hero.cta2")}
         </Button>
-        <Button variant="ghost" size="lg" className="rounded-lg px-8 py-3.5 gap-2" onClick={() => navigate("/leaderboard")}>
+        <Button variant="ghost" size="lg" className="rounded-lg px-8 py-3.5 gap-2 bg-background/90 shadow-lg" onClick={() => navigate("/leaderboard")}>
           <Trophy className="w-4 h-4" />
           {t("hero.cta_leaderboard")}
         </Button>
