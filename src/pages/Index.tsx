@@ -5,7 +5,6 @@ import HowItWorks from "@/components/HowItWorks";
 import FAQ from "@/components/FAQ";
 import CategoryFilter from "@/components/CategoryFilter";
 import LocationFilter from "@/components/LocationFilter";
-import CityLeaderboardStrip from "@/components/CityLeaderboardStrip";
 import ItemsMap from "@/components/ItemsMap";
 import { useItems } from "@/hooks/useItems";
 import { useI18n } from "@/i18n/I18nContext";
@@ -110,7 +109,6 @@ const Index = () => {
       <Header />
       <main className="max-w-6xl mx-auto">
         <HeroSection />
-        <CityLeaderboardStrip />
 
         <section data-section="items" className="px-4 sm:px-6 pb-12 sm:pb-16">
           <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
