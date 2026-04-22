@@ -9,7 +9,7 @@ const HeroSection = () => {
   const navigate = useNavigate();
 
   return (
-    <section className="py-12 sm:py-20 text-center px-4">
+    <section className="sm:py-20 text-center px-4 py-[32px]">
       <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-6 leading-tight">
         {t("hero.title1")}<br />
         {t("hero.title2")}<br />
