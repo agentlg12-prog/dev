@@ -14,6 +14,7 @@ import { List, Map as MapIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import AddressAutocomplete, { type AddressSuggestion } from "@/components/AddressAutocomplete";
+import { scrollToSectionWithRetry } from "@/lib/scrollToSection";
 
 const FALLBACK_ITEMS = [
   { id: "1", title: "Sedia in legno", address: "2,3 km", image_url: "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop", category: "arredamento", latitude: 41.9028, longitude: 12.4964 },
@@ -109,27 +110,11 @@ const Index = () => {
   useEffect(() => {
     if (location.state?.scrollToSection !== "token-banner") return;
 
-    let attempts = 0;
-    const maxAttempts = 24;
-
-    const scrollToBanner = () => {
-      const banner = document.querySelector('[data-section="token-banner"]');
-      if (banner) {
-        window.scrollTo({ top: 0, behavior: "auto" });
-        requestAnimationFrame(() => {
-          banner.scrollIntoView({ behavior: "smooth", block: "start" });
-          window.history.replaceState({}, document.title);
-        });
-        return;
-      }
-
-      if (attempts < maxAttempts) {
-        attempts += 1;
-        window.setTimeout(scrollToBanner, 100);
-      }
-    };
-
-    scrollToBanner();
+    window.scrollTo({ top: 0, behavior: "auto" });
+    requestAnimationFrame(() => {
+      scrollToSectionWithRetry("token-banner", { behavior: "smooth" });
+      window.history.replaceState({}, document.title);
+    });
   }, [location.state]);
 
   return (
