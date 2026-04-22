@@ -21,13 +21,23 @@ const Header = () => {
     setMenuOpen(false);
     const scrollToBanner = () => {
       const banner = document.querySelector('[data-section="token-banner"]');
-      banner?.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (banner) {
+        banner.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    };
+    const tryScroll = (attempts = 0) => {
+      const banner = document.querySelector('[data-section="token-banner"]');
+      if (banner) {
+        scrollToBanner();
+      } else if (attempts < 20) {
+        setTimeout(() => tryScroll(attempts + 1), 100);
+      }
     };
     if (window.location.pathname !== "/") {
       navigate("/");
-      setTimeout(scrollToBanner, 150);
+      setTimeout(() => tryScroll(), 100);
     } else {
-      scrollToBanner();
+      tryScroll();
     }
   };
 
