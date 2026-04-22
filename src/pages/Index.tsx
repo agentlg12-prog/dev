@@ -125,7 +125,7 @@ const Index = () => {
 
         <section data-section="items" className="px-4 sm:px-6 pb-12 sm:pb-16">
           <div className="mb-6">
-            <h3 className="text-2xl sm:text-3xl font-bold text-foreground">
+            <h3 className="text-2xl sm:text-3xl font-bold text-foreground py-[10px]">
               {t("items.nearby")}
             </h3>
           </div>
