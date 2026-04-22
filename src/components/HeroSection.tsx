@@ -57,18 +57,18 @@ const HeroSection = () => {
       {/* Token info banner */}
       <div
         data-section="token-banner"
-        className="w-fit max-w-full mx-auto mt-8 scroll-mt-4 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2 sm:p-4 flex flex-row items-center gap-2 sm:gap-3 text-left"
+        className="relative w-fit max-w-full mx-auto mt-8 scroll-mt-4 rounded-xl border border-primary/30 bg-card shadow-lg px-3 py-2 sm:p-4 flex flex-row items-center gap-2 sm:gap-3 text-left"
       >
         <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
           <img src={tokenIcon} alt="Token" width={20} height={20} className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
         </div>
-        <p className="text-xs sm:text-sm font-medium text-foreground sm:whitespace-nowrap text-left whitespace-pre-line">
+        <p className="text-xs sm:text-sm font-semibold text-foreground sm:whitespace-nowrap text-left whitespace-pre-line">
           {t("hero.token_text")}
         </p>
         <Button
           variant="hero"
           size="sm"
-          className="rounded-lg shrink-0 h-7 sm:h-8 px-2.5 sm:px-3 text-xs"
+          className="rounded-lg shrink-0 h-7 sm:h-8 px-2.5 sm:px-3 text-xs shadow-md"
           onClick={() => navigate("/tokens")}
         >
           {t("hero.buy_now")}
