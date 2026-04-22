@@ -15,7 +15,7 @@ const HeroSection = () => {
       {/* Scrolling pixel-art background */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-0 opacity-90"
+        className="pointer-events-none absolute inset-0 z-0 opacity-25"
       >
         <div
           className="absolute inset-y-0 left-0 hero-bg-scroll"
@@ -27,8 +27,8 @@ const HeroSection = () => {
             imageRendering: "pixelated",
           }}
         />
-        {/* Soft overlay to keep text readable */}
-        <div className="absolute inset-0 bg-background/50" />
+        {/* Soft top-to-bottom fade to keep text readable */}
+        <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/60 to-background" />
       </div>
 
       <h2 className="relative text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-6 leading-tight">
