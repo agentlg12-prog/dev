@@ -117,7 +117,7 @@ const TokenShop = () => {
         </Card>
 
         {/* Packages */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 lg:gap-4">
           {TOKEN_PACKAGES.map((pkg) => {
             const price = getPrice(pkg.amount, pkg.discount, basePrice);
             const originalPrice = pkg.amount * basePrice;
@@ -140,20 +140,20 @@ const TokenShop = () => {
                     {t("shop.best_value")}
                   </div>
                 )}
-                <CardHeader className="pb-2 pt-4">
-                  <div className="flex justify-center mb-2">
-                    <img src={logoImg} alt="Token" className="w-12 h-12 opacity-80" />
+                <CardHeader className="pb-1 pt-3 lg:pt-2">
+                  <div className="flex justify-center mb-1">
+                    <img src={logoImg} alt="Token" className="w-10 h-10 lg:w-9 lg:h-9 opacity-80" />
                   </div>
-                  <CardTitle className="text-center text-2xl font-bold">{pkg.amount}</CardTitle>
+                  <CardTitle className="text-center text-xl lg:text-2xl font-bold">{pkg.amount}</CardTitle>
                   <p className="text-center text-xs text-muted-foreground">{t("shop.tokens")}</p>
                 </CardHeader>
-                <CardContent className="text-center pb-4 space-y-2">
+                <CardContent className="text-center pb-3 space-y-1.5">
                   {pkg.discount > 0 && (
                     <p className="text-xs text-muted-foreground line-through">
                       {formatPrice(originalPrice, symbol)}
                     </p>
                   )}
-                  <p className="text-lg font-bold text-foreground">
+                  <p className="text-base lg:text-lg font-bold text-foreground">
                     {formatPrice(price, symbol)}
                   </p>
                   <p className="text-[10px] text-muted-foreground">
@@ -161,7 +161,7 @@ const TokenShop = () => {
                   </p>
                   <Button
                     size="sm"
-                    className="w-full mt-2 rounded-lg text-xs"
+                    className="w-full mt-1.5 rounded-lg text-xs h-8"
                     onClick={() => handlePurchase(pkg.amount)}
                   >
                     <ShoppingCart className="w-3.5 h-3.5 mr-1" />
@@ -174,10 +174,10 @@ const TokenShop = () => {
         </div>
 
         {/* Info */}
-        <div className="mt-8 space-y-3">
+        <div className="mt-4 lg:mt-3 space-y-1.5">
           {["shop.info1", "shop.info2", "shop.info3"].map((key) => (
-            <div key={key} className="flex items-start gap-2 text-sm text-muted-foreground">
-              <Check className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" />
+            <div key={key} className="flex items-start gap-2 text-xs lg:text-xs text-muted-foreground">
+              <Check className="w-3.5 h-3.5 mt-0.5 text-primary flex-shrink-0" />
               <span>{t(key)}</span>
             </div>
           ))}
