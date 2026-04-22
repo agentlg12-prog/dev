@@ -119,8 +119,8 @@ const Index = () => {
 
           <div className="mb-6 space-y-4">
             <CategoryFilter selected={category} onSelect={setCategory} />
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <div className="flex-1 min-w-0">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="flex-1 min-w-0 w-full">
                 <LocationFilter
                   radius={radius}
                   onRadiusChange={setRadius}
@@ -129,7 +129,7 @@ const Index = () => {
                   hasPosition={!!userPos}
                 />
               </div>
-              <div className="inline-flex flex-row rounded-lg border border-border bg-secondary p-1 shrink-0">
+              <div className="inline-flex flex-row self-start sm:self-auto rounded-lg border border-border bg-secondary p-1 shrink-0">
                 <button
                   onClick={() => setView("list")}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
