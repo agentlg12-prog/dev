@@ -41,7 +41,7 @@ const HeroSection = () => {
       </p>
 
       <div className="relative flex flex-col sm:flex-row gap-4 justify-center">
-        <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5 shadow-lg backdrop-blur-sm bg-primary/85 hover:bg-primary/95" onClick={() => scrollToSection("token-banner", { offset: 100 })}>
+        <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5 shadow-lg backdrop-blur-sm bg-primary/85 hover:bg-primary/95" onClick={() => scrollToSection("token-banner", { offset: 120 })}>
           {t("hero.cta1")}
         </Button>
         <Button variant="hero-outline" size="lg" className="rounded-lg px-8 py-3.5 gap-2 bg-background/80 backdrop-blur-sm shadow-lg" onClick={() => navigate("/publish")}>
