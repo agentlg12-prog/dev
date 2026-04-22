@@ -237,7 +237,7 @@ const Profile = () => {
                       <span className="px-2 py-0.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-wide">Premium</span>
                     </p>
                     <p className="text-xs text-muted-foreground truncate">
-                      Sblocchi illimitati senza token
+                      Sblocchi illimitati senza Token
                       {subscription?.current_period_end && (
                         <> · {subscription.cancel_at_period_end ? "termina" : "rinnovo"} il {new Date(subscription.current_period_end).toLocaleDateString("it-IT")}</>
                       )}

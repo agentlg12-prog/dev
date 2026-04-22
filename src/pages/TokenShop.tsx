@@ -99,7 +99,7 @@ const TokenShop = () => {
                 </p>
                 {isPremium && (
                   <p className="text-[11px] sm:text-sm text-muted-foreground line-clamp-2 sm:truncate">
-                    Sblocchi illimitati senza spendere token
+                    Sblocchi illimitati senza spendere Token
                   </p>
                 )}
                 {!isPremium && (

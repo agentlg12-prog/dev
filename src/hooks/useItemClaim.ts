@@ -92,7 +92,7 @@ export const useItemClaim = (itemId: string) => {
     mutationFn: async () => {
       if (!user) throw new Error("Not authenticated");
       if (!isPremium && balance < 1) {
-        toast({ title: "Token insufficienti", description: "Acquista token o passa a Premium per sblocchi illimitati.", variant: "destructive" });
+        toast({ title: "Token insufficienti", description: "Acquista Token o passa a Premium per sblocchi illimitati.", variant: "destructive" });
         navigate("/premium");
         throw new Error("redirect");
       }
@@ -159,7 +159,7 @@ export const useItemClaim = (itemId: string) => {
       queryClient.invalidateQueries({ queryKey: ["user-claim", itemId, user?.id] });
       queryClient.invalidateQueries({ queryKey: ["user-tokens"] });
       queryClient.invalidateQueries({ queryKey: ["item", itemId] });
-      toast({ title: "Claim annullato", description: "Il token è stato rimborsato e l'oggetto è tornato disponibile." });
+      toast({ title: "Claim annullato", description: "Il Token è stato rimborsato e l'oggetto è tornato disponibile." });
     },
     onError: (error: any) => {
       toast({ title: "Errore", description: error.message, variant: "destructive" });
