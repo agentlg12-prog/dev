@@ -112,7 +112,7 @@ const Index = () => {
 
     window.scrollTo({ top: 0, behavior: "auto" });
     requestAnimationFrame(() => {
-      scrollToSectionWithRetry("token-banner", { behavior: "smooth" });
+      scrollToSectionWithRetry("token-banner", { behavior: "smooth", offset: 100 });
       window.history.replaceState({}, document.title);
     });
   }, [location.state]);
