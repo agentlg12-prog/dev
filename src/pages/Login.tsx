@@ -65,7 +65,7 @@ const Login = () => {
           RE-TOKEN<span className="text-primary">.</span>
         </h1>
         <p className="text-muted-foreground mb-8">
-          Accedi per pubblicare e reclamare oggetti
+          Accedi per pubblicare e sbloccare oggetti
         </p>
 
         <form onSubmit={handleEmailSubmit} className="flex flex-col gap-3 text-left mb-4">
