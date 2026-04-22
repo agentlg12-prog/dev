@@ -48,8 +48,8 @@ const HeroSection = () => {
           <Trophy className="w-4 h-4" />
           {t("hero.cta2")}
         </Button>
-        <Button variant="ghost" size="lg" className="rounded-lg px-8 py-3.5 gap-2 bg-background/70 backdrop-blur-sm shadow-lg" onClick={() => navigate("/leaderboard")}>
-          <Trophy className="w-4 h-4" />
+        <Button variant="ghost" size="sm" className="rounded-lg px-3 py-1.5 h-8 text-xs gap-1.5 bg-background/70 backdrop-blur-sm shadow-md self-center" onClick={() => navigate("/leaderboard")}>
+          <Trophy className="w-3.5 h-3.5" />
           {t("hero.cta_leaderboard")}
         </Button>
       </div>

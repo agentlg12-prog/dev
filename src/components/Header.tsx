@@ -23,7 +23,7 @@ const Header = () => {
     if (window.location.pathname !== "/") {
       navigate("/", { state: { scrollToSection: "token-banner" } });
     } else {
-      scrollToSection("token-banner");
+      scrollToSection("token-banner", { offset: 100 });
     }
   };
 
