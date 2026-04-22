@@ -53,7 +53,7 @@ export default function Premium() {
           </div>
           <h1 className="text-3xl font-bold text-foreground mb-2">Premium</h1>
           <p className="text-muted-foreground">
-            Sblocchi illimitati senza spendere token
+            Sblocchi illimitati senza spendere Token
           </p>
         </div>
 
@@ -102,7 +102,7 @@ export default function Premium() {
             <ul className="space-y-3">
               <li className="flex items-start gap-3">
                 <Check className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                <span className="text-foreground">Sblocchi illimitati: nessun token da spendere</span>
+                <span className="text-foreground">Sblocchi illimitati: nessun Token da spendere</span>
               </li>
               <li className="flex items-start gap-3">
                 <Check className="w-5 h-5 text-primary shrink-0 mt-0.5" />
