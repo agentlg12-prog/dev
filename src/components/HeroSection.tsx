@@ -39,12 +39,12 @@ const HeroSection = () => {
       {/* Token info banner */}
       <div
         data-section="token-banner"
-        className="w-fit max-w-full mx-auto mt-8 scroll-mt-4 rounded-xl border border-primary/20 bg-primary/5 p-2.5 sm:p-4 flex flex-col sm:flex-row items-center gap-2 sm:gap-3 text-left"
+        className="w-fit max-w-full mx-auto mt-8 scroll-mt-4 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2 sm:p-4 flex flex-row items-center gap-2 sm:gap-3 text-left"
       >
         <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
           <img src={tokenIcon} alt="Token" width={20} height={20} className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
         </div>
-        <p className="text-xs sm:text-sm font-medium text-foreground sm:whitespace-nowrap text-center sm:text-left whitespace-pre-line">
+        <p className="text-xs sm:text-sm font-medium text-foreground sm:whitespace-nowrap text-left whitespace-pre-line">
           {t("hero.token_text")}
         </p>
         <Button
