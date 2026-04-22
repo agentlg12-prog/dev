@@ -7,6 +7,7 @@ import { useI18n } from "@/i18n/I18nContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import NotificationBell from "@/components/NotificationBell";
 import { useMyProfile } from "@/hooks/useLeaderboard";
+import { scrollToSection } from "@/lib/scrollToSection";
 import logoImg from "@/assets/logo.png";
 
 const Header = () => {
@@ -22,8 +23,7 @@ const Header = () => {
     if (window.location.pathname !== "/") {
       navigate("/", { state: { scrollToSection: "token-banner" } });
     } else {
-      const banner = document.querySelector('[data-section="token-banner"]');
-      banner?.scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollToSection("token-banner");
     }
   };
 
