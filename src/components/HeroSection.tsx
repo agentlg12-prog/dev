@@ -41,14 +41,14 @@ const HeroSection = () => {
       </p>
 
       <div className="relative flex flex-col sm:flex-row gap-4 justify-center">
-        <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5 shadow-lg" onClick={() => scrollToSection("token-banner")}>
+        <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5 shadow-lg backdrop-blur-sm bg-primary/85 hover:bg-primary/95" onClick={() => scrollToSection("token-banner")}>
           {t("hero.cta1")}
         </Button>
-        <Button variant="hero-outline" size="lg" className="rounded-lg px-8 py-3.5 gap-2 bg-background shadow-lg" onClick={() => navigate("/publish")}>
+        <Button variant="hero-outline" size="lg" className="rounded-lg px-8 py-3.5 gap-2 bg-background/80 backdrop-blur-sm shadow-lg" onClick={() => navigate("/publish")}>
           <Trophy className="w-4 h-4" />
           {t("hero.cta2")}
         </Button>
-        <Button variant="ghost" size="lg" className="rounded-lg px-8 py-3.5 gap-2 bg-background/90 shadow-lg" onClick={() => navigate("/leaderboard")}>
+        <Button variant="ghost" size="lg" className="rounded-lg px-8 py-3.5 gap-2 bg-background/70 backdrop-blur-sm shadow-lg" onClick={() => navigate("/leaderboard")}>
           <Trophy className="w-4 h-4" />
           {t("hero.cta_leaderboard")}
         </Button>
