@@ -41,7 +41,7 @@ const HeroSection = () => {
       </p>
 
       <div className="relative flex flex-col sm:flex-row gap-4 justify-center">
-        <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5 shadow-lg backdrop-blur-sm bg-primary/85 hover:bg-primary/95" onClick={() => scrollToSection("token-banner")}>
+        <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5 shadow-lg backdrop-blur-sm bg-primary/85 hover:bg-primary/95" onClick={() => scrollToSection("token-banner", { offset: 100 })}>
           {t("hero.cta1")}
         </Button>
         <Button variant="hero-outline" size="lg" className="rounded-lg px-8 py-3.5 gap-2 bg-background/80 backdrop-blur-sm shadow-lg" onClick={() => navigate("/publish")}>
@@ -57,7 +57,7 @@ const HeroSection = () => {
       {/* Token info banner */}
       <div
         data-section="token-banner"
-        className="relative w-fit max-w-full mx-auto mt-8 scroll-mt-4 rounded-xl border border-primary/30 bg-card shadow-lg px-3 py-2 sm:p-4 flex flex-row items-center gap-2 sm:gap-3 text-left"
+        className="relative w-fit max-w-full mx-auto mt-8 scroll-mt-24 rounded-xl border border-primary/30 bg-card shadow-lg px-3 py-2 sm:p-4 flex flex-row items-center gap-2 sm:gap-3 text-left"
       >
         <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
           <img src={tokenIcon} alt="Token" width={20} height={20} className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
