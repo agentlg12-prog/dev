@@ -19,25 +19,11 @@ const Header = () => {
 
   const handleExplore = () => {
     setMenuOpen(false);
-    const scrollToBanner = () => {
-      const banner = document.querySelector('[data-section="token-banner"]');
-      if (banner) {
-        banner.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    };
-    const tryScroll = (attempts = 0) => {
-      const banner = document.querySelector('[data-section="token-banner"]');
-      if (banner) {
-        scrollToBanner();
-      } else if (attempts < 20) {
-        setTimeout(() => tryScroll(attempts + 1), 100);
-      }
-    };
     if (window.location.pathname !== "/") {
-      navigate("/");
-      setTimeout(() => tryScroll(), 100);
+      navigate("/", { state: { scrollToSection: "token-banner" } });
     } else {
-      tryScroll();
+      const banner = document.querySelector('[data-section="token-banner"]');
+      banner?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 

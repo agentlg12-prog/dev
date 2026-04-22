@@ -8,7 +8,8 @@ import LocationFilter from "@/components/LocationFilter";
 import ItemsMap from "@/components/ItemsMap";
 import { useItems } from "@/hooks/useItems";
 import { useI18n } from "@/i18n/I18nContext";
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { List, Map as MapIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ const distanceKm = (a: { lat: number; lng: number }, b: { lat: number; lng: numb
 const Index = () => {
   const { data: items, isLoading } = useItems();
   const { t } = useI18n();
+  const location = useLocation();
   const [category, setCategory] = useState("all");
   const [radius, setRadius] = useState(10);
   const [locationLabel, setLocationLabel] = useState("");
@@ -103,6 +105,32 @@ const Index = () => {
     setManualOpen(false);
     setManualSelected(null);
   };
+
+  useEffect(() => {
+    if (location.state?.scrollToSection !== "token-banner") return;
+
+    let attempts = 0;
+    const maxAttempts = 24;
+
+    const scrollToBanner = () => {
+      const banner = document.querySelector('[data-section="token-banner"]');
+      if (banner) {
+        window.scrollTo({ top: 0, behavior: "auto" });
+        requestAnimationFrame(() => {
+          banner.scrollIntoView({ behavior: "smooth", block: "start" });
+          window.history.replaceState({}, document.title);
+        });
+        return;
+      }
+
+      if (attempts < maxAttempts) {
+        attempts += 1;
+        window.setTimeout(scrollToBanner, 100);
+      }
+    };
+
+    scrollToBanner();
+  }, [location.state]);
 
   return (
     <div className="min-h-screen bg-background">
