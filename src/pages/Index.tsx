@@ -115,7 +115,7 @@ const Index = () => {
             <h3 className="text-2xl sm:text-3xl font-bold text-foreground">
               {t("items.nearby")}
             </h3>
-            <div className="inline-flex rounded-lg border border-border bg-secondary p-1">
+            <div className="inline-flex flex-col sm:flex-row rounded-lg border border-border bg-secondary p-1 gap-1 sm:gap-0">
               <button
                 onClick={() => setView("list")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
