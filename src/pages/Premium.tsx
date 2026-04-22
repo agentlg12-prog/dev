@@ -53,7 +53,7 @@ export default function Premium() {
           </div>
           <h1 className="text-3xl font-bold text-foreground mb-2">Premium</h1>
           <p className="text-muted-foreground">
-            Sblocca tutti i tesori senza spendere token
+            Sblocchi illimitati senza spendere token
           </p>
         </div>
 
