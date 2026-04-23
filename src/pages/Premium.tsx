@@ -38,7 +38,7 @@ export default function Premium() {
   };
 
   useEffect(() => {
-    if (!loading && !user) navigate("/login", { state: { from: location.pathname + location.search } });
+    if (!loading && !user) navigate("/login", { state: { from: location.pathname + location.search, reason: "premium" } });
   }, [loading, user, navigate, location]);
 
   if (!user) return null;

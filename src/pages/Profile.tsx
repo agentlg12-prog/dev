@@ -56,7 +56,7 @@ const Profile = () => {
   const [detectingCountry, setDetectingCountry] = useState(false);
 
   useEffect(() => {
-    if (!loading && !user) navigate("/login", { state: { from: location.pathname + location.search } });
+    if (!loading && !user) navigate("/login", { state: { from: location.pathname + location.search, reason: "profile" } });
   }, [loading, user, navigate, location]);
 
   // Auto-create profile on first login: funny name + geo-detected country

@@ -35,7 +35,7 @@ const ItemCard = ({ id, title, distance, imageUrl, userId }: ItemCardProps) => {
         <button
           onClick={(e) => {
             e.stopPropagation();
-            if (!user) { navigate("/login", { state: { from: window.location.pathname + window.location.search } }); return; }
+            if (!user) { navigate("/login", { state: { from: window.location.pathname + window.location.search, reason: "like" } }); return; }
             toggleLike();
           }}
           className="absolute top-3 right-3 bg-background/80 backdrop-blur-sm rounded-full p-2 hover:bg-background transition-colors"
