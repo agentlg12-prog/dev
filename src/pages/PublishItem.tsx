@@ -306,6 +306,17 @@ const PublishItem = () => {
         toast.success(t("publish.success"));
       }
 
+      // Clear draft on successful publish/update
+      if (draftKey) {
+        try { localStorage.removeItem(draftKey); } catch {}
+      }
+      // Revoke any local object URLs
+      for (const url of imagePreviews) {
+        if (url.startsWith("blob:")) {
+          try { URL.revokeObjectURL(url); } catch {}
+        }
+      }
+
       navigate(editId ? "/profile" : "/");
     } catch (err) {
       console.error(err);
@@ -331,7 +342,7 @@ const PublishItem = () => {
             {imagePreviews.length > 0 && (
               <div className="grid grid-cols-3 gap-2 mb-3">
                 {imagePreviews.map((url, idx) => (
-                  <div key={url + idx} className="relative aspect-square rounded-lg overflow-hidden border border-border bg-muted">
+                  <div key={`${idx}-${url.slice(-32)}`} className="relative aspect-square rounded-lg overflow-hidden border border-border bg-muted">
                     <img src={url} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
                     {idx === 0 && (
                       <span className="absolute bottom-1 left-1 bg-primary text-primary-foreground text-[10px] font-medium px-1.5 py-0.5 rounded">
