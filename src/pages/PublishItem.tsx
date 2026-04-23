@@ -15,6 +15,23 @@ import AddressAutocomplete, { type AddressSuggestion } from "@/components/Addres
 
 const CATEGORIES = ["arredamento", "elettronica", "vestiti", "libri", "sport", "cucina", "altro"] as const;
 
+const DRAFT_KEY_PREFIX = "publish-draft:";
+const MAX_DRAFT_IMAGE_BYTES = 4 * 1024 * 1024; // ~4MB total of base64 images persisted
+
+const fileToDataUrl = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+
+const dataUrlToFile = async (dataUrl: string, name: string): Promise<File> => {
+  const res = await fetch(dataUrl);
+  const blob = await res.blob();
+  return new File([blob], name, { type: blob.type });
+};
+
 const PublishItem = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
@@ -35,6 +52,9 @@ const PublishItem = () => {
   const [existingUrls, setExistingUrls] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [loadingItem, setLoadingItem] = useState(false);
+  const [draftRestored, setDraftRestored] = useState(false);
+
+  const draftKey = user ? `${DRAFT_KEY_PREFIX}${user.id}:${editId || "new"}` : null;
 
   useEffect(() => {
     if (!loading && !user) {
