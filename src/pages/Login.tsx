@@ -17,7 +17,7 @@ const Login = () => {
   const reasonMessages: Record<string, string> = {
     publish: "Accedi per pubblicare un oggetto",
     like: "Accedi per salvare i tuoi preferiti",
-    question: "Accedi per fare una domanda",
+    question: "Accedi per fare domande sull'oggetto",
     claim: "Accedi per ritirare questo oggetto",
     tokens: "Accedi per acquistare token",
     checkout: "Accedi per completare l'acquisto",
