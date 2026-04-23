@@ -72,6 +72,16 @@ const AddressAutocomplete = ({ onSelect, selected, placeholder, autoFocus }: Add
   const lastValidRef = useRef<string>(selected?.short_label || "");
   const requestIdRef = useRef(0);
 
+  // Sync internal query when `selected` is changed externally (e.g. via geolocation)
+  useEffect(() => {
+    if (selected && selected.short_label !== lastValidRef.current) {
+      setQuery(selected.short_label);
+      lastValidRef.current = selected.short_label;
+      setOpen(false);
+      setSuggestions([]);
+    }
+  }, [selected]);
+
   useEffect(() => {
     if (debounceRef.current) window.clearTimeout(debounceRef.current);
 
