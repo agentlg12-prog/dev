@@ -128,6 +128,14 @@ const Header = () => {
           )}
           <div className="flex items-center justify-between py-2">
             <LanguageSwitcher />
+            <button
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              className="text-muted-foreground hover:text-foreground flex items-center gap-2 font-medium"
+            >
+              {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              <span className="text-sm">{theme === "dark" ? "Light" : "Dark"}</span>
+            </button>
           </div>
           {!user && (
             <Button className="rounded-lg w-full" onClick={handleAuth}>
