@@ -24,7 +24,7 @@ const Login = () => {
     profile: "Accedi per vedere il tuo profilo",
     premium: "Accedi per gestire l'abbonamento Premium",
   };
-  const subtitle = (reason && reasonMessages[reason]) || "Accedi per pubblicare e sbloccare oggetti";
+  const subtitle = (reason && reasonMessages[reason]) || "Accedi per iniziare a pubblicare e sbloccare oggetti";
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
