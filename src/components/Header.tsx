@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
-import { Plus, Search, Menu, X, LogOut, Coins, HelpCircle, UserCircle, Trophy } from "lucide-react";
+import { Plus, Search, Menu, X, LogOut, Coins, HelpCircle, UserCircle, Trophy, Moon, Sun } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTheme } from "@/contexts/ThemeContext";
 import { useNavigate, Link } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -15,6 +16,7 @@ const Header = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const { t } = useI18n();
+  const { theme, toggleTheme } = useTheme();
   const { data: myProfile } = useMyProfile();
   const displayName = myProfile?.display_name || user?.email?.split("@")[0] || "";
 
@@ -70,6 +72,13 @@ const Header = () => {
             {t("nav.faq")}
           </a>
           <LanguageSwitcher />
+          <button
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            className="text-muted-foreground hover:text-foreground p-1.5 rounded-md"
+          >
+            {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
           {user && <NotificationBell />}
           {user ? (
             <Link to="/profile" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
@@ -119,6 +128,14 @@ const Header = () => {
           )}
           <div className="flex items-center justify-between py-2">
             <LanguageSwitcher />
+            <button
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              className="text-muted-foreground hover:text-foreground flex items-center gap-2 font-medium"
+            >
+              {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              <span className="text-sm">{theme === "dark" ? "Light" : "Dark"}</span>
+            </button>
           </div>
           {!user && (
             <Button className="rounded-lg w-full" onClick={handleAuth}>
