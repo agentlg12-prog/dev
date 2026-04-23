@@ -15,6 +15,23 @@ import AddressAutocomplete, { type AddressSuggestion } from "@/components/Addres
 
 const CATEGORIES = ["arredamento", "elettronica", "vestiti", "libri", "sport", "cucina", "altro"] as const;
 
+const DRAFT_KEY_PREFIX = "publish-draft:";
+const MAX_DRAFT_IMAGE_BYTES = 4 * 1024 * 1024; // ~4MB total of base64 images persisted
+
+const fileToDataUrl = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+
+const dataUrlToFile = async (dataUrl: string, name: string): Promise<File> => {
+  const res = await fetch(dataUrl);
+  const blob = await res.blob();
+  return new File([blob], name, { type: blob.type });
+};
+
 const PublishItem = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
@@ -35,6 +52,9 @@ const PublishItem = () => {
   const [existingUrls, setExistingUrls] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [loadingItem, setLoadingItem] = useState(false);
+  const [draftRestored, setDraftRestored] = useState(false);
+
+  const draftKey = user ? `${DRAFT_KEY_PREFIX}${user.id}:${editId || "new"}` : null;
 
   useEffect(() => {
     if (!loading && !user) {
@@ -80,29 +100,133 @@ const PublishItem = () => {
       });
   }, [editId, user]);
 
+  // Restore draft from localStorage on mount (only for new items, not edits)
+  useEffect(() => {
+    if (!user || draftRestored || editId) {
+      if (editId) setDraftRestored(true);
+      return;
+    }
+    if (!draftKey) return;
+    try {
+      const raw = localStorage.getItem(draftKey);
+      if (!raw) {
+        setDraftRestored(true);
+        return;
+      }
+      const draft = JSON.parse(raw);
+      if (draft.title) setTitle(draft.title);
+      if (draft.description) setDescription(draft.description);
+      if (draft.category) setCategory(draft.category);
+      if (draft.address) setAddress(draft.address);
+      if (draft.coords) setCoords(draft.coords);
+      if (draft.addressSelected) setAddressSelected(draft.addressSelected);
+      if (Array.isArray(draft.images) && draft.images.length > 0) {
+        (async () => {
+          const files: File[] = [];
+          const previews: string[] = [];
+          for (const img of draft.images) {
+            try {
+              const f = await dataUrlToFile(img.dataUrl, img.name || "image.jpg");
+              files.push(f);
+              previews.push(URL.createObjectURL(f));
+            } catch (e) {
+              console.warn("Failed to restore draft image", e);
+            }
+          }
+          setImageFiles(files);
+          setImagePreviews(previews);
+          setDraftRestored(true);
+        })();
+      } else {
+        setDraftRestored(true);
+      }
+    } catch (e) {
+      console.warn("Failed to restore draft", e);
+      setDraftRestored(true);
+    }
+  }, [user, editId, draftKey, draftRestored]);
+
+  // Persist draft to localStorage as the user fills the form (debounced)
+  useEffect(() => {
+    if (!draftKey || !draftRestored || editId) return;
+    const handle = setTimeout(async () => {
+      try {
+        // Serialize images as data URLs, capped by total size
+        const images: { name: string; dataUrl: string }[] = [];
+        let total = 0;
+        for (const f of imageFiles) {
+          try {
+            const dataUrl = await fileToDataUrl(f);
+            total += dataUrl.length;
+            if (total > MAX_DRAFT_IMAGE_BYTES) break;
+            images.push({ name: f.name, dataUrl });
+          } catch {
+            // skip unreadable file
+          }
+        }
+        const isEmpty =
+          !title && !description && !address && !coords && images.length === 0 && category === "altro";
+        if (isEmpty) {
+          localStorage.removeItem(draftKey);
+          return;
+        }
+        localStorage.setItem(
+          draftKey,
+          JSON.stringify({ title, description, category, address, coords, addressSelected, images })
+        );
+      } catch (e) {
+        // localStorage quota exceeded — silently drop image data and persist text only
+        try {
+          localStorage.setItem(
+            draftKey,
+            JSON.stringify({ title, description, category, address, coords, addressSelected, images: [] })
+          );
+        } catch {
+          // ignore
+        }
+      }
+    }, 500);
+    return () => clearTimeout(handle);
+  }, [title, description, category, address, coords, addressSelected, imageFiles, draftKey, draftRestored, editId]);
+
   if (!user || loadingItem) {
     return null;
   }
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    const valid: File[] = [];
-    for (const file of files) {
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error(t("publish.image_too_large"));
-        continue;
+    try {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+      const valid: File[] = [];
+      for (const file of files) {
+        if (!file || !file.type || !file.type.startsWith("image/")) continue;
+        if (file.size > 5 * 1024 * 1024) {
+          toast.error(t("publish.image_too_large"));
+          continue;
+        }
+        valid.push(file);
       }
-      valid.push(file);
+      if (valid.length === 0) return;
+      const newPreviews = valid.map((f) => {
+        try {
+          return URL.createObjectURL(f);
+        } catch {
+          return "";
+        }
+      }).filter(Boolean);
+      setImageFiles((prev) => [...prev, ...valid]);
+      setImagePreviews((prev) => [...prev, ...newPreviews]);
+    } catch (err) {
+      console.error("Image change error:", err);
+      toast.error("Errore nell'aggiunta dell'immagine");
+    } finally {
+      try { e.target.value = ""; } catch {}
     }
-    if (valid.length === 0) return;
-    setImageFiles((prev) => [...prev, ...valid]);
-    setImagePreviews((prev) => [...prev, ...valid.map((f) => URL.createObjectURL(f))]);
-    e.target.value = "";
   };
 
   const removeImage = (idx: number) => {
     const url = imagePreviews[idx];
+    if (!url) return;
     setImagePreviews((prev) => prev.filter((_, i) => i !== idx));
     if (existingUrls.includes(url)) {
       setExistingUrls((prev) => prev.filter((u) => u !== url));
@@ -110,6 +234,10 @@ const PublishItem = () => {
       // It's a local preview; find corresponding file index by counting non-existing previews
       const localIdx = imagePreviews.slice(0, idx).filter((u) => !existingUrls.includes(u)).length;
       setImageFiles((prev) => prev.filter((_, i) => i !== localIdx));
+      // Revoke the object URL to free memory
+      if (url.startsWith("blob:")) {
+        try { URL.revokeObjectURL(url); } catch {}
+      }
     }
   };
 
@@ -178,6 +306,17 @@ const PublishItem = () => {
         toast.success(t("publish.success"));
       }
 
+      // Clear draft on successful publish/update
+      if (draftKey) {
+        try { localStorage.removeItem(draftKey); } catch {}
+      }
+      // Revoke any local object URLs
+      for (const url of imagePreviews) {
+        if (url.startsWith("blob:")) {
+          try { URL.revokeObjectURL(url); } catch {}
+        }
+      }
+
       navigate(editId ? "/profile" : "/");
     } catch (err) {
       console.error(err);
@@ -203,7 +342,7 @@ const PublishItem = () => {
             {imagePreviews.length > 0 && (
               <div className="grid grid-cols-3 gap-2 mb-3">
                 {imagePreviews.map((url, idx) => (
-                  <div key={url + idx} className="relative aspect-square rounded-lg overflow-hidden border border-border bg-muted">
+                  <div key={`${idx}-${url.slice(-32)}`} className="relative aspect-square rounded-lg overflow-hidden border border-border bg-muted">
                     <img src={url} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
                     {idx === 0 && (
                       <span className="absolute bottom-1 left-1 bg-primary text-primary-foreground text-[10px] font-medium px-1.5 py-0.5 rounded">
