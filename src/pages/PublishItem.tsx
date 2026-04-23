@@ -119,6 +119,10 @@ const PublishItem = () => {
       toast.error(t("publish.title_required"));
       return;
     }
+    if (!coords || !addressSelected) {
+      toast.error("Seleziona una posizione dai suggerimenti o usa il rilevamento automatico");
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -150,7 +154,9 @@ const PublishItem = () => {
         title: title.trim().slice(0, 200),
         description: description.trim().slice(0, 2000) || null,
         category,
-        address: address.trim().slice(0, 500) || null,
+        address: (addressSelected.short_label || address).slice(0, 500),
+        latitude: coords.lat,
+        longitude: coords.lng,
         image_url: finalUrls[0] || null,
         image_urls: finalUrls.length > 0 ? finalUrls : null,
       };
