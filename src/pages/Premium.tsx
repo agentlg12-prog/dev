@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/useSubscription";
 import { StripeEmbeddedCheckout } from "@/components/StripeEmbeddedCheckout";
@@ -15,6 +15,7 @@ export default function Premium() {
   const { user, loading } = useAuth();
   const { subscription, isPremium } = useSubscription();
   const navigate = useNavigate();
+  const location = useLocation();
   const [showCheckout, setShowCheckout] = useState(false);
   const [openingPortal, setOpeningPortal] = useState(false);
 
@@ -37,8 +38,8 @@ export default function Premium() {
   };
 
   useEffect(() => {
-    if (!loading && !user) navigate("/login");
-  }, [loading, user, navigate]);
+    if (!loading && !user) navigate("/login", { state: { from: location.pathname + location.search } });
+  }, [loading, user, navigate, location]);
 
   if (!user) return null;
 

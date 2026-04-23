@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useI18n } from "@/i18n/I18nContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,6 +17,7 @@ const CATEGORIES = ["arredamento", "elettronica", "vestiti", "libri", "sport", "
 const PublishItem = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const { t } = useI18n();
   const [searchParams] = useSearchParams();
   const editId = searchParams.get("edit");
@@ -33,9 +34,9 @@ const PublishItem = () => {
 
   useEffect(() => {
     if (!loading && !user) {
-      navigate("/login");
+      navigate("/login", { state: { from: location.pathname + location.search } });
     }
-  }, [user, loading, navigate]);
+  }, [user, loading, navigate, location]);
 
   // Load item data when editing
   useEffect(() => {
