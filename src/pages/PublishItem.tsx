@@ -306,11 +306,13 @@ const PublishItem = () => {
                         setCoords({ lat, lng });
                         setAddress(label);
                         setAddressSelected({ display_name: data.display_name || label, short_label: label, lat, lng });
+                        toast.success(`Posizione rilevata: ${label}`);
                       } catch {
                         const label = `${lat.toFixed(2)}, ${lng.toFixed(2)}`;
                         setCoords({ lat, lng });
                         setAddress(label);
                         setAddressSelected({ display_name: label, short_label: label, lat, lng });
+                        toast.error("Impossibile ottenere il nome dell'indirizzo. Inseriscilo manualmente nel campo qui sotto.");
                       } finally {
                         setLocating(false);
                       }
