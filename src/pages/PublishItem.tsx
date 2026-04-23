@@ -303,10 +303,38 @@ const PublishItem = () => {
                           a.suburb || a.neighbourhood || a.city_district ||
                           a.city || a.town || a.village ||
                           `${lat.toFixed(2)}, ${lng.toFixed(2)}`;
-                        setCoords({ lat, lng });
-                        setAddress(label);
-                        setAddressSelected({ display_name: data.display_name || label, short_label: label, lat, lng });
-                        toast.success(`Posizione rilevata: ${label}`);
+
+                        // Try to find a matching Photon suggestion so the autocomplete
+                        // displays a recognized value (avoiding "Nessun risultato")
+                        let finalLabel = label;
+                        let finalDisplay = data.display_name || label;
+                        let finalLat = lat;
+                        let finalLng = lng;
+                        try {
+                          const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+                          const photonRes = await fetch(
+                            `${supabaseUrl}/functions/v1/geocode-search?q=${encodeURIComponent(label)}&limit=1&lang=it`
+                          );
+                          const photonData = await photonRes.json();
+                          const f = photonData?.features?.[0];
+                          if (f) {
+                            const p = f.properties || {};
+                            const parts = [p.name, p.district || p.locality, p.city || p.county]
+                              .filter((x: string) => x && x.length > 0);
+                            const uniq = Array.from(new Set(parts));
+                            if (uniq.length > 0) finalLabel = uniq.join(", ");
+                            finalDisplay = uniq.length > 0 ? uniq.join(", ") : finalLabel;
+                            finalLat = f.geometry.coordinates[1];
+                            finalLng = f.geometry.coordinates[0];
+                          }
+                        } catch {
+                          // fall back to nominatim label
+                        }
+
+                        setCoords({ lat: finalLat, lng: finalLng });
+                        setAddress(finalLabel);
+                        setAddressSelected({ display_name: finalDisplay, short_label: finalLabel, lat: finalLat, lng: finalLng });
+                        toast.success(`Posizione rilevata: ${finalLabel}`);
                       } catch {
                         const label = `${lat.toFixed(2)}, ${lng.toFixed(2)}`;
                         setCoords({ lat, lng });
