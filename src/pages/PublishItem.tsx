@@ -16,7 +16,9 @@ import AddressAutocomplete, { type AddressSuggestion } from "@/components/Addres
 const CATEGORIES = ["arredamento", "elettronica", "vestiti", "libri", "sport", "cucina", "altro"] as const;
 
 const DRAFT_KEY_PREFIX = "publish-draft:";
-const MAX_DRAFT_IMAGE_BYTES = 4 * 1024 * 1024; // ~4MB total of base64 images persisted
+const MAX_DRAFT_IMAGE_BYTES = 4.5 * 1024 * 1024; // ~4.5MB per draft slot in localStorage
+const DRAFT_IMAGE_MAX_DIM = 1280; // downscale long edge before persisting
+const DRAFT_IMAGE_QUALITY = 0.72;
 
 const fileToDataUrl = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -30,6 +32,28 @@ const dataUrlToFile = async (dataUrl: string, name: string): Promise<File> => {
   const res = await fetch(dataUrl);
   const blob = await res.blob();
   return new File([blob], name, { type: blob.type });
+};
+
+// Downscale an image File to a compact JPEG data URL for draft persistence.
+const fileToCompactDataUrl = async (file: File): Promise<string> => {
+  if (!file.type.startsWith("image/")) return fileToDataUrl(file);
+  try {
+    const bitmap = await createImageBitmap(file);
+    const { width, height } = bitmap;
+    const scale = Math.min(1, DRAFT_IMAGE_MAX_DIM / Math.max(width, height));
+    const w = Math.max(1, Math.round(width * scale));
+    const h = Math.max(1, Math.round(height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return fileToDataUrl(file);
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    bitmap.close?.();
+    return canvas.toDataURL("image/jpeg", DRAFT_IMAGE_QUALITY);
+  } catch {
+    return fileToDataUrl(file);
+  }
 };
 
 const PublishItem = () => {
@@ -156,9 +180,12 @@ const PublishItem = () => {
         let total = 0;
         for (const f of imageFiles) {
           try {
-            const dataUrl = await fileToDataUrl(f);
+            const dataUrl = await fileToCompactDataUrl(f);
+            if (total + dataUrl.length > MAX_DRAFT_IMAGE_BYTES) {
+              // Skip this one but keep trying smaller subsequent images
+              continue;
+            }
             total += dataUrl.length;
-            if (total > MAX_DRAFT_IMAGE_BYTES) break;
             images.push({ name: f.name, dataUrl });
           } catch {
             // skip unreadable file
