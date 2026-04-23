@@ -34,6 +34,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 const Profile = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, loading, signOut } = useAuth();
   const { t } = useI18n();
   const { balance } = useUserTokens();
@@ -55,8 +56,8 @@ const Profile = () => {
   const [detectingCountry, setDetectingCountry] = useState(false);
 
   useEffect(() => {
-    if (!loading && !user) navigate("/login");
-  }, [loading, user, navigate]);
+    if (!loading && !user) navigate("/login", { state: { from: location.pathname + location.search } });
+  }, [loading, user, navigate, location]);
 
   // Auto-create profile on first login: funny name + geo-detected country
   useEffect(() => {

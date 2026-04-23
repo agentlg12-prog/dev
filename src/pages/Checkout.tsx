@@ -18,13 +18,14 @@ export default function Checkout() {
   const pkg = searchParams.get("pkg") || "1";
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const { t } = useI18n();
 
   const tokenPkg = TOKEN_PRICE_MAP[pkg];
 
   useEffect(() => {
-    if (!user) navigate("/login");
-  }, [user, navigate]);
+    if (!user) navigate("/login", { state: { from: location.pathname + location.search } });
+  }, [user, navigate, location]);
 
   if (!user || !tokenPkg) return null;
 

@@ -17,6 +17,7 @@ const CATEGORIES = ["arredamento", "elettronica", "vestiti", "libri", "sport", "
 const PublishItem = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const { t } = useI18n();
   const [searchParams] = useSearchParams();
   const editId = searchParams.get("edit");

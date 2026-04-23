@@ -50,7 +50,7 @@ const TokenShop = () => {
 
   const handlePurchase = (amount: number) => {
     if (!user) {
-      navigate("/login");
+      navigate("/login", { state: { from: `/checkout?pkg=${amount}` } });
       return;
     }
     navigate(`/checkout?pkg=${amount}`);
