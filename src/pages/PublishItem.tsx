@@ -277,16 +277,74 @@ const PublishItem = () => {
             </Select>
           </div>
 
-          {/* Address */}
+          {/* Address with geolocation */}
           <div>
-            <Label htmlFor="address" className="mb-2 block">{t("publish.address")}</Label>
-            <Input
-              id="address"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              maxLength={500}
-              placeholder={t("publish.address_placeholder")}
-            />
+            <Label className="mb-2 block">{t("publish.address")} *</Label>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!("geolocation" in navigator)) {
+                    toast.error("Geolocalizzazione non disponibile");
+                    return;
+                  }
+                  setLocating(true);
+                  navigator.geolocation.getCurrentPosition(
+                    async (pos) => {
+                      const lat = pos.coords.latitude;
+                      const lng = pos.coords.longitude;
+                      try {
+                        const res = await fetch(
+                          `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=it`
+                        );
+                        const data = await res.json();
+                        const a = data.address || {};
+                        const label =
+                          a.suburb || a.neighbourhood || a.city_district ||
+                          a.city || a.town || a.village ||
+                          `${lat.toFixed(2)}, ${lng.toFixed(2)}`;
+                        setCoords({ lat, lng });
+                        setAddress(label);
+                        setAddressSelected({ display_name: data.display_name || label, short_label: label, lat, lng });
+                      } catch {
+                        const label = `${lat.toFixed(2)}, ${lng.toFixed(2)}`;
+                        setCoords({ lat, lng });
+                        setAddress(label);
+                        setAddressSelected({ display_name: label, short_label: label, lat, lng });
+                      } finally {
+                        setLocating(false);
+                      }
+                    },
+                    () => {
+                      setLocating(false);
+                      toast.error("Impossibile rilevare la posizione");
+                    }
+                  );
+                }}
+                className="flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+              >
+                {locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <LocateFixed className="w-4 h-4" />}
+                Rileva la posizione dell'oggetto
+              </button>
+              <AddressAutocomplete
+                selected={addressSelected}
+                onSelect={(s) => {
+                  setAddressSelected(s);
+                  if (s) {
+                    setCoords({ lat: s.lat, lng: s.lng });
+                    setAddress(s.short_label);
+                  } else {
+                    setCoords(null);
+                    setAddress("");
+                  }
+                }}
+                placeholder="Inizia a digitare città, quartiere o indirizzo..."
+              />
+              <p className="text-xs text-muted-foreground flex items-start gap-1">
+                <MapPin className="w-3 h-3 mt-0.5 shrink-0" />
+                Seleziona un risultato dai suggerimenti per confermare la posizione.
+              </p>
+            </div>
           </div>
 
           <Button type="submit" className="w-full rounded-lg" disabled={submitting}>
