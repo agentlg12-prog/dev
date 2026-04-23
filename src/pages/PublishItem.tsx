@@ -8,9 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Camera, ImagePlus, Loader2, Trophy } from "lucide-react";
+import { Camera, ImagePlus, Loader2, Trophy, MapPin, LocateFixed } from "lucide-react";
 import { toast } from "sonner";
 import Header from "@/components/Header";
+import AddressAutocomplete, { type AddressSuggestion } from "@/components/AddressAutocomplete";
 
 const CATEGORIES = ["arredamento", "elettronica", "vestiti", "libri", "sport", "cucina", "altro"] as const;
 
@@ -26,6 +27,9 @@ const PublishItem = () => {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("altro");
   const [address, setAddress] = useState("");
+  const [addressSelected, setAddressSelected] = useState<AddressSuggestion | null>(null);
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [locating, setLocating] = useState(false);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const [existingUrls, setExistingUrls] = useState<string[]>([]);
@@ -58,6 +62,15 @@ const PublishItem = () => {
         setDescription(data.description || "");
         setCategory(data.category || "altro");
         setAddress(data.address || "");
+        if (data.latitude != null && data.longitude != null) {
+          setCoords({ lat: data.latitude, lng: data.longitude });
+          setAddressSelected({
+            display_name: data.address || "",
+            short_label: data.address || "",
+            lat: data.latitude,
+            lng: data.longitude,
+          });
+        }
         const urls: string[] = (data as any).image_urls && (data as any).image_urls.length > 0
           ? (data as any).image_urls
           : (data.image_url ? [data.image_url] : []);
