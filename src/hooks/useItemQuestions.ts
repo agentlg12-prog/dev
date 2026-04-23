@@ -43,9 +43,19 @@ export const useItemQuestions = (itemId: string) => {
 
   const answerQuestion = useMutation({
     mutationFn: async ({ questionId, answer }: { questionId: string; answer: string }) => {
+      // Fetch current answer to support multiple replies (append).
+      const { data: existing, error: fetchErr } = await supabase
+        .from("item_questions")
+        .select("answer")
+        .eq("id", questionId)
+        .single();
+      if (fetchErr) throw fetchErr;
+      const merged = existing?.answer
+        ? `${existing.answer}\n${answer}`
+        : answer;
       const { error } = await supabase
         .from("item_questions")
-        .update({ answer, answered_at: new Date().toISOString() })
+        .update({ answer: merged, answered_at: new Date().toISOString() })
         .eq("id", questionId);
       if (error) throw error;
     },
