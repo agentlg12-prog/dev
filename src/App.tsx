@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { I18nProvider } from "@/i18n/I18nContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 import Index from "./pages/Index.tsx";
 import Login from "./pages/Login.tsx";
 import ItemDetail from "./pages/ItemDetail.tsx";
@@ -21,6 +22,7 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
+    <ThemeProvider>
     <I18nProvider>
       <AuthProvider>
         <TooltipProvider>
@@ -46,6 +48,7 @@ const App = () => (
         </TooltipProvider>
       </AuthProvider>
     </I18nProvider>
+    </ThemeProvider>
   </QueryClientProvider>
 );
 
