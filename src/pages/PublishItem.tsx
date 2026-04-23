@@ -8,9 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Camera, ImagePlus, Loader2, Trophy } from "lucide-react";
+import { Camera, ImagePlus, Loader2, Trophy, MapPin, LocateFixed } from "lucide-react";
 import { toast } from "sonner";
 import Header from "@/components/Header";
+import AddressAutocomplete, { type AddressSuggestion } from "@/components/AddressAutocomplete";
 
 const CATEGORIES = ["arredamento", "elettronica", "vestiti", "libri", "sport", "cucina", "altro"] as const;
 
@@ -26,6 +27,9 @@ const PublishItem = () => {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("altro");
   const [address, setAddress] = useState("");
+  const [addressSelected, setAddressSelected] = useState<AddressSuggestion | null>(null);
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [locating, setLocating] = useState(false);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const [existingUrls, setExistingUrls] = useState<string[]>([]);
@@ -58,6 +62,15 @@ const PublishItem = () => {
         setDescription(data.description || "");
         setCategory(data.category || "altro");
         setAddress(data.address || "");
+        if (data.latitude != null && data.longitude != null) {
+          setCoords({ lat: data.latitude, lng: data.longitude });
+          setAddressSelected({
+            display_name: data.address || "",
+            short_label: data.address || "",
+            lat: data.latitude,
+            lng: data.longitude,
+          });
+        }
         const urls: string[] = (data as any).image_urls && (data as any).image_urls.length > 0
           ? (data as any).image_urls
           : (data.image_url ? [data.image_url] : []);
@@ -106,6 +119,10 @@ const PublishItem = () => {
       toast.error(t("publish.title_required"));
       return;
     }
+    if (!coords || !addressSelected) {
+      toast.error("Seleziona una posizione dai suggerimenti o usa il rilevamento automatico");
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -137,7 +154,9 @@ const PublishItem = () => {
         title: title.trim().slice(0, 200),
         description: description.trim().slice(0, 2000) || null,
         category,
-        address: address.trim().slice(0, 500) || null,
+        address: (addressSelected.short_label || address).slice(0, 500),
+        latitude: coords.lat,
+        longitude: coords.lng,
         image_url: finalUrls[0] || null,
         image_urls: finalUrls.length > 0 ? finalUrls : null,
       };
@@ -258,16 +277,74 @@ const PublishItem = () => {
             </Select>
           </div>
 
-          {/* Address */}
+          {/* Address with geolocation */}
           <div>
-            <Label htmlFor="address" className="mb-2 block">{t("publish.address")}</Label>
-            <Input
-              id="address"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              maxLength={500}
-              placeholder={t("publish.address_placeholder")}
-            />
+            <Label className="mb-2 block">{t("publish.address")} *</Label>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!("geolocation" in navigator)) {
+                    toast.error("Geolocalizzazione non disponibile");
+                    return;
+                  }
+                  setLocating(true);
+                  navigator.geolocation.getCurrentPosition(
+                    async (pos) => {
+                      const lat = pos.coords.latitude;
+                      const lng = pos.coords.longitude;
+                      try {
+                        const res = await fetch(
+                          `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=it`
+                        );
+                        const data = await res.json();
+                        const a = data.address || {};
+                        const label =
+                          a.suburb || a.neighbourhood || a.city_district ||
+                          a.city || a.town || a.village ||
+                          `${lat.toFixed(2)}, ${lng.toFixed(2)}`;
+                        setCoords({ lat, lng });
+                        setAddress(label);
+                        setAddressSelected({ display_name: data.display_name || label, short_label: label, lat, lng });
+                      } catch {
+                        const label = `${lat.toFixed(2)}, ${lng.toFixed(2)}`;
+                        setCoords({ lat, lng });
+                        setAddress(label);
+                        setAddressSelected({ display_name: label, short_label: label, lat, lng });
+                      } finally {
+                        setLocating(false);
+                      }
+                    },
+                    () => {
+                      setLocating(false);
+                      toast.error("Impossibile rilevare la posizione");
+                    }
+                  );
+                }}
+                className="flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+              >
+                {locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <LocateFixed className="w-4 h-4" />}
+                Rileva la posizione dell'oggetto
+              </button>
+              <AddressAutocomplete
+                selected={addressSelected}
+                onSelect={(s) => {
+                  setAddressSelected(s);
+                  if (s) {
+                    setCoords({ lat: s.lat, lng: s.lng });
+                    setAddress(s.short_label);
+                  } else {
+                    setCoords(null);
+                    setAddress("");
+                  }
+                }}
+                placeholder="Inizia a digitare città, quartiere o indirizzo..."
+              />
+              <p className="text-xs text-muted-foreground flex items-start gap-1">
+                <MapPin className="w-3 h-3 mt-0.5 shrink-0" />
+                Seleziona un risultato dai suggerimenti per confermare la posizione.
+              </p>
+            </div>
           </div>
 
           <Button type="submit" className="w-full rounded-lg" disabled={submitting}>
