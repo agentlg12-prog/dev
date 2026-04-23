@@ -194,24 +194,39 @@ const PublishItem = () => {
   }
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    const valid: File[] = [];
-    for (const file of files) {
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error(t("publish.image_too_large"));
-        continue;
+    try {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+      const valid: File[] = [];
+      for (const file of files) {
+        if (!file || !file.type || !file.type.startsWith("image/")) continue;
+        if (file.size > 5 * 1024 * 1024) {
+          toast.error(t("publish.image_too_large"));
+          continue;
+        }
+        valid.push(file);
       }
-      valid.push(file);
+      if (valid.length === 0) return;
+      const newPreviews = valid.map((f) => {
+        try {
+          return URL.createObjectURL(f);
+        } catch {
+          return "";
+        }
+      }).filter(Boolean);
+      setImageFiles((prev) => [...prev, ...valid]);
+      setImagePreviews((prev) => [...prev, ...newPreviews]);
+    } catch (err) {
+      console.error("Image change error:", err);
+      toast.error("Errore nell'aggiunta dell'immagine");
+    } finally {
+      try { e.target.value = ""; } catch {}
     }
-    if (valid.length === 0) return;
-    setImageFiles((prev) => [...prev, ...valid]);
-    setImagePreviews((prev) => [...prev, ...valid.map((f) => URL.createObjectURL(f))]);
-    e.target.value = "";
   };
 
   const removeImage = (idx: number) => {
     const url = imagePreviews[idx];
+    if (!url) return;
     setImagePreviews((prev) => prev.filter((_, i) => i !== idx));
     if (existingUrls.includes(url)) {
       setExistingUrls((prev) => prev.filter((u) => u !== url));
@@ -219,6 +234,10 @@ const PublishItem = () => {
       // It's a local preview; find corresponding file index by counting non-existing previews
       const localIdx = imagePreviews.slice(0, idx).filter((u) => !existingUrls.includes(u)).length;
       setImageFiles((prev) => prev.filter((_, i) => i !== localIdx));
+      // Revoke the object URL to free memory
+      if (url.startsWith("blob:")) {
+        try { URL.revokeObjectURL(url); } catch {}
+      }
     }
   };
 
