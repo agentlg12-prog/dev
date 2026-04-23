@@ -524,11 +524,11 @@ const ItemDetail = () => {
                     </div>
                     {q.answer && (
                       <div className="bg-accent rounded-lg px-3 py-2 ml-4">
-                        <p className="text-sm text-accent-foreground">{q.answer}</p>
+                        <p className="text-sm text-accent-foreground whitespace-pre-line">{q.answer}</p>
                         <p className="text-xs text-muted-foreground mt-1">{t("item.owner_reply")}</p>
                       </div>
                     )}
-                    {isOwner && !q.answer && (
+                    {isOwner && (
                       <div className="flex gap-2 ml-4">
                         <input
                           type="text"
