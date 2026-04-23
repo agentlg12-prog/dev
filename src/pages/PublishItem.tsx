@@ -315,10 +315,20 @@ const PublishItem = () => {
                         setLocating(false);
                       }
                     },
-                    () => {
+                    (err) => {
                       setLocating(false);
-                      toast.error("Impossibile rilevare la posizione");
-                    }
+                      console.error("Geolocation error:", err);
+                      let msg = "Impossibile rilevare la posizione";
+                      if (err.code === err.PERMISSION_DENIED) {
+                        msg = "Permesso negato. Consenti la geolocalizzazione nelle impostazioni del browser oppure inserisci manualmente l'indirizzo.";
+                      } else if (err.code === err.POSITION_UNAVAILABLE) {
+                        msg = "Posizione non disponibile. Inserisci manualmente l'indirizzo.";
+                      } else if (err.code === err.TIMEOUT) {
+                        msg = "Timeout: il rilevamento sta impiegando troppo tempo. Riprova o inserisci manualmente.";
+                      }
+                      toast.error(msg);
+                    },
+                    { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
                   );
                 }}
                 className="flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
