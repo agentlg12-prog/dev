@@ -130,7 +130,7 @@ const ItemDetail = () => {
   const handleAskQuestion = () => {
     if (!questionInput.trim()) return;
     if (!user) {
-      navigate("/login", { state: { from: window.location.pathname + window.location.search } });
+      navigate("/login", { state: { from: window.location.pathname + window.location.search, reason: "question" } });
       return;
     }
     askQuestion(questionInput.trim());
@@ -234,7 +234,7 @@ const ItemDetail = () => {
             )}
           </div>
           <button
-            onClick={() => user ? toggleLike() : navigate("/login", { state: { from: window.location.pathname + window.location.search } })}
+            onClick={() => user ? toggleLike() : navigate("/login", { state: { from: window.location.pathname + window.location.search, reason: "like" } })}
             className="flex flex-col items-center gap-0.5 shrink-0 pt-1"
           >
             <Heart className={`w-5 h-5 sm:w-6 sm:h-6 transition-colors ${isLiked ? "fill-destructive text-destructive" : "text-muted-foreground hover:text-destructive"}`} />

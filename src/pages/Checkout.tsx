@@ -24,7 +24,7 @@ export default function Checkout() {
   const tokenPkg = TOKEN_PRICE_MAP[pkg];
 
   useEffect(() => {
-    if (!user) navigate("/login", { state: { from: location.pathname + location.search } });
+    if (!user) navigate("/login", { state: { from: location.pathname + location.search, reason: "checkout" } });
   }, [user, navigate, location]);
 
   if (!user || !tokenPkg) return null;

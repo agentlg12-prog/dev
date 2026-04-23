@@ -13,6 +13,18 @@ const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTo = (location.state as any)?.from || "/";
+  const reason = (location.state as any)?.reason as string | undefined;
+  const reasonMessages: Record<string, string> = {
+    publish: "Accedi per pubblicare un oggetto",
+    like: "Accedi per salvare i tuoi preferiti",
+    question: "Accedi per fare una domanda",
+    claim: "Accedi per ritirare questo oggetto",
+    tokens: "Accedi per acquistare token",
+    checkout: "Accedi per completare l'acquisto",
+    profile: "Accedi per vedere il tuo profilo",
+    premium: "Accedi per gestire l'abbonamento Premium",
+  };
+  const subtitle = (reason && reasonMessages[reason]) || "Accedi per pubblicare e sbloccare oggetti";
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -67,7 +79,7 @@ const Login = () => {
           RE-TOKEN<span className="text-primary">.</span>
         </h1>
         <p className="text-muted-foreground mb-8">
-          Accedi per pubblicare e sbloccare oggetti
+          {subtitle}
         </p>
 
         <form onSubmit={handleEmailSubmit} className="flex flex-col gap-3 text-left mb-4">

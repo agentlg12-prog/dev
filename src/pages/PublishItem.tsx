@@ -34,7 +34,7 @@ const PublishItem = () => {
 
   useEffect(() => {
     if (!loading && !user) {
-      navigate("/login", { state: { from: location.pathname + location.search } });
+      navigate("/login", { state: { from: location.pathname + location.search, reason: "publish" } });
     }
   }, [user, loading, navigate, location]);
 
