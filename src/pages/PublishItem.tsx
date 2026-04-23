@@ -180,9 +180,12 @@ const PublishItem = () => {
         let total = 0;
         for (const f of imageFiles) {
           try {
-            const dataUrl = await fileToDataUrl(f);
+            const dataUrl = await fileToCompactDataUrl(f);
+            if (total + dataUrl.length > MAX_DRAFT_IMAGE_BYTES) {
+              // Skip this one but keep trying smaller subsequent images
+              continue;
+            }
             total += dataUrl.length;
-            if (total > MAX_DRAFT_IMAGE_BYTES) break;
             images.push({ name: f.name, dataUrl });
           } catch {
             // skip unreadable file
