@@ -495,20 +495,22 @@ const ItemDetail = () => {
               </div>
             ) : (
               <>
-                {/* Ask */}
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={questionInput}
-                    onChange={(e) => setQuestionInput(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && handleAskQuestion()}
-                    placeholder={t("item.ask_question")}
-                    className="flex-1 bg-secondary rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none"
-                  />
-                  <Button size="icon" variant="outline" className="rounded-lg shrink-0" onClick={handleAskQuestion}>
-                    <Send className="w-4 h-4" />
-                  </Button>
-                </div>
+                {/* Ask — owners can only answer, not ask */}
+                {!isOwner && (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={questionInput}
+                      onChange={(e) => setQuestionInput(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && handleAskQuestion()}
+                      placeholder={t("item.ask_question")}
+                      className="flex-1 bg-secondary rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none"
+                    />
+                    <Button size="icon" variant="outline" className="rounded-lg shrink-0" onClick={handleAskQuestion}>
+                      <Send className="w-4 h-4" />
+                    </Button>
+                  </div>
+                )}
 
                 {/* Questions list */}
                 {questions.length === 0 && (
