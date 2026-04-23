@@ -33,9 +33,9 @@ const PublishItem = () => {
 
   useEffect(() => {
     if (!loading && !user) {
-      navigate("/login");
+      navigate("/login", { state: { from: location.pathname + location.search } });
     }
-  }, [user, loading, navigate]);
+  }, [user, loading, navigate, location]);
 
   // Load item data when editing
   useEffect(() => {
