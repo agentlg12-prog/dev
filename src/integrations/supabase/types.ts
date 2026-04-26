@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      call_signals: {
+        Row: {
+          claim_id: string
+          created_at: string
+          id: string
+          payload: Json | null
+          recipient_id: string
+          sender_id: string
+          type: string
+        }
+        Insert: {
+          claim_id: string
+          created_at?: string
+          id?: string
+          payload?: Json | null
+          recipient_id: string
+          sender_id: string
+          type: string
+        }
+        Update: {
+          claim_id?: string
+          created_at?: string
+          id?: string
+          payload?: Json | null
+          recipient_id?: string
+          sender_id?: string
+          type?: string
+        }
+        Relationships: []
+      }
       claims: {
         Row: {
           claimer_id: string
