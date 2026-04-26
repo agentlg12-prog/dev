@@ -8,11 +8,12 @@ import { useItemClaim } from "@/hooks/useItemClaim";
 import { useItemQuestions } from "@/hooks/useItemQuestions";
 import { useClaimChat } from "@/hooks/useClaimChat";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useVoiceCall } from "@/hooks/useVoiceCall";
 
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, type CarouselApi } from "@/components/ui/carousel";
-import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown, Users } from "lucide-react";
+import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown, Users, Phone, PhoneOff, PhoneIncoming, Mic, MicOff } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -85,6 +86,13 @@ const ItemDetail = () => {
   const ownerChat = useClaimChat(ownerClaimId);
 
   const activeChat = isOwner ? ownerChat : { messages, sendMessage };
+
+  // Voice call setup
+  const callClaimId = isOwner ? ownerClaimId : (isUserClaimer ? userClaim?.id ?? null : null);
+  const callPeerId = isOwner
+    ? (activeClaim?.claimer_id ?? null)
+    : (item?.user_id ?? null);
+  const call = useVoiceCall({ claimId: callClaimId, peerId: callPeerId });
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
