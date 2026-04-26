@@ -15,7 +15,7 @@ const LocationFilter = ({ radius, onRadiusChange, onLocateMe, locationLabel, has
 
   const label = hasPosition
     ? (locationLabel || t("loc.your_position"))
-    : "Imposta la tua posizione";
+    : t("loc.set_position");
 
   return (
     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full">

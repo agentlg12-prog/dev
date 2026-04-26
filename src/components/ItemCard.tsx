@@ -5,6 +5,7 @@ import { getLocalCurrency } from "@/lib/currency";
 import { useItemLikes } from "@/hooks/useItemLikes";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { useI18n } from "@/i18n/I18nContext";
 import tokenIcon from "@/assets/logo.png";
 
 interface ItemCardProps {
@@ -20,6 +21,7 @@ const ItemCard = ({ id, title, distance, imageUrl, userId }: ItemCardProps) => {
   const { likesCount, isLiked, toggleLike } = useItemLikes(id);
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { t } = useI18n();
 
   const isOwner = user && userId && user.id === userId;
 
@@ -54,7 +56,7 @@ const ItemCard = ({ id, title, distance, imageUrl, userId }: ItemCardProps) => {
         <div className="flex items-center gap-2 shrink-0">
           <span className="text-xs text-muted-foreground">{likesCount} ♥</span>
           {isOwner ? (
-            <Badge variant="secondary" className="text-xs">Tuo oggetto</Badge>
+            <Badge variant="secondary" className="text-xs">{t("item.your_item")}</Badge>
           ) : (
             <Button
               variant="outline"
@@ -66,7 +68,7 @@ const ItemCard = ({ id, title, distance, imageUrl, userId }: ItemCardProps) => {
               }}
             >
               <img src={tokenIcon} alt="" width={14} height={14} className="w-3.5 h-3.5" />
-              Sblocca
+              {t("item.unlock")}
             </Button>
           )}
         </div>

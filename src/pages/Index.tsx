@@ -151,7 +151,7 @@ const Index = () => {
                   aria-pressed={view === "list"}
                 >
                   <List className="w-4 h-4" />
-                  Lista
+                  {t("view.list")}
                 </button>
                 <button
                   onClick={() => setView("map")}
@@ -161,7 +161,7 @@ const Index = () => {
                   aria-pressed={view === "map"}
                 >
                   <MapIcon className="w-4 h-4" />
-                  Mappa
+                  {t("view.map")}
                 </button>
               </div>
             </div>
@@ -213,28 +213,28 @@ const Index = () => {
       <Dialog open={manualOpen} onOpenChange={setManualOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Imposta la tua posizione</DialogTitle>
+            <DialogTitle>{t("loc.dialog_title")}</DialogTitle>
             <DialogDescription>
-              Non siamo riusciti a rilevare automaticamente la tua posizione. Inserisci un indirizzo, una città o un CAP, oppure annulla.
+              {t("loc.dialog_desc")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <AddressAutocomplete
               selected={manualSelected}
               onSelect={setManualSelected}
-              placeholder="Inizia a digitare città, quartiere o indirizzo..."
+              placeholder={t("loc.dialog_placeholder")}
               autoFocus
             />
             <p className="text-xs text-muted-foreground">
-              Seleziona un risultato dall'elenco per confermare la posizione.
+              {t("loc.dialog_hint")}
             </p>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setManualOpen(false)}>
-              Annulla
+              {t("common.cancel")}
             </Button>
             <Button onClick={handleManualConfirm} disabled={!manualSelected}>
-              Conferma
+              {t("common.confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>
