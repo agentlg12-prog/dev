@@ -745,7 +745,9 @@ const ItemDetail = () => {
             </div>
             <AlertDialogTitle className="text-center">{t("call.incoming")}</AlertDialogTitle>
             <AlertDialogDescription className="text-center">
-              {t("item.private_chat")}
+              {call.peerDisplayName
+                ? `${t("call.from")} ${call.peerDisplayName}`
+                : t("item.private_chat")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="sm:justify-center gap-2">
@@ -757,6 +759,39 @@ const ItemDetail = () => {
               <Phone className="w-4 h-4" />
               {t("call.accept")}
             </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={callConsentOpen} onOpenChange={setCallConsentOpen}>
+        <AlertDialogContent className="max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("call.privacy_title")}</AlertDialogTitle>
+            <AlertDialogDescription className="text-left">
+              {t("call.privacy_desc")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="flex items-center gap-2 py-1">
+            <Checkbox
+              id="call-consent-skip"
+              checked={dontShowConsent}
+              onCheckedChange={(v) => setDontShowConsent(v === true)}
+            />
+            <label htmlFor="call-consent-skip" className="text-sm text-muted-foreground cursor-pointer">
+              {t("call.privacy_dont_show")}
+            </label>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("call.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (dontShowConsent) localStorage.setItem("call_consent_skip", "1");
+                setCallConsentOpen(false);
+                call.startCall();
+              }}
+            >
+              {t("call.privacy_continue")}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
