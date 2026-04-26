@@ -408,11 +408,61 @@ const ItemDetail = () => {
         {/* Private Chat (always visible for claimer + owner when claim active) */}
         {showChat && (
           <div className="rounded-xl border border-border mb-4">
-          <div className="border-b border-border px-4 py-2">
+          <div className="border-b border-border px-4 py-2 flex items-center justify-between gap-2">
               <h3 className="font-semibold text-foreground flex items-center gap-2 text-sm">
                 <Lock className="w-4 h-4" />
                 {t("item.private_chat")}
               </h3>
+              {call.canCall && (
+                <>
+                  {call.state === "idle" && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-8 gap-1.5 rounded-lg"
+                      onClick={call.startCall}
+                      title={t("call.start")}
+                    >
+                      <Phone className="w-4 h-4 text-primary" />
+                      <span className="hidden sm:inline">{t("call.start")}</span>
+                    </Button>
+                  )}
+                  {call.state === "calling" && (
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      className="h-8 gap-1.5 rounded-lg animate-pulse"
+                      onClick={call.hangup}
+                    >
+                      <PhoneOff className="w-4 h-4" />
+                      <span className="hidden sm:inline">{t("call.calling")}</span>
+                    </Button>
+                  )}
+                  {call.state === "in-call" && (
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs text-primary font-medium hidden sm:inline">{t("call.in_call")}</span>
+                      <Button
+                        size="icon"
+                        variant="outline"
+                        className="h-8 w-8 rounded-lg"
+                        onClick={call.toggleMute}
+                        title={call.muted ? t("call.unmute") : t("call.mute")}
+                      >
+                        {call.muted ? <MicOff className="w-4 h-4 text-destructive" /> : <Mic className="w-4 h-4" />}
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="destructive"
+                        className="h-8 w-8 rounded-lg"
+                        onClick={call.hangup}
+                        title={t("call.hangup")}
+                      >
+                        <PhoneOff className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  )}
+                </>
+              )}
             </div>
             <div className="h-32 sm:h-48 overflow-y-auto p-3 space-y-2">
               {activeChat.messages.length === 0 && (
