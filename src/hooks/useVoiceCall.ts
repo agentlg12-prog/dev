@@ -10,6 +10,27 @@ const ICE_SERVERS: RTCIceServer[] = [
   { urls: "stun:stun1.l.google.com:19302" },
 ];
 
+const RATE_LIMIT_MAX = 3;
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+
+const rateLimitKey = (claimId: string, userId: string) => `call_attempts:${claimId}:${userId}`;
+
+const checkRateLimit = (claimId: string, userId: string): boolean => {
+  try {
+    const key = rateLimitKey(claimId, userId);
+    const now = Date.now();
+    const raw = localStorage.getItem(key);
+    const arr: number[] = raw ? JSON.parse(raw) : [];
+    const recent = arr.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+    if (recent.length >= RATE_LIMIT_MAX) return false;
+    recent.push(now);
+    localStorage.setItem(key, JSON.stringify(recent));
+    return true;
+  } catch {
+    return true;
+  }
+};
+
 interface UseVoiceCallParams {
   claimId: string | null;
   peerId: string | null; // the other participant (owner or claimer)
@@ -20,6 +41,9 @@ export const useVoiceCall = ({ claimId, peerId }: UseVoiceCallParams) => {
   const [state, setState] = useState<CallState>("idle");
   const [muted, setMuted] = useState(false);
   const [incomingFrom, setIncomingFrom] = useState<string | null>(null);
+  const [peerDisplayName, setPeerDisplayName] = useState<string | null>(null);
+  const [blockedByMe, setBlockedByMe] = useState(false);
+  const [blockedByPeer, setBlockedByPeer] = useState(false);
 
   const pcRef = useRef<RTCPeerConnection | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
@@ -40,6 +64,33 @@ export const useVoiceCall = ({ claimId, peerId }: UseVoiceCallParams) => {
     }
     remoteAudioRef.current = el;
   }, []);
+
+  // Load peer display name
+  useEffect(() => {
+    if (!peerId) { setPeerDisplayName(null); return; }
+    let cancelled = false;
+    supabase
+      .from("user_profiles")
+      .select("display_name")
+      .eq("user_id", peerId)
+      .maybeSingle()
+      .then(({ data }) => { if (!cancelled) setPeerDisplayName(data?.display_name ?? null); });
+    return () => { cancelled = true; };
+  }, [peerId]);
+
+  // Load block status (both directions)
+  const refreshBlocks = useCallback(async () => {
+    if (!user || !claimId || !peerId) return;
+    const { data } = await supabase
+      .from("call_blocks")
+      .select("blocker_id,blocked_id")
+      .eq("claim_id", claimId);
+    const list = data ?? [];
+    setBlockedByMe(list.some((r: any) => r.blocker_id === user.id && r.blocked_id === peerId));
+    setBlockedByPeer(list.some((r: any) => r.blocker_id === peerId && r.blocked_id === user.id));
+  }, [user, claimId, peerId]);
+
+  useEffect(() => { refreshBlocks(); }, [refreshBlocks]);
 
   const sendSignal = useCallback(
     async (type: string, payload: any = null) => {
@@ -103,6 +154,21 @@ export const useVoiceCall = ({ claimId, peerId }: UseVoiceCallParams) => {
   const startCall = useCallback(async () => {
     if (!user || !claimId || !peerId) return;
     if (state !== "idle") return;
+    // Block checks
+    await refreshBlocks();
+    if (blockedByMe) {
+      toast({ title: "—", description: "Hai bloccato le chiamate da questo utente.", variant: "destructive" });
+      return;
+    }
+    if (blockedByPeer) {
+      toast({ title: "—", description: "L'altro utente ha bloccato le tue chiamate.", variant: "destructive" });
+      return;
+    }
+    // Rate limit
+    if (!checkRateLimit(claimId, user.id)) {
+      toast({ title: "—", description: "Troppi tentativi. Riprova tra qualche minuto.", variant: "destructive" });
+      return;
+    }
     try {
       setState("calling");
       const pc = createPeerConnection();
@@ -115,7 +181,33 @@ export const useVoiceCall = ({ claimId, peerId }: UseVoiceCallParams) => {
       toast({ title: "Errore chiamata", description: err.message ?? "Impossibile avviare la chiamata", variant: "destructive" });
       cleanup();
     }
-  }, [user, claimId, peerId, state, createPeerConnection, acquireMic, sendSignal, cleanup]);
+  }, [user, claimId, peerId, state, blockedByMe, blockedByPeer, refreshBlocks, createPeerConnection, acquireMic, sendSignal, cleanup]);
+
+  const blockPeer = useCallback(async () => {
+    if (!user || !claimId || !peerId) return;
+    const { error } = await supabase.from("call_blocks").insert({
+      claim_id: claimId,
+      blocker_id: user.id,
+      blocked_id: peerId,
+    });
+    if (!error) {
+      setBlockedByMe(true);
+      if (state !== "idle") cleanup();
+    }
+    return !error;
+  }, [user, claimId, peerId, state, cleanup]);
+
+  const unblockPeer = useCallback(async () => {
+    if (!user || !claimId || !peerId) return;
+    const { error } = await supabase
+      .from("call_blocks")
+      .delete()
+      .eq("claim_id", claimId)
+      .eq("blocker_id", user.id)
+      .eq("blocked_id", peerId);
+    if (!error) setBlockedByMe(false);
+    return !error;
+  }, [user, claimId, peerId]);
 
   const acceptCall = useCallback(async () => {
     if (!pendingOfferRef.current) return;
@@ -176,6 +268,16 @@ export const useVoiceCall = ({ claimId, peerId }: UseVoiceCallParams) => {
           if (row.claim_id !== claimId) return;
 
           if (row.type === "offer") {
+            // Reject incoming if I blocked the caller
+            if (blockedByMe) {
+              await supabase.from("call_signals").insert({
+                claim_id: claimId,
+                sender_id: user.id,
+                recipient_id: row.sender_id,
+                type: "reject",
+              });
+              return;
+            }
             if (state === "in-call" || state === "calling") {
               // busy: auto-reject
               await supabase.from("call_signals").insert({
@@ -212,7 +314,7 @@ export const useVoiceCall = ({ claimId, peerId }: UseVoiceCallParams) => {
       )
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [user, claimId, state, cleanup]);
+  }, [user, claimId, state, blockedByMe, cleanup]);
 
   // Cleanup on unmount
   useEffect(() => () => cleanup(), [cleanup]);
@@ -221,11 +323,16 @@ export const useVoiceCall = ({ claimId, peerId }: UseVoiceCallParams) => {
     state,
     muted,
     incomingFrom,
-    canCall: !!claimId && !!peerId && !!user,
+    peerDisplayName,
+    blockedByMe,
+    blockedByPeer,
+    canCall: !!claimId && !!peerId && !!user && !blockedByMe && !blockedByPeer,
     startCall,
     acceptCall,
     rejectCall,
     hangup,
     toggleMute,
+    blockPeer,
+    unblockPeer,
   };
 };

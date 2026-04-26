@@ -13,7 +13,7 @@ import { useVoiceCall } from "@/hooks/useVoiceCall";
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, type CarouselApi } from "@/components/ui/carousel";
-import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown, Users, Phone, PhoneOff, PhoneIncoming, Mic, MicOff } from "lucide-react";
+import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown, Users, Phone, PhoneOff, PhoneIncoming, Mic, MicOff, MoreVertical, ShieldOff, Shield } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,6 +24,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { toast } from "@/hooks/use-toast";
 import tokenIcon from "@/assets/logo.png";
 import { useState, useRef, useEffect } from "react";
 import type { Item } from "@/hooks/useItems";
@@ -33,6 +36,9 @@ const ItemDetail = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t } = useI18n();
+
+  const [callConsentOpen, setCallConsentOpen] = useState(false);
+  const [dontShowConsent, setDontShowConsent] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -413,6 +419,7 @@ const ItemDetail = () => {
                 <Lock className="w-4 h-4" />
                 {t("item.private_chat")}
               </h3>
+              <div className="flex items-center gap-1.5">
               {call.canCall && (
                 <>
                   {call.state === "idle" && (
@@ -420,7 +427,15 @@ const ItemDetail = () => {
                       size="sm"
                       variant="outline"
                       className="h-8 gap-1.5 rounded-lg"
-                      onClick={call.startCall}
+                      onClick={() => {
+                        const skip = localStorage.getItem("call_consent_skip") === "1";
+                        if (skip) {
+                          call.startCall();
+                        } else {
+                          setDontShowConsent(false);
+                          setCallConsentOpen(true);
+                        }
+                      }}
                       title={t("call.start")}
                     >
                       <Phone className="w-4 h-4 text-primary" />
@@ -463,6 +478,35 @@ const ItemDetail = () => {
                   )}
                 </>
               )}
+              {(callClaimId && callPeerId) && call.state === "idle" && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg" title="Menu">
+                      <MoreVertical className="w-4 h-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {call.blockedByMe ? (
+                      <DropdownMenuItem onClick={async () => {
+                        const ok = await call.unblockPeer();
+                        if (ok) toast({ description: t("call.unblocked_toast") });
+                      }}>
+                        <Shield className="w-4 h-4 mr-2" />
+                        {t("call.unblock_peer")}
+                      </DropdownMenuItem>
+                    ) : (
+                      <DropdownMenuItem onClick={async () => {
+                        const ok = await call.blockPeer();
+                        if (ok) toast({ description: t("call.blocked_toast") });
+                      }} className="text-destructive focus:text-destructive">
+                        <ShieldOff className="w-4 h-4 mr-2" />
+                        {t("call.block_peer")}
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+              </div>
             </div>
             <div className="h-32 sm:h-48 overflow-y-auto p-3 space-y-2">
               {activeChat.messages.length === 0 && (
@@ -701,7 +745,9 @@ const ItemDetail = () => {
             </div>
             <AlertDialogTitle className="text-center">{t("call.incoming")}</AlertDialogTitle>
             <AlertDialogDescription className="text-center">
-              {t("item.private_chat")}
+              {call.peerDisplayName
+                ? `${t("call.from")} ${call.peerDisplayName}`
+                : t("item.private_chat")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="sm:justify-center gap-2">
@@ -713,6 +759,39 @@ const ItemDetail = () => {
               <Phone className="w-4 h-4" />
               {t("call.accept")}
             </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={callConsentOpen} onOpenChange={setCallConsentOpen}>
+        <AlertDialogContent className="max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("call.privacy_title")}</AlertDialogTitle>
+            <AlertDialogDescription className="text-left">
+              {t("call.privacy_desc")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="flex items-center gap-2 py-1">
+            <Checkbox
+              id="call-consent-skip"
+              checked={dontShowConsent}
+              onCheckedChange={(v) => setDontShowConsent(v === true)}
+            />
+            <label htmlFor="call-consent-skip" className="text-sm text-muted-foreground cursor-pointer">
+              {t("call.privacy_dont_show")}
+            </label>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("call.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (dontShowConsent) localStorage.setItem("call_consent_skip", "1");
+                setCallConsentOpen(false);
+                call.startCall();
+              }}
+            >
+              {t("call.privacy_continue")}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
