@@ -8,11 +8,12 @@ import { useItemClaim } from "@/hooks/useItemClaim";
 import { useItemQuestions } from "@/hooks/useItemQuestions";
 import { useClaimChat } from "@/hooks/useClaimChat";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useVoiceCall } from "@/hooks/useVoiceCall";
 
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, type CarouselApi } from "@/components/ui/carousel";
-import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown, Users } from "lucide-react";
+import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown, Users, Phone, PhoneOff, PhoneIncoming, Mic, MicOff } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -85,6 +86,13 @@ const ItemDetail = () => {
   const ownerChat = useClaimChat(ownerClaimId);
 
   const activeChat = isOwner ? ownerChat : { messages, sendMessage };
+
+  // Voice call setup
+  const callClaimId = isOwner ? ownerClaimId : (isUserClaimer ? userClaim?.id ?? null : null);
+  const callPeerId = isOwner
+    ? (activeClaim?.claimer_id ?? null)
+    : (item?.user_id ?? null);
+  const call = useVoiceCall({ claimId: callClaimId, peerId: callPeerId });
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -400,11 +408,61 @@ const ItemDetail = () => {
         {/* Private Chat (always visible for claimer + owner when claim active) */}
         {showChat && (
           <div className="rounded-xl border border-border mb-4">
-          <div className="border-b border-border px-4 py-2">
+          <div className="border-b border-border px-4 py-2 flex items-center justify-between gap-2">
               <h3 className="font-semibold text-foreground flex items-center gap-2 text-sm">
                 <Lock className="w-4 h-4" />
                 {t("item.private_chat")}
               </h3>
+              {call.canCall && (
+                <>
+                  {call.state === "idle" && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-8 gap-1.5 rounded-lg"
+                      onClick={call.startCall}
+                      title={t("call.start")}
+                    >
+                      <Phone className="w-4 h-4 text-primary" />
+                      <span className="hidden sm:inline">{t("call.start")}</span>
+                    </Button>
+                  )}
+                  {call.state === "calling" && (
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      className="h-8 gap-1.5 rounded-lg animate-pulse"
+                      onClick={call.hangup}
+                    >
+                      <PhoneOff className="w-4 h-4" />
+                      <span className="hidden sm:inline">{t("call.calling")}</span>
+                    </Button>
+                  )}
+                  {call.state === "in-call" && (
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs text-primary font-medium hidden sm:inline">{t("call.in_call")}</span>
+                      <Button
+                        size="icon"
+                        variant="outline"
+                        className="h-8 w-8 rounded-lg"
+                        onClick={call.toggleMute}
+                        title={call.muted ? t("call.unmute") : t("call.mute")}
+                      >
+                        {call.muted ? <MicOff className="w-4 h-4 text-destructive" /> : <Mic className="w-4 h-4" />}
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="destructive"
+                        className="h-8 w-8 rounded-lg"
+                        onClick={call.hangup}
+                        title={t("call.hangup")}
+                      >
+                        <PhoneOff className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  )}
+                </>
+              )}
             </div>
             <div className="h-32 sm:h-48 overflow-y-auto p-3 space-y-2">
               {activeChat.messages.length === 0 && (
@@ -629,6 +687,32 @@ const ItemDetail = () => {
             <AlertDialogAction onClick={() => { setPickupConfirmOpen(false); if (userClaim?.id) confirmPickup(userClaim.id); }}>
               {t("item.confirm_pickup_yes")}
             </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={call.state === "incoming"}>
+        <AlertDialogContent className="max-w-sm">
+          <AlertDialogHeader>
+            <div className="flex justify-center mb-2">
+              <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center animate-pulse">
+                <PhoneIncoming className="w-7 h-7 text-primary" />
+              </div>
+            </div>
+            <AlertDialogTitle className="text-center">{t("call.incoming")}</AlertDialogTitle>
+            <AlertDialogDescription className="text-center">
+              {t("item.private_chat")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="sm:justify-center gap-2">
+            <Button variant="destructive" className="gap-2" onClick={() => call.rejectCall()}>
+              <PhoneOff className="w-4 h-4" />
+              {t("call.reject")}
+            </Button>
+            <Button variant="default" className="gap-2 bg-green-600 hover:bg-green-700" onClick={() => call.acceptCall()}>
+              <Phone className="w-4 h-4" />
+              {t("call.accept")}
+            </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
