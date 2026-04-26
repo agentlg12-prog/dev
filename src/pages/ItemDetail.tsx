@@ -690,6 +690,32 @@ const ItemDetail = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <AlertDialog open={call.state === "incoming"}>
+        <AlertDialogContent className="max-w-sm">
+          <AlertDialogHeader>
+            <div className="flex justify-center mb-2">
+              <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center animate-pulse">
+                <PhoneIncoming className="w-7 h-7 text-primary" />
+              </div>
+            </div>
+            <AlertDialogTitle className="text-center">{t("call.incoming")}</AlertDialogTitle>
+            <AlertDialogDescription className="text-center">
+              {t("item.private_chat")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="sm:justify-center gap-2">
+            <Button variant="destructive" className="gap-2" onClick={() => call.rejectCall()}>
+              <PhoneOff className="w-4 h-4" />
+              {t("call.reject")}
+            </Button>
+            <Button variant="default" className="gap-2 bg-green-600 hover:bg-green-700" onClick={() => call.acceptCall()}>
+              <Phone className="w-4 h-4" />
+              {t("call.accept")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
