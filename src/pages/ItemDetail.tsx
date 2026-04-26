@@ -419,6 +419,7 @@ const ItemDetail = () => {
                 <Lock className="w-4 h-4" />
                 {t("item.private_chat")}
               </h3>
+              <div className="flex items-center gap-1.5">
               {call.canCall && (
                 <>
                   {call.state === "idle" && (
@@ -426,7 +427,15 @@ const ItemDetail = () => {
                       size="sm"
                       variant="outline"
                       className="h-8 gap-1.5 rounded-lg"
-                      onClick={call.startCall}
+                      onClick={() => {
+                        const skip = localStorage.getItem("call_consent_skip") === "1";
+                        if (skip) {
+                          call.startCall();
+                        } else {
+                          setDontShowConsent(false);
+                          setCallConsentOpen(true);
+                        }
+                      }}
                       title={t("call.start")}
                     >
                       <Phone className="w-4 h-4 text-primary" />
@@ -469,6 +478,35 @@ const ItemDetail = () => {
                   )}
                 </>
               )}
+              {(callClaimId && callPeerId) && call.state === "idle" && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg" title="Menu">
+                      <MoreVertical className="w-4 h-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {call.blockedByMe ? (
+                      <DropdownMenuItem onClick={async () => {
+                        const ok = await call.unblockPeer();
+                        if (ok) toast({ description: t("call.unblocked_toast") });
+                      }}>
+                        <Shield className="w-4 h-4 mr-2" />
+                        {t("call.unblock_peer")}
+                      </DropdownMenuItem>
+                    ) : (
+                      <DropdownMenuItem onClick={async () => {
+                        const ok = await call.blockPeer();
+                        if (ok) toast({ description: t("call.blocked_toast") });
+                      }} className="text-destructive focus:text-destructive">
+                        <ShieldOff className="w-4 h-4 mr-2" />
+                        {t("call.block_peer")}
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+              </div>
             </div>
             <div className="h-32 sm:h-48 overflow-y-auto p-3 space-y-2">
               {activeChat.messages.length === 0 && (
