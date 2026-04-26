@@ -39,6 +39,8 @@ const ItemDetail = () => {
 
   const [callConsentOpen, setCallConsentOpen] = useState(false);
   const [dontShowConsent, setDontShowConsent] = useState(false);
+  const [micConsentOpen, setMicConsentOpen] = useState(false);
+  const [micConsentMode, setMicConsentMode] = useState<"start" | "accept">("start");
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -430,7 +432,8 @@ const ItemDetail = () => {
                       onClick={() => {
                         const skip = localStorage.getItem("call_consent_skip") === "1";
                         if (skip) {
-                          call.startCall();
+                          setMicConsentMode("start");
+                          setMicConsentOpen(true);
                         } else {
                           setDontShowConsent(false);
                           setCallConsentOpen(true);
