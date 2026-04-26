@@ -758,7 +758,10 @@ const ItemDetail = () => {
               <PhoneOff className="w-4 h-4" />
               {t("call.reject")}
             </Button>
-            <Button variant="default" className="gap-2 bg-green-600 hover:bg-green-700" onClick={() => call.acceptCall()}>
+            <Button variant="default" className="gap-2 bg-green-600 hover:bg-green-700" onClick={() => {
+              setMicConsentMode("accept");
+              setMicConsentOpen(true);
+            }}>
               <Phone className="w-4 h-4" />
               {t("call.accept")}
             </Button>
@@ -790,10 +793,45 @@ const ItemDetail = () => {
               onClick={() => {
                 if (dontShowConsent) localStorage.setItem("call_consent_skip", "1");
                 setCallConsentOpen(false);
-                call.startCall();
+                setMicConsentMode("start");
+                setMicConsentOpen(true);
               }}
             >
               {t("call.privacy_continue")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={micConsentOpen} onOpenChange={setMicConsentOpen}>
+        <AlertDialogContent className="max-w-md">
+          <AlertDialogHeader>
+            <div className="flex justify-center mb-2">
+              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                <Mic className="w-6 h-6 text-primary" />
+              </div>
+            </div>
+            <AlertDialogTitle className="text-center">{t("call.mic_consent_title")}</AlertDialogTitle>
+            <AlertDialogDescription className="text-left">
+              {t("call.mic_consent_desc")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => {
+              if (micConsentMode === "accept") call.rejectCall();
+            }}>
+              {t("call.cancel")}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              className="gap-2"
+              onClick={() => {
+                setMicConsentOpen(false);
+                if (micConsentMode === "start") call.startCall();
+                else call.acceptCall();
+              }}
+            >
+              <Mic className="w-4 h-4" />
+              {t("call.mic_consent_allow")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
