@@ -13,7 +13,7 @@ import { useVoiceCall } from "@/hooks/useVoiceCall";
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, type CarouselApi } from "@/components/ui/carousel";
-import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown, Users, Phone, PhoneOff, PhoneIncoming, Mic, MicOff } from "lucide-react";
+import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown, Users, Phone, PhoneOff, PhoneIncoming, Mic, MicOff, MoreVertical, ShieldOff, Shield } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,6 +24,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { toast } from "@/hooks/use-toast";
 import tokenIcon from "@/assets/logo.png";
 import { useState, useRef, useEffect } from "react";
 import type { Item } from "@/hooks/useItems";
@@ -33,6 +36,9 @@ const ItemDetail = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t } = useI18n();
+
+  const [callConsentOpen, setCallConsentOpen] = useState(false);
+  const [dontShowConsent, setDontShowConsent] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
