@@ -97,25 +97,25 @@ const TokenShop = () => {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-foreground text-sm sm:text-base flex items-center gap-1.5 flex-wrap">
-                  <span className="truncate">{isPremium ? "Premium attivo" : "Sblocchi illimitati"}</span>
+                  <span className="truncate">{isPremium ? t("premium.active") : t("premium.unlimited")}</span>
                   <span className="px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[9px] font-bold uppercase tracking-wide shrink-0">
-                    Premium
+                    {t("premium.badge")}
                   </span>
                 </p>
                 {isPremium && (
                   <p className="text-[11px] sm:text-sm text-muted-foreground line-clamp-2 sm:truncate">
-                    Sblocchi illimitati senza spendere Token
+                    {t("premium.active_desc")}
                   </p>
                 )}
                 {!isPremium && (
-                  <p className="text-[11px] sm:text-sm text-muted-foreground">€4,99/mese</p>
+                  <p className="text-[11px] sm:text-sm text-muted-foreground">{t("premium.price_monthly")}</p>
                 )}
               </div>
             </div>
             {isPremium && (
               <Button size="sm" className="rounded-lg gap-1 shrink-0 px-2.5 sm:px-3 text-xs">
                 <Sparkles className="w-3.5 h-3.5" />
-                Gestisci
+                {t("premium.manage")}
               </Button>
             )}
           </CardContent>
