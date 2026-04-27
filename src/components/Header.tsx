@@ -9,6 +9,7 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import NotificationBell from "@/components/NotificationBell";
 import { useMyProfile } from "@/hooks/useLeaderboard";
 import { scrollToSection } from "@/lib/scrollToSection";
+import UserAvatar from "@/components/UserAvatar";
 import logoImg from "@/assets/logo.png";
 
 const Header = () => {
@@ -17,7 +18,7 @@ const Header = () => {
   const navigate = useNavigate();
   const { t } = useI18n();
   const { theme, toggleTheme } = useTheme();
-  const { data: myProfile } = useMyProfile();
+  const { data: myProfile } = useMyProfile() as { data: any };
   const displayName = myProfile?.display_name || user?.email?.split("@")[0] || "";
 
   const handleExplore = () => {
@@ -82,7 +83,12 @@ const Header = () => {
           {user && <NotificationBell />}
           {user ? (
             <Link to="/profile" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
-              <UserCircle className="w-4 h-4" />
+              <UserAvatar
+                seed={displayName}
+                src={myProfile?.avatar_url}
+                className="w-6 h-6 rounded-md"
+                alt=""
+              />
               <span className="max-w-[140px] truncate">{displayName || t("nav.profile")}</span>
             </Link>
           ) : (
@@ -122,7 +128,12 @@ const Header = () => {
           </a>
           {user && (
             <Link to="/profile" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
-              <UserCircle className="w-4 h-4" />
+              <UserAvatar
+                seed={displayName}
+                src={myProfile?.avatar_url}
+                className="w-6 h-6 rounded-md"
+                alt=""
+              />
               <span className="truncate">{displayName || t("nav.profile")}</span>
             </Link>
           )}
