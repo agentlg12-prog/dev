@@ -60,14 +60,10 @@ const HeroSection = () => {
         className="relative w-fit max-w-full mx-auto mt-8 scroll-mt-24 rounded-xl border border-primary/30 bg-card shadow-lg px-3 py-2 sm:p-4 flex flex-row items-center gap-2 sm:gap-3 text-left"
       >
         <div className="relative w-7 h-7 sm:w-10 sm:h-10 shrink-0">
-          {/* Pulsing ring */}
+          {/* Slow pulsing static ring */}
           <span
             aria-hidden
-            className="absolute inset-0 rounded-full ring-2 ring-primary/60 animate-ping"
-          />
-          <span
-            aria-hidden
-            className="absolute inset-0 rounded-full ring-2 ring-primary/40"
+            className="absolute inset-0 rounded-full ring-2 ring-primary animate-[pulse_2.4s_ease-in-out_infinite]"
           />
           <div className="relative w-full h-full rounded-full bg-primary/20 flex items-center justify-center">
             <img
