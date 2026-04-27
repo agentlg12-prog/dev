@@ -6,6 +6,7 @@ import { useItemLikes } from "@/hooks/useItemLikes";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
+import OwnerBadge from "@/components/OwnerBadge";
 import tokenIcon from "@/assets/logo.png";
 
 interface ItemCardProps {
@@ -52,6 +53,11 @@ const ItemCard = ({ id, title, distance, imageUrl, userId }: ItemCardProps) => {
             <MapPin className="w-3.5 h-3.5" />
             {distance}
           </p>
+          {userId && (
+            <div className="mt-1.5">
+              <OwnerBadge userId={userId} size="sm" />
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <span className="text-xs text-muted-foreground">{likesCount} ♥</span>
