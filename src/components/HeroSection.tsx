@@ -11,7 +11,7 @@ const HeroSection = () => {
   const navigate = useNavigate();
 
   return (
-    <section className="relative overflow-hidden sm:py-20 text-center px-4 py-[32px]">
+    <section className="relative w-full max-w-full overflow-hidden sm:py-20 text-center px-4 py-[32px]">
       {/* Scrolling pixel-art background */}
       <div
         aria-hidden
@@ -40,7 +40,7 @@ const HeroSection = () => {
         {t("hero.subtitle")}
       </p>
 
-      <div className="relative flex flex-col sm:flex-row gap-4 justify-center">
+      <div className="relative flex flex-col sm:flex-row gap-4 justify-center items-stretch sm:items-center w-full max-w-md sm:max-w-none mx-auto">
         <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5 shadow-lg backdrop-blur-sm bg-primary/85 hover:bg-primary/95" onClick={() => scrollToSection("token-banner", { offset: 20 })}>
           {t("hero.cta1")}
         </Button>
