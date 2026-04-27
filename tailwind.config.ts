@@ -90,11 +90,25 @@ export default {
             opacity: "0.85",
           },
         },
+        "token-radar": {
+          "0%": {
+            transform: "scale(1)",
+            opacity: "0.7",
+          },
+          "80%": {
+            opacity: "0",
+          },
+          "100%": {
+            transform: "scale(2.4)",
+            opacity: "0",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "token-pulse": "token-pulse 1.4s ease-in-out infinite",
+        "token-radar": "token-radar 1.8s ease-out infinite",
       },
     },
   },
