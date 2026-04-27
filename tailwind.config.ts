@@ -80,10 +80,21 @@ export default {
             height: "0",
           },
         },
+        "token-pulse": {
+          "0%, 100%": {
+            transform: "scale(1)",
+            opacity: "0.35",
+          },
+          "50%": {
+            transform: "scale(1.35)",
+            opacity: "0.85",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "token-pulse": "token-pulse 1.4s ease-in-out infinite",
       },
     },
   },
