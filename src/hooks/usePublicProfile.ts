@@ -9,14 +9,33 @@ export interface PublicProfileData {
   points: number;
 }
 
-export interface ReliabilityStats {
-  publishedCount: number;
-  completedCount: number;
-  ownerCancelledCount: number;
+export interface SideRating {
+  completed: number;
+  failed: number;
   /** 0..5 stars, derived from completion ratio. */
   rating: number;
-  /** Total interactions used to compute the rating. */
   sampleSize: number;
+  /** True when there's not enough history to compute a meaningful rating. */
+  isNew: boolean;
+}
+
+export interface ReliabilityStats {
+  asPublisher: SideRating;
+  asClaimer: SideRating;
+  publishedCount: number;
+}
+
+const MIN_SAMPLE = 2;
+
+function toRating(completed: number, failed: number): SideRating {
+  const sampleSize = completed + failed;
+  if (sampleSize < MIN_SAMPLE) {
+    return { completed, failed, rating: 0, sampleSize, isNew: true };
+  }
+  const ratio = completed / sampleSize;
+  // Map 0..1 ratio to 2..5 stars so a single failure isn't catastrophic.
+  const rating = Math.round((2 + ratio * 3) * 10) / 10;
+  return { completed, failed, rating, sampleSize, isNew: false };
 }
 
 export function usePublicProfile(userId: string | undefined | null) {
@@ -52,54 +71,29 @@ export function usePublicUserItems(userId: string | undefined | null) {
 }
 
 /**
- * Reliability rating derived from publicly visible data:
- * - completed pickups boost trust
- * - claims cancelled while items were in negotiation reduce it
- * - owners with no history get a neutral 4.0
+ * Two-sided reliability rating, computed server-side from claim outcomes:
+ * - asPublisher: completed pickups vs claims the owner cancelled after accepting.
+ * - asClaimer: completed pickups vs claims the user gave up after spending a token.
+ * Queue-related cancellations and historical "unknown" cancellations are excluded.
  */
-export function useUserReliability(userId: string | undefined | null) {
+export function useUserReliabilityStats(userId: string | undefined | null) {
   return useQuery<ReliabilityStats>({
-    queryKey: ["user-reliability", userId],
+    queryKey: ["user-reliability-v2", userId],
     enabled: !!userId,
     queryFn: async () => {
-      // Items the user has published
-      const { data: items, error: e1 } = await supabase
-        .from("items")
-        .select("id, status")
-        .eq("user_id", userId!);
-      if (e1) throw e1;
-
-      const itemIds = (items || []).map((i: any) => i.id);
-      const publishedCount = itemIds.length;
-
-      let completedCount = 0;
-      let ownerCancelledCount = 0;
-
-      if (itemIds.length > 0) {
-        const { data: claims, error: e2 } = await supabase
-          .from("claims")
-          .select("status, item_id")
-          .in("item_id", itemIds);
-        if (e2) throw e2;
-        for (const c of claims || []) {
-          if (c.status === "completed") completedCount++;
-          else if (c.status === "cancelled") ownerCancelledCount++;
-        }
-      }
-
-      const sampleSize = completedCount + ownerCancelledCount;
-      let rating = 4; // neutral default
-      if (sampleSize > 0) {
-        const ratio = completedCount / sampleSize;
-        // Map 0..1 ratio to 2..5 stars (so a brand-new user isn't crushed)
-        rating = 2 + ratio * 3;
-      }
+      const { data, error } = await supabase.rpc("get_user_reliability", {
+        p_user_id: userId!,
+      });
+      if (error) throw error;
+      const row: any = Array.isArray(data) ? data[0] : data;
+      const pubC = row?.publisher_completed ?? 0;
+      const pubF = row?.publisher_failed ?? 0;
+      const claC = row?.claimer_completed ?? 0;
+      const claF = row?.claimer_failed ?? 0;
       return {
-        publishedCount,
-        completedCount,
-        ownerCancelledCount,
-        rating: Math.round(rating * 10) / 10,
-        sampleSize,
+        asPublisher: toRating(pubC, pubF),
+        asClaimer: toRating(claC, claF),
+        publishedCount: row?.published_count ?? 0,
       };
     },
   });
