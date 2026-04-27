@@ -63,7 +63,7 @@ const HeroSection = () => {
           {/* Slow pulsing static ring */}
           <span
             aria-hidden
-            className="absolute inset-0 rounded-full ring-2 ring-primary animate-[pulse_2.4s_ease-in-out_infinite]"
+            className="absolute inset-0 rounded-full ring-2 ring-primary animate-[pulse_4s_ease-in-out_infinite]"
           />
           <div className="relative w-full h-full rounded-full bg-primary/20 flex items-center justify-center">
             <img
