@@ -8,7 +8,7 @@ import { useMyClaims } from "@/hooks/useMyClaims";
 import { useMyWithdrawnItems } from "@/hooks/useMyWithdrawnItems";
 import Header from "@/components/Header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2, Pencil, RotateCcw, AlertTriangle, LogOut, Trophy, MapPin } from "lucide-react";
+import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2, Pencil, RotateCcw, AlertTriangle, LogOut, Trophy, MapPin, Upload, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,6 +29,8 @@ import { toast } from "@/hooks/use-toast";
 import { useMyProfile } from "@/hooks/useLeaderboard";
 import { useSubscription } from "@/hooks/useSubscription";
 import { generateFunnyName } from "@/lib/nameGenerator";
+import { generatePixelAvatarDataUrl, generateRandomPixelAvatarDataUrl } from "@/lib/pixelAvatar";
+import UserAvatar from "@/components/UserAvatar";
 import { detectCountry } from "@/lib/geoCountry";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -54,6 +56,8 @@ const Profile = () => {
   const [countryInput, setCountryInput] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
   const [detectingCountry, setDetectingCountry] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [regeneratingAvatar, setRegeneratingAvatar] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) navigate("/login", { state: { from: location.pathname + location.search, reason: "profile" } });
@@ -62,7 +66,7 @@ const Profile = () => {
   // Auto-create profile on first login: funny name + geo-detected country
   useEffect(() => {
     if (!user || myProfile === undefined) return;
-    if (myProfile && myProfile.display_name && myProfile.country) return;
+    if (myProfile && myProfile.display_name && myProfile.country && myProfile.avatar_url) return;
 
     const init = async () => {
       const display_name = myProfile?.display_name || generateFunnyName();
@@ -70,8 +74,10 @@ const Profile = () => {
       if (!country) {
         country = await detectCountry();
       }
+      const avatar_url =
+        myProfile?.avatar_url || generatePixelAvatarDataUrl(display_name, 128);
       await supabase.from("user_profiles").upsert(
-        { user_id: user.id, display_name, country },
+        { user_id: user.id, display_name, country, avatar_url },
         { onConflict: "user_id" }
       );
       queryClient.invalidateQueries({ queryKey: ["my-profile"] });
@@ -163,6 +169,58 @@ const Profile = () => {
     }
   };
 
+  const handleRegenerateAvatar = async () => {
+    if (!user) return;
+    setRegeneratingAvatar(true);
+    try {
+      const seed = nameInput.trim() || myProfile?.display_name || "anon";
+      const avatar_url = generateRandomPixelAvatarDataUrl(seed, 128);
+      const { error } = await supabase
+        .from("user_profiles")
+        .upsert({ user_id: user.id, avatar_url }, { onConflict: "user_id" });
+      if (error) throw error;
+      queryClient.invalidateQueries({ queryKey: ["my-profile"] });
+      toast({ title: t("profile.avatar_regenerated") });
+    } catch {
+      toast({ title: t("profile.avatar_error"), variant: "destructive" });
+    } finally {
+      setRegeneratingAvatar(false);
+    }
+  };
+
+  const handleUploadAvatar = async (file: File) => {
+    if (!user) return;
+    if (!file.type.startsWith("image/")) {
+      toast({ title: t("profile.avatar_invalid"), variant: "destructive" });
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast({ title: t("profile.avatar_too_large"), variant: "destructive" });
+      return;
+    }
+    setUploadingAvatar(true);
+    try {
+      const ext = (file.name.split(".").pop() || "png").toLowerCase();
+      const path = `${user.id}/avatar-${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from("avatars")
+        .upload(path, file, { upsert: true, contentType: file.type });
+      if (upErr) throw upErr;
+      const { data: pub } = supabase.storage.from("avatars").getPublicUrl(path);
+      const avatar_url = pub.publicUrl;
+      const { error } = await supabase
+        .from("user_profiles")
+        .upsert({ user_id: user.id, avatar_url }, { onConflict: "user_id" });
+      if (error) throw error;
+      queryClient.invalidateQueries({ queryKey: ["my-profile"] });
+      toast({ title: t("profile.avatar_updated") });
+    } catch {
+      toast({ title: t("profile.avatar_error"), variant: "destructive" });
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -189,13 +247,54 @@ const Profile = () => {
             <div className="rounded-xl border border-border p-4">
               <h2 className="font-semibold text-foreground mb-3">{t("profile.account")}</h2>
               <div className="flex items-center gap-3 mb-3">
-                {meta?.avatar_url && (
-                  <img src={meta.avatar_url} alt="" className="w-12 h-12 rounded-full" />
-                )}
-                <div>
-                  <p className="font-medium text-foreground">{meta?.full_name || meta?.name || "—"}</p>
-                  <p className="text-sm text-muted-foreground">{user.email}</p>
+                <UserAvatar
+                  seed={myProfile?.display_name || meta?.full_name || meta?.name}
+                  src={myProfile?.avatar_url}
+                  className="w-16 h-16 rounded-lg"
+                  alt=""
+                />
+                <div className="min-w-0">
+                  <p className="font-medium text-foreground truncate">
+                    {myProfile?.display_name || meta?.full_name || meta?.name || "—"}
+                  </p>
+                  <p className="text-sm text-muted-foreground truncate">{user.email}</p>
                 </div>
+              </div>
+              <div className="flex flex-wrap gap-2 mb-3">
+                <label className="inline-flex">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) handleUploadAvatar(f);
+                      e.target.value = "";
+                    }}
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="rounded-lg gap-1.5 cursor-pointer"
+                    asChild
+                    disabled={uploadingAvatar}
+                  >
+                    <span>
+                      <Upload className="w-3.5 h-3.5" />
+                      {uploadingAvatar ? "..." : t("profile.avatar_upload")}
+                    </span>
+                  </Button>
+                </label>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-lg gap-1.5"
+                  onClick={handleRegenerateAvatar}
+                  disabled={regeneratingAvatar}
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  {regeneratingAvatar ? "..." : t("profile.avatar_regenerate")}
+                </Button>
               </div>
               <Button
                 variant="outline"
