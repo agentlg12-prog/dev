@@ -59,8 +59,25 @@ const HeroSection = () => {
         data-section="token-banner"
         className="relative w-fit max-w-full mx-auto mt-8 scroll-mt-24 rounded-xl border border-primary/30 bg-card shadow-lg px-3 py-2 sm:p-4 flex flex-row items-center gap-2 sm:gap-3 text-left"
       >
-        <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
-          <img src={tokenIcon} alt="Token" width={20} height={20} className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
+        <div className="relative w-7 h-7 sm:w-10 sm:h-10 shrink-0">
+          {/* Pulsing ring */}
+          <span
+            aria-hidden
+            className="absolute inset-0 rounded-full ring-2 ring-primary/60 animate-ping"
+          />
+          <span
+            aria-hidden
+            className="absolute inset-0 rounded-full ring-2 ring-primary/40"
+          />
+          <div className="relative w-full h-full rounded-full bg-primary/20 flex items-center justify-center">
+            <img
+              src={tokenIcon}
+              alt="Token"
+              width={20}
+              height={20}
+              className="w-3.5 h-3.5 sm:w-5 sm:h-5"
+            />
+          </div>
         </div>
         <p className="text-xs sm:text-sm font-semibold text-foreground sm:whitespace-nowrap text-left whitespace-pre-line">
           {t("hero.token_text")}
