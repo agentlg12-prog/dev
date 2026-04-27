@@ -108,7 +108,7 @@ export default {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "token-pulse": "token-pulse 1.4s ease-in-out infinite",
-        "token-radar": "token-radar 1.8s ease-out infinite",
+        "token-radar": "token-radar 2.16s ease-out infinite",
       },
     },
   },
