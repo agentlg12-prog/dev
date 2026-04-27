@@ -70,6 +70,8 @@ export type Database = {
       }
       claims: {
         Row: {
+          cancellation_reason: string | null
+          cancelled_by: string | null
           claimer_id: string
           created_at: string
           expires_at: string
@@ -79,6 +81,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          cancellation_reason?: string | null
+          cancelled_by?: string | null
           claimer_id: string
           created_at?: string
           expires_at?: string
@@ -88,6 +92,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          cancellation_reason?: string | null
+          cancelled_by?: string | null
           claimer_id?: string
           created_at?: string
           expires_at?: string
@@ -424,6 +430,16 @@ export type Database = {
       get_queue_position: {
         Args: { p_item_id: string; p_user_id: string }
         Returns: number
+      }
+      get_user_reliability: {
+        Args: { p_user_id: string }
+        Returns: {
+          claimer_completed: number
+          claimer_failed: number
+          published_count: number
+          publisher_completed: number
+          publisher_failed: number
+        }[]
       }
       has_active_subscription: {
         Args: { check_env?: string; user_uuid: string }
