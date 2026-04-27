@@ -60,10 +60,15 @@ const HeroSection = () => {
         className="relative w-fit max-w-full mx-auto mt-8 scroll-mt-24 rounded-xl border border-primary/30 bg-card shadow-lg px-3 py-2 sm:p-4 flex flex-row items-center gap-2 sm:gap-3 text-left"
       >
         <div className="relative w-7 h-7 sm:w-10 sm:h-10 shrink-0">
-          {/* Pulsing halo, no border */}
+          {/* Radar waves expanding from the token */}
           <span
             aria-hidden
-            className="absolute inset-0 rounded-full bg-primary animate-token-pulse"
+            className="absolute inset-0 rounded-full bg-primary/60 animate-token-radar"
+          />
+          <span
+            aria-hidden
+            className="absolute inset-0 rounded-full bg-primary/60 animate-token-radar"
+            style={{ animationDelay: "0.9s" }}
           />
           <div className="relative w-full h-full rounded-full bg-primary/20 flex items-center justify-center">
             <img
