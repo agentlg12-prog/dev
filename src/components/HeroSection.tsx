@@ -68,7 +68,7 @@ const HeroSection = () => {
           <span
             aria-hidden
             className="absolute inset-0 rounded-full bg-primary/60 animate-token-radar"
-            style={{ animationDelay: "1.08s" }}
+            style={{ animationDelay: "1.2s" }}
           />
           <div className="relative w-full h-full rounded-full bg-primary/20 flex items-center justify-center">
             <img
