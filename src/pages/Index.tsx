@@ -118,9 +118,9 @@ const Index = () => {
   }, [location.state]);
 
   return (
-    <div className="min-h-screen w-full bg-background">
+    <div className="min-h-screen bg-background">
       <Header />
-      <main className="max-w-6xl mx-auto w-full">
+      <main className="max-w-6xl mx-auto">
         <HeroSection />
 
         <section data-section="items" className="px-4 sm:px-6 pb-12 sm:pb-16">

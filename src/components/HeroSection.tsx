@@ -11,7 +11,7 @@ const HeroSection = () => {
   const navigate = useNavigate();
 
   return (
-    <section className="relative w-full max-w-full overflow-hidden sm:py-20 text-center px-4 py-[32px]">
+    <section className="relative overflow-hidden sm:py-20 text-center px-4 py-[32px]">
       {/* Scrolling pixel-art background */}
       <div
         aria-hidden
@@ -40,7 +40,7 @@ const HeroSection = () => {
         {t("hero.subtitle")}
       </p>
 
-      <div className="relative flex flex-col sm:flex-row gap-4 justify-center items-stretch sm:items-center w-full max-w-md sm:max-w-none mx-auto">
+      <div className="relative flex flex-col sm:flex-row gap-4 justify-center">
         <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5 shadow-lg backdrop-blur-sm bg-primary/85 hover:bg-primary/95" onClick={() => scrollToSection("token-banner", { offset: 20 })}>
           {t("hero.cta1")}
         </Button>
@@ -57,10 +57,9 @@ const HeroSection = () => {
       {/* Token info banner */}
       <div
         data-section="token-banner"
-        className="relative w-full max-w-sm sm:w-fit sm:max-w-full mx-auto mt-8 scroll-mt-24 rounded-xl border border-primary/30 bg-card shadow-lg px-3 py-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-3 text-left"
+        className="relative w-fit max-w-full mx-auto mt-8 scroll-mt-24 rounded-xl border border-primary/30 bg-card shadow-lg px-3 py-2 sm:p-4 flex flex-row items-center gap-2 sm:gap-3 text-left"
       >
-        <div className="flex flex-row items-center gap-2 sm:gap-3 min-w-0">
-          <div className="relative w-8 h-8 sm:w-10 sm:h-10 shrink-0">
+        <div className="relative w-7 h-7 sm:w-10 sm:h-10 shrink-0">
           {/* Radar waves expanding from the token */}
           <span
             aria-hidden
@@ -77,18 +76,17 @@ const HeroSection = () => {
               alt="Token"
               width={20}
               height={20}
-              className="w-4 h-4 sm:w-5 sm:h-5"
+              className="w-3.5 h-3.5 sm:w-5 sm:h-5"
             />
           </div>
-          </div>
-          <p className="text-xs sm:text-sm font-semibold text-foreground sm:whitespace-nowrap text-left min-w-0 flex-1">
-            {t("hero.token_text")}
-          </p>
         </div>
+        <p className="text-xs sm:text-sm font-semibold text-foreground sm:whitespace-nowrap text-left whitespace-pre-line">
+          {t("hero.token_text")}
+        </p>
         <Button
           variant="hero"
           size="sm"
-          className="rounded-lg w-full sm:w-auto shrink-0 h-9 sm:h-8 px-3 text-xs shadow-md"
+          className="rounded-lg shrink-0 h-7 sm:h-8 px-2.5 sm:px-3 text-xs shadow-md"
           onClick={() => navigate("/tokens")}
         >
           {t("hero.buy_now")}

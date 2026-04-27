@@ -88,24 +88,6 @@
   }
 }
 
-/* Mobile browser robustness — keep html scrollable on iOS Safari */
-@layer base {
-  html {
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-  }
-  body {
-    width: 100%;
-    overflow-x: clip; /* prevents horizontal scroll without breaking vertical scroll */
-    min-height: 100vh;
-    min-height: 100dvh;
-  }
-  img, video, svg, canvas {
-    max-width: 100%;
-    height: auto;
-  }
-}
-
 @keyframes hero-bg-scroll {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
