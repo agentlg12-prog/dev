@@ -266,6 +266,57 @@ export type Database = {
           },
         ]
       }
+      moderation_decisions: {
+        Row: {
+          allowed: boolean
+          category: string | null
+          created_at: string
+          degraded: boolean
+          description: string | null
+          id: string
+          image_count: number
+          item_category: string | null
+          item_id: string | null
+          latency_ms: number | null
+          model: string | null
+          reason: string | null
+          title: string | null
+          user_id: string
+        }
+        Insert: {
+          allowed: boolean
+          category?: string | null
+          created_at?: string
+          degraded?: boolean
+          description?: string | null
+          id?: string
+          image_count?: number
+          item_category?: string | null
+          item_id?: string | null
+          latency_ms?: number | null
+          model?: string | null
+          reason?: string | null
+          title?: string | null
+          user_id: string
+        }
+        Update: {
+          allowed?: boolean
+          category?: string | null
+          created_at?: string
+          degraded?: boolean
+          description?: string | null
+          id?: string
+          image_count?: number
+          item_category?: string | null
+          item_id?: string | null
+          latency_ms?: number | null
+          model?: string | null
+          reason?: string | null
+          title?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           actor_id: string | null
