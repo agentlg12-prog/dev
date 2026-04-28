@@ -281,6 +281,52 @@ const PublishItem = () => {
 
     setSubmitting(true);
     try {
+      // ----- Content moderation: check title/description + images BEFORE uploading -----
+      try {
+        const imagesForModeration: string[] = [];
+        // New files → compact data URLs (already downscaled JPEG)
+        for (const f of imageFiles.slice(0, 6)) {
+          try {
+            const dataUrl = await fileToCompactDataUrl(f);
+            imagesForModeration.push(dataUrl);
+          } catch {
+            // ignore unreadable file for moderation
+          }
+        }
+        // Existing already-uploaded URLs (edit mode) — pass as-is, Gemini fetches them
+        for (const url of existingUrls.slice(0, 6 - imagesForModeration.length)) {
+          if (typeof url === "string" && /^https?:\/\//.test(url)) {
+            imagesForModeration.push(url);
+          }
+        }
+
+        const { data: modData, error: modError } = await supabase.functions.invoke(
+          "moderate-item",
+          {
+            body: {
+              title: title.trim(),
+              description: description.trim(),
+              category,
+              images: imagesForModeration,
+            },
+          }
+        );
+        if (modError) {
+          // Network / function error — fail open but log
+          console.warn("Moderation call failed, allowing publish", modError);
+        } else if (modData && modData.allowed === false) {
+          const reason =
+            (modData.reason && String(modData.reason).trim()) ||
+            "Il contenuto non rispetta le regole della community.";
+          toast.error(reason, { duration: 6000 });
+          setSubmitting(false);
+          return;
+        }
+      } catch (modErr) {
+        // Don't block publishing on moderation infra failure
+        console.warn("Moderation skipped due to error", modErr);
+      }
+
       const uploadedUrls: string[] = [];
       for (const file of imageFiles) {
         const ext = file.name.split(".").pop();
