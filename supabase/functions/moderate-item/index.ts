@@ -1,5 +1,8 @@
 // Edge function: moderate item content (text + images) before publishing.
 // Uses Lovable AI Gateway (Gemini multimodal) to detect inappropriate or illegal content.
+// Persists every decision to public.moderation_decisions and returns its id.
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -78,9 +81,74 @@ Deno.serve(async (req) => {
     const category = (body.category || "").toString().slice(0, 50);
     const images = Array.isArray(body.images) ? body.images.slice(0, 6) : [];
 
+    // Identify the caller from the JWT (verify_jwt is true by default in Lovable functions
+    // for new functions; if disabled, we still try to extract a user via the anon client).
+    const authHeader = req.headers.get("Authorization") || "";
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseAnon = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const supabaseService = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    let userId: string | null = null;
+    try {
+      const userClient = createClient(supabaseUrl, supabaseAnon, {
+        global: { headers: { Authorization: authHeader } },
+      });
+      const { data: userData } = await userClient.auth.getUser();
+      userId = userData.user?.id ?? null;
+    } catch (_) {
+      // ignore — userId stays null
+    }
+    const adminClient = createClient(supabaseUrl, supabaseService, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    const logDecision = async (
+      result: ModerationResult & { degraded?: boolean },
+      latencyMs: number,
+      modelUsed: string | null,
+    ): Promise<string | null> => {
+      try {
+        const { data, error } = await adminClient
+          .from("moderation_decisions")
+          .insert({
+            user_id: userId,
+            allowed: result.allowed,
+            category: result.category ?? null,
+            reason: result.reason ?? null,
+            title: title || null,
+            description: description || null,
+            item_category: category || null,
+            image_count: images.length,
+            model: modelUsed,
+            degraded: !!result.degraded,
+            latency_ms: latencyMs,
+          })
+          .select("id")
+          .single();
+        if (error) {
+          console.error("Failed to persist moderation decision", error);
+          return null;
+        }
+        return data?.id ?? null;
+      } catch (e) {
+        console.error("Exception persisting moderation decision", e);
+        return null;
+      }
+    };
+
+    const startedAt = Date.now();
+    const MODEL = "google/gemini-2.5-flash";
+
     if (!title.trim() && images.length === 0) {
+      const result: ModerationResult & { degraded?: boolean } = {
+        allowed: true,
+        category: "ok",
+      };
+      const decisionId = userId
+        ? await logDecision(result, Date.now() - startedAt, null)
+        : null;
+      console.log("[moderate-item] empty payload", { userId, decisionId });
       return new Response(
-        JSON.stringify({ allowed: true } satisfies ModerationResult),
+        JSON.stringify({ ...result, decision_id: decisionId }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -104,7 +172,7 @@ Inspect the ${images.length} attached image(s) and the text. Decide allow/reject
     }
 
     const aiBody = {
-      model: "google/gemini-2.5-flash",
+      model: MODEL,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: userContent },
@@ -159,14 +227,20 @@ Inspect the ${images.length} attached image(s) and the text. Decide allow/reject
     const aiRes = await callGateway(aiBody);
 
     if (aiRes.status === 429) {
+      const result = { allowed: true, category: "ok" as const, degraded: true };
+      const decisionId = userId ? await logDecision(result, Date.now() - startedAt, MODEL) : null;
+      console.warn("[moderate-item] rate limited", { userId, decisionId });
       return new Response(
-        JSON.stringify({ error: "rate_limited", message: "Troppe richieste, riprova tra poco." }),
+        JSON.stringify({ error: "rate_limited", message: "Troppe richieste, riprova tra poco.", decision_id: decisionId }),
         { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
     if (aiRes.status === 402) {
+      const result = { allowed: true, category: "ok" as const, degraded: true };
+      const decisionId = userId ? await logDecision(result, Date.now() - startedAt, MODEL) : null;
+      console.warn("[moderate-item] payment required", { userId, decisionId });
       return new Response(
-        JSON.stringify({ error: "payment_required", message: "Servizio di moderazione non disponibile. Riprova più tardi." }),
+        JSON.stringify({ error: "payment_required", message: "Servizio di moderazione non disponibile. Riprova più tardi.", decision_id: decisionId }),
         { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -174,8 +248,14 @@ Inspect the ${images.length} attached image(s) and the text. Decide allow/reject
       const text = await aiRes.text();
       console.error("AI gateway error", aiRes.status, text);
       // Fail open with a soft warning rather than blocking legitimate posts on infra failure.
+      const result: ModerationResult & { degraded?: boolean } = {
+        allowed: true,
+        category: "ok",
+        degraded: true,
+      };
+      const decisionId = userId ? await logDecision(result, Date.now() - startedAt, MODEL) : null;
       return new Response(
-        JSON.stringify({ allowed: true, category: "ok", degraded: true } satisfies ModerationResult & { degraded: true }),
+        JSON.stringify({ ...result, decision_id: decisionId }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -192,7 +272,18 @@ Inspect the ${images.length} attached image(s) and the text. Decide allow/reject
       }
     }
 
-    return new Response(JSON.stringify(parsed), {
+    const latencyMs = Date.now() - startedAt;
+    const decisionId = userId ? await logDecision(parsed, latencyMs, MODEL) : null;
+    console.log("[moderate-item] decision", {
+      userId,
+      decisionId,
+      allowed: parsed.allowed,
+      category: parsed.category,
+      images: images.length,
+      latencyMs,
+    });
+
+    return new Response(JSON.stringify({ ...parsed, decision_id: decisionId }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
@@ -200,7 +291,7 @@ Inspect the ${images.length} attached image(s) and the text. Decide allow/reject
     const message = err instanceof Error ? err.message : "Unknown error";
     // Fail open to avoid blocking users on infra problems.
     return new Response(
-      JSON.stringify({ allowed: true, category: "ok", degraded: true, error: message }),
+      JSON.stringify({ allowed: true, category: "ok", degraded: true, error: message, decision_id: null }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
