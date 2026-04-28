@@ -280,6 +280,7 @@ const PublishItem = () => {
     }
 
     setSubmitting(true);
+    let moderationDecisionId: string | null = null;
     try {
       // ----- Content moderation: check title/description + images BEFORE uploading -----
       try {
@@ -315,12 +316,27 @@ const PublishItem = () => {
           // Network / function error — fail open but log
           console.warn("Moderation call failed, allowing publish", modError);
         } else if (modData && modData.allowed === false) {
+          moderationDecisionId = modData.decision_id ?? null;
           const reason =
             (modData.reason && String(modData.reason).trim()) ||
             "Il contenuto non rispetta le regole della community.";
-          toast.error(reason, { duration: 6000 });
+          const suffix = moderationDecisionId
+            ? ` (rif. ${moderationDecisionId.slice(0, 8)})`
+            : "";
+          toast.error(reason + suffix, { duration: 7000 });
+          console.warn("[publish] blocked by moderation", {
+            decisionId: moderationDecisionId,
+            category: modData.category,
+          });
           setSubmitting(false);
           return;
+        } else if (modData) {
+          moderationDecisionId = modData.decision_id ?? null;
+          if (modData.degraded) {
+            console.warn("[publish] moderation degraded — allowed by default", {
+              decisionId: moderationDecisionId,
+            });
+          }
         }
       } catch (modErr) {
         // Don't block publishing on moderation infra failure
@@ -369,13 +385,27 @@ const PublishItem = () => {
           .eq("id", editId)
           .eq("user_id", user.id);
         if (error) throw error;
+        if (moderationDecisionId) {
+          await supabase
+            .from("moderation_decisions")
+            .update({ item_id: editId })
+            .eq("id", moderationDecisionId)
+            .is("item_id", null);
+        }
         toast.success(t("publish.updated"));
       } else {
-        const { error } = await supabase.from("items").insert({
+        const { data: inserted, error } = await supabase.from("items").insert({
           user_id: user.id,
           ...itemData,
-        });
+        }).select("id").single();
         if (error) throw error;
+        if (moderationDecisionId && inserted?.id) {
+          await supabase
+            .from("moderation_decisions")
+            .update({ item_id: inserted.id })
+            .eq("id", moderationDecisionId)
+            .is("item_id", null);
+        }
         toast.success(t("publish.success"));
       }
 
