@@ -29,6 +29,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "@/hooks/use-toast";
 import { containsContactInfo } from "@/lib/contactFilter";
+import { containsInappropriateContent } from "@/lib/inappropriateFilter";
 import tokenIcon from "@/assets/logo.png";
 import { useState, useRef, useEffect } from "react";
 import type { Item } from "@/hooks/useItems";
@@ -141,6 +142,13 @@ const ItemDetail = () => {
 
   const handleSendChat = () => {
     if (!chatInput.trim()) return;
+    if (containsInappropriateContent(chatInput)) {
+      toast({
+        title: t("item.inappropriate_blocked"),
+        variant: "destructive",
+      });
+      return;
+    }
     activeChat.sendMessage({ content: chatInput.trim(), itemId: item.id });
     setChatInput("");
   };
@@ -154,6 +162,13 @@ const ItemDetail = () => {
     if (containsContactInfo(questionInput)) {
       toast({
         title: t("item.contact_blocked"),
+        variant: "destructive",
+      });
+      return;
+    }
+    if (containsInappropriateContent(questionInput)) {
+      toast({
+        title: t("item.inappropriate_blocked"),
         variant: "destructive",
       });
       return;
@@ -666,6 +681,13 @@ const ItemDetail = () => {
                               if (containsContactInfo(answer)) {
                                 toast({
                                   title: t("item.contact_blocked"),
+                                  variant: "destructive",
+                                });
+                                return;
+                              }
+                              if (containsInappropriateContent(answer)) {
+                                toast({
+                                  title: t("item.inappropriate_blocked"),
                                   variant: "destructive",
                                 });
                                 return;
