@@ -685,6 +685,13 @@ const ItemDetail = () => {
                                 });
                                 return;
                               }
+                              if (containsInappropriateContent(answer)) {
+                                toast({
+                                  title: t("item.inappropriate_blocked"),
+                                  variant: "destructive",
+                                });
+                                return;
+                              }
                               answerQuestion({ questionId: q.id, answer });
                               setAnswerInputs((p) => ({ ...p, [q.id]: "" }));
                             }
