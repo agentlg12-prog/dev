@@ -111,6 +111,43 @@ const ItemDetail = () => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [activeChat.messages]);
 
+  // Logs a blocked message to the backend and shows a toast with an "Appeal" action.
+  const notifyBlocked = async (input: {
+    surface: "public_question" | "public_answer" | "private_chat";
+    kind: "contact" | "inappropriate";
+    reason: string;
+    content: string;
+    itemId?: string | null;
+    claimId?: string | null;
+  }) => {
+    let decisionId: string | null = null;
+    try {
+      const { data } = await supabase.functions.invoke("log-message-moderation", {
+        body: {
+          surface: input.surface,
+          filter_kind: input.kind,
+          reason: input.reason,
+          content: input.content,
+          item_id: input.itemId ?? null,
+          claim_id: input.claimId ?? null,
+        },
+      });
+      decisionId = (data as { decision_id?: string } | null)?.decision_id ?? null;
+    } catch (e) {
+      console.warn("log-message-moderation failed", e);
+    }
+    sonner.error(input.reason, {
+      duration: 8000,
+      description: decisionId ? `Rif. ${decisionId.slice(0, 8)}` : undefined,
+      action: decisionId
+        ? {
+            label: "Richiedi riesame",
+            onClick: () => openAppeal({ decisionId: decisionId!, kind: "message", reason: input.reason }),
+          }
+        : undefined,
+    });
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
