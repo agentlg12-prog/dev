@@ -224,6 +224,42 @@ export type Database = {
         }
         Relationships: []
       }
+      message_moderation_decisions: {
+        Row: {
+          claim_id: string | null
+          content_snippet: string | null
+          created_at: string
+          filter_kind: string
+          id: string
+          item_id: string | null
+          reason: string | null
+          surface: string
+          user_id: string
+        }
+        Insert: {
+          claim_id?: string | null
+          content_snippet?: string | null
+          created_at?: string
+          filter_kind: string
+          id?: string
+          item_id?: string | null
+          reason?: string | null
+          surface: string
+          user_id: string
+        }
+        Update: {
+          claim_id?: string | null
+          content_snippet?: string | null
+          created_at?: string
+          filter_kind?: string
+          id?: string
+          item_id?: string | null
+          reason?: string | null
+          surface?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           claim_id: string
@@ -265,6 +301,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      moderation_appeals: {
+        Row: {
+          created_at: string
+          decision_id: string
+          decision_kind: string
+          id: string
+          reviewed_at: string | null
+          reviewer_id: string | null
+          reviewer_note: string | null
+          status: string
+          updated_at: string
+          user_id: string
+          user_message: string
+        }
+        Insert: {
+          created_at?: string
+          decision_id: string
+          decision_kind: string
+          id?: string
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          reviewer_note?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+          user_message: string
+        }
+        Update: {
+          created_at?: string
+          decision_id?: string
+          decision_kind?: string
+          id?: string
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          reviewer_note?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+          user_message?: string
+        }
+        Relationships: []
       }
       moderation_decisions: {
         Row: {
@@ -437,6 +515,27 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_tokens: {
         Row: {
           balance: number
@@ -496,10 +595,17 @@ export type Database = {
         Args: { check_env?: string; user_uuid: string }
         Returns: boolean
       }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       promote_next_claim: { Args: { p_item_id: string }; Returns: string }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -626,6 +732,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const
