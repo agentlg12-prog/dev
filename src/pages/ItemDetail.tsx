@@ -732,16 +732,22 @@ const ItemDetail = () => {
                             const answer = answerInputs[q.id]?.trim();
                             if (answer) {
                               if (containsContactInfo(answer)) {
-                                toast({
-                                  title: t("item.contact_blocked"),
-                                  variant: "destructive",
+                                void notifyBlocked({
+                                  surface: "public_answer",
+                                  kind: "contact",
+                                  reason: t("item.contact_blocked"),
+                                  content: answer,
+                                  itemId: item.id,
                                 });
                                 return;
                               }
                               if (containsInappropriateContent(answer)) {
-                                toast({
-                                  title: t("item.inappropriate_blocked"),
-                                  variant: "destructive",
+                                void notifyBlocked({
+                                  surface: "public_answer",
+                                  kind: "inappropriate",
+                                  reason: t("item.inappropriate_blocked"),
+                                  content: answer,
+                                  itemId: item.id,
                                 });
                                 return;
                               }
