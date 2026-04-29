@@ -28,6 +28,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "@/hooks/use-toast";
+import { containsContactInfo } from "@/lib/contactFilter";
 import tokenIcon from "@/assets/logo.png";
 import { useState, useRef, useEffect } from "react";
 import type { Item } from "@/hooks/useItems";
@@ -148,6 +149,13 @@ const ItemDetail = () => {
     if (!questionInput.trim()) return;
     if (!user) {
       navigate("/login", { state: { from: window.location.pathname + window.location.search, reason: "question" } });
+      return;
+    }
+    if (containsContactInfo(questionInput)) {
+      toast({
+        title: t("item.contact_blocked"),
+        variant: "destructive",
+      });
       return;
     }
     askQuestion(questionInput.trim());
@@ -655,6 +663,13 @@ const ItemDetail = () => {
                           onClick={() => {
                             const answer = answerInputs[q.id]?.trim();
                             if (answer) {
+                              if (containsContactInfo(answer)) {
+                                toast({
+                                  title: t("item.contact_blocked"),
+                                  variant: "destructive",
+                                });
+                                return;
+                              }
                               answerQuestion({ questionId: q.id, answer });
                               setAnswerInputs((p) => ({ ...p, [q.id]: "" }));
                             }
