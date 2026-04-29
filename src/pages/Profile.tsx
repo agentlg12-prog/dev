@@ -365,6 +365,23 @@ const Profile = () => {
               </div>
             )}
 
+            {/* Appeals shortcut */}
+            <button
+              onClick={() => navigate("/appeals")}
+              className="w-full rounded-xl border border-border p-4 flex items-center justify-between gap-3 text-left hover:bg-accent/40 transition-colors"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                  <span className="text-primary text-lg">🛡️</span>
+                </div>
+                <div className="min-w-0">
+                  <p className="font-semibold text-foreground">Appelli moderazione</p>
+                  <p className="text-xs text-muted-foreground truncate">Richiedi un riesame di pubblicazioni o messaggi bloccati</p>
+                </div>
+              </div>
+              <span className="text-muted-foreground text-sm shrink-0">›</span>
+            </button>
+
             {/* Leaderboard profile */}
             <div className="rounded-xl border border-border p-4 space-y-3">
               <h2 className="font-semibold text-foreground flex items-center gap-2">
