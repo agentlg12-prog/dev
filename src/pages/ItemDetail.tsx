@@ -663,6 +663,13 @@ const ItemDetail = () => {
                           onClick={() => {
                             const answer = answerInputs[q.id]?.trim();
                             if (answer) {
+                              if (containsContactInfo(answer)) {
+                                toast({
+                                  title: t("item.contact_blocked"),
+                                  variant: "destructive",
+                                });
+                                return;
+                              }
                               answerQuestion({ questionId: q.id, answer });
                               setAnswerInputs((p) => ({ ...p, [q.id]: "" }));
                             }
