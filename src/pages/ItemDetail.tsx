@@ -181,10 +181,6 @@ const ItemDetail = () => {
 
   const handleSendChat = () => {
     if (!chatInput.trim()) return;
-    if (containsContactInfo(chatInput)) {
-      // Even private chat: contact info exchange is allowed in private — but we still moderate inappropriate content.
-      // (Contact filter intentionally NOT applied in private chat per product rules.)
-    }
     if (containsInappropriateContent(chatInput)) {
       void notifyBlocked({
         surface: "private_chat",
