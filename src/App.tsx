@@ -18,6 +18,9 @@ import Profile from "./pages/Profile.tsx";
 import PublicProfile from "./pages/PublicProfile.tsx";
 import Leaderboard from "./pages/Leaderboard.tsx";
 import Premium from "./pages/Premium.tsx";
+import Appeals from "./pages/Appeals.tsx";
+import AdminAppeals from "./pages/AdminAppeals.tsx";
+import AppealDialog from "./components/AppealDialog";
 
 const queryClient = new QueryClient();
 
@@ -29,6 +32,7 @@ const App = () => (
         <TooltipProvider>
           <Toaster />
           <Sonner />
+          <AppealDialog />
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Index />} />
@@ -42,6 +46,8 @@ const App = () => (
               <Route path="/u/:userId" element={<PublicProfile />} />
               <Route path="/leaderboard" element={<Leaderboard />} />
               <Route path="/premium" element={<Premium />} />
+              <Route path="/appeals" element={<Appeals />} />
+              <Route path="/admin/appeals" element={<AdminAppeals />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />

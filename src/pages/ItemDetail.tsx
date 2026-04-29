@@ -28,8 +28,10 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "@/hooks/use-toast";
+import { toast as sonner } from "sonner";
 import { containsContactInfo } from "@/lib/contactFilter";
 import { containsInappropriateContent } from "@/lib/inappropriateFilter";
+import { openAppeal } from "@/lib/appeal";
 import tokenIcon from "@/assets/logo.png";
 import { useState, useRef, useEffect } from "react";
 import type { Item } from "@/hooks/useItems";
@@ -109,6 +111,43 @@ const ItemDetail = () => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [activeChat.messages]);
 
+  // Logs a blocked message to the backend and shows a toast with an "Appeal" action.
+  const notifyBlocked = async (input: {
+    surface: "public_question" | "public_answer" | "private_chat";
+    kind: "contact" | "inappropriate";
+    reason: string;
+    content: string;
+    itemId?: string | null;
+    claimId?: string | null;
+  }) => {
+    let decisionId: string | null = null;
+    try {
+      const { data } = await supabase.functions.invoke("log-message-moderation", {
+        body: {
+          surface: input.surface,
+          filter_kind: input.kind,
+          reason: input.reason,
+          content: input.content,
+          item_id: input.itemId ?? null,
+          claim_id: input.claimId ?? null,
+        },
+      });
+      decisionId = (data as { decision_id?: string } | null)?.decision_id ?? null;
+    } catch (e) {
+      console.warn("log-message-moderation failed", e);
+    }
+    sonner.error(input.reason, {
+      duration: 8000,
+      description: decisionId ? `Rif. ${decisionId.slice(0, 8)}` : undefined,
+      action: decisionId
+        ? {
+            label: "Richiedi riesame",
+            onClick: () => openAppeal({ decisionId: decisionId!, kind: "message", reason: input.reason }),
+          }
+        : undefined,
+    });
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
@@ -143,9 +182,13 @@ const ItemDetail = () => {
   const handleSendChat = () => {
     if (!chatInput.trim()) return;
     if (containsInappropriateContent(chatInput)) {
-      toast({
-        title: t("item.inappropriate_blocked"),
-        variant: "destructive",
+      void notifyBlocked({
+        surface: "private_chat",
+        kind: "inappropriate",
+        reason: t("item.inappropriate_blocked"),
+        content: chatInput,
+        itemId: item.id,
+        claimId: (isOwner ? ownerClaimId : userClaim?.id) ?? null,
       });
       return;
     }
@@ -160,16 +203,22 @@ const ItemDetail = () => {
       return;
     }
     if (containsContactInfo(questionInput)) {
-      toast({
-        title: t("item.contact_blocked"),
-        variant: "destructive",
+      void notifyBlocked({
+        surface: "public_question",
+        kind: "contact",
+        reason: t("item.contact_blocked"),
+        content: questionInput,
+        itemId: item.id,
       });
       return;
     }
     if (containsInappropriateContent(questionInput)) {
-      toast({
-        title: t("item.inappropriate_blocked"),
-        variant: "destructive",
+      void notifyBlocked({
+        surface: "public_question",
+        kind: "inappropriate",
+        reason: t("item.inappropriate_blocked"),
+        content: questionInput,
+        itemId: item.id,
       });
       return;
     }
@@ -679,16 +728,22 @@ const ItemDetail = () => {
                             const answer = answerInputs[q.id]?.trim();
                             if (answer) {
                               if (containsContactInfo(answer)) {
-                                toast({
-                                  title: t("item.contact_blocked"),
-                                  variant: "destructive",
+                                void notifyBlocked({
+                                  surface: "public_answer",
+                                  kind: "contact",
+                                  reason: t("item.contact_blocked"),
+                                  content: answer,
+                                  itemId: item.id,
                                 });
                                 return;
                               }
                               if (containsInappropriateContent(answer)) {
-                                toast({
-                                  title: t("item.inappropriate_blocked"),
-                                  variant: "destructive",
+                                void notifyBlocked({
+                                  surface: "public_answer",
+                                  kind: "inappropriate",
+                                  reason: t("item.inappropriate_blocked"),
+                                  content: answer,
+                                  itemId: item.id,
                                 });
                                 return;
                               }

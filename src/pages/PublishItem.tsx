@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Camera, ImagePlus, Loader2, Trophy, MapPin, LocateFixed } from "lucide-react";
 import { toast } from "sonner";
+import { openAppeal } from "@/lib/appeal";
 import Header from "@/components/Header";
 import AddressAutocomplete, { type AddressSuggestion } from "@/components/AddressAutocomplete";
 
@@ -320,10 +321,17 @@ const PublishItem = () => {
           const reason =
             (modData.reason && String(modData.reason).trim()) ||
             "Il contenuto non rispetta le regole della community.";
-          const suffix = moderationDecisionId
-            ? ` (rif. ${moderationDecisionId.slice(0, 8)})`
-            : "";
-          toast.error(reason + suffix, { duration: 7000 });
+          toast.error(reason, {
+            duration: 9000,
+            description: moderationDecisionId ? `Rif. ${moderationDecisionId.slice(0, 8)}` : undefined,
+            action: moderationDecisionId
+              ? {
+                  label: "Richiedi riesame",
+                  onClick: () =>
+                    openAppeal({ decisionId: moderationDecisionId!, kind: "item", reason }),
+                }
+              : undefined,
+          });
           console.warn("[publish] blocked by moderation", {
             decisionId: moderationDecisionId,
             category: modData.category,
