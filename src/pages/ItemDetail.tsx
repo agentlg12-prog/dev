@@ -28,8 +28,10 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "@/hooks/use-toast";
+import { toast as sonner } from "sonner";
 import { containsContactInfo } from "@/lib/contactFilter";
 import { containsInappropriateContent } from "@/lib/inappropriateFilter";
+import { openAppeal } from "@/lib/appeal";
 import tokenIcon from "@/assets/logo.png";
 import { useState, useRef, useEffect } from "react";
 import type { Item } from "@/hooks/useItems";
@@ -142,10 +144,18 @@ const ItemDetail = () => {
 
   const handleSendChat = () => {
     if (!chatInput.trim()) return;
+    if (containsContactInfo(chatInput)) {
+      // Even private chat: contact info exchange is allowed in private — but we still moderate inappropriate content.
+      // (Contact filter intentionally NOT applied in private chat per product rules.)
+    }
     if (containsInappropriateContent(chatInput)) {
-      toast({
-        title: t("item.inappropriate_blocked"),
-        variant: "destructive",
+      void notifyBlocked({
+        surface: "private_chat",
+        kind: "inappropriate",
+        reason: t("item.inappropriate_blocked"),
+        content: chatInput,
+        itemId: item.id,
+        claimId: (isOwner ? ownerClaimId : userClaim?.id) ?? null,
       });
       return;
     }
@@ -160,16 +170,22 @@ const ItemDetail = () => {
       return;
     }
     if (containsContactInfo(questionInput)) {
-      toast({
-        title: t("item.contact_blocked"),
-        variant: "destructive",
+      void notifyBlocked({
+        surface: "public_question",
+        kind: "contact",
+        reason: t("item.contact_blocked"),
+        content: questionInput,
+        itemId: item.id,
       });
       return;
     }
     if (containsInappropriateContent(questionInput)) {
-      toast({
-        title: t("item.inappropriate_blocked"),
-        variant: "destructive",
+      void notifyBlocked({
+        surface: "public_question",
+        kind: "inappropriate",
+        reason: t("item.inappropriate_blocked"),
+        content: questionInput,
+        itemId: item.id,
       });
       return;
     }
