@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
+import { useEffect } from "react";
 
 export interface ItemQuestion {
   id: string;
@@ -27,6 +28,24 @@ export const useItemQuestions = (itemId: string) => {
       return data as ItemQuestion[];
     },
   });
+
+  // Realtime: refresh public Q&A on insert/update/delete for this item
+  useEffect(() => {
+    if (!itemId) return;
+    const channel = supabase
+      .channel(`item-questions-${itemId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "item_questions", filter: `item_id=eq.${itemId}` },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["item-questions", itemId] });
+        }
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [itemId, queryClient]);
 
   const askQuestion = useMutation({
     mutationFn: async (content: string) => {
