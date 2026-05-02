@@ -8,13 +8,13 @@ import { useItemClaim } from "@/hooks/useItemClaim";
 import { useItemQuestions } from "@/hooks/useItemQuestions";
 import { useClaimChat } from "@/hooks/useClaimChat";
 import { useSubscription } from "@/hooks/useSubscription";
-import { useVoiceCall } from "@/hooks/useVoiceCall";
+import { useCall, useCallBlocks } from "@/contexts/CallContext";
 
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import OwnerBadge from "@/components/OwnerBadge";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, type CarouselApi } from "@/components/ui/carousel";
-import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown, Users, Phone, PhoneOff, PhoneIncoming, Mic, MicOff, MoreVertical, ShieldOff, Shield } from "lucide-react";
+import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown, Users, Phone, PhoneOff, Mic, MicOff, MoreVertical, ShieldOff, Shield } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,7 +25,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Checkbox } from "@/components/ui/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "@/hooks/use-toast";
 import { toast as sonner } from "sonner";
@@ -53,11 +52,6 @@ const ItemDetail = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t } = useI18n();
-
-  const [callConsentOpen, setCallConsentOpen] = useState(false);
-  const [dontShowConsent, setDontShowConsent] = useState(false);
-  const [micConsentOpen, setMicConsentOpen] = useState(false);
-  const [micConsentMode, setMicConsentMode] = useState<"start" | "accept">("start");
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -117,7 +111,25 @@ const ItemDetail = () => {
   const callPeerId = isOwner
     ? (activeClaim?.claimer_id ?? null)
     : (item?.user_id ?? null);
-  const call = useVoiceCall({ claimId: callClaimId, peerId: callPeerId });
+  const globalCall = useCall();
+  const { blockedByMe, blockedByPeer, blockPeer, unblockPeer } = useCallBlocks(callClaimId, callPeerId);
+  // Local view of call state: only show in-call/calling UI for THIS claim
+  const isThisClaimCall = globalCall.activeClaimId === callClaimId && callClaimId != null;
+  const callState = isThisClaimCall ? globalCall.state : "idle";
+  const canCall = !!callClaimId && !!callPeerId && !!user && !blockedByMe && !blockedByPeer;
+  const call = {
+    canCall,
+    state: callState,
+    muted: globalCall.muted,
+    blockedByMe,
+    blockedByPeer,
+    peerDisplayName: globalCall.peerDisplayName,
+    startCall: () => callClaimId && callPeerId && globalCall.requestStartCall(callClaimId, callPeerId),
+    hangup: globalCall.hangup,
+    toggleMute: globalCall.toggleMute,
+    blockPeer,
+    unblockPeer,
+  };
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -526,16 +538,7 @@ const ItemDetail = () => {
                       size="sm"
                       variant="outline"
                       className="h-8 gap-1.5 rounded-lg"
-                      onClick={() => {
-                        const skip = localStorage.getItem("call_consent_skip") === "1";
-                        if (skip) {
-                          setMicConsentMode("start");
-                          setMicConsentOpen(true);
-                        } else {
-                          setDontShowConsent(false);
-                          setCallConsentOpen(true);
-                        }
-                      }}
+                      onClick={call.startCall}
                       title={t("call.start")}
                     >
                       <Phone className="w-4 h-4 text-primary" />
@@ -858,104 +861,6 @@ const ItemDetail = () => {
         </AlertDialogContent>
       </AlertDialog>
 
-      <AlertDialog open={call.state === "incoming"}>
-        <AlertDialogContent className="max-w-sm">
-          <AlertDialogHeader>
-            <div className="flex justify-center mb-2">
-              <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center animate-pulse">
-                <PhoneIncoming className="w-7 h-7 text-primary" />
-              </div>
-            </div>
-            <AlertDialogTitle className="text-center">{t("call.incoming")}</AlertDialogTitle>
-            <AlertDialogDescription className="text-center">
-              {call.peerDisplayName
-                ? `${t("call.from")} ${call.peerDisplayName}`
-                : t("item.private_chat")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="sm:justify-center gap-2">
-            <Button variant="destructive" className="gap-2" onClick={() => call.rejectCall()}>
-              <PhoneOff className="w-4 h-4" />
-              {t("call.reject")}
-            </Button>
-            <Button variant="default" className="gap-2 bg-green-600 hover:bg-green-700" onClick={() => {
-              setMicConsentMode("accept");
-              setMicConsentOpen(true);
-            }}>
-              <Phone className="w-4 h-4" />
-              {t("call.accept")}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      <AlertDialog open={callConsentOpen} onOpenChange={setCallConsentOpen}>
-        <AlertDialogContent className="max-w-md">
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("call.privacy_title")}</AlertDialogTitle>
-            <AlertDialogDescription className="text-left">
-              {t("call.privacy_desc")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="flex items-center gap-2 py-1">
-            <Checkbox
-              id="call-consent-skip"
-              checked={dontShowConsent}
-              onCheckedChange={(v) => setDontShowConsent(v === true)}
-            />
-            <label htmlFor="call-consent-skip" className="text-sm text-muted-foreground cursor-pointer">
-              {t("call.privacy_dont_show")}
-            </label>
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("call.cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (dontShowConsent) localStorage.setItem("call_consent_skip", "1");
-                setCallConsentOpen(false);
-                setMicConsentMode("start");
-                setMicConsentOpen(true);
-              }}
-            >
-              {t("call.privacy_continue")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      <AlertDialog open={micConsentOpen} onOpenChange={setMicConsentOpen}>
-        <AlertDialogContent className="max-w-md">
-          <AlertDialogHeader>
-            <div className="flex justify-center mb-2">
-              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                <Mic className="w-6 h-6 text-primary" />
-              </div>
-            </div>
-            <AlertDialogTitle className="text-center">{t("call.mic_consent_title")}</AlertDialogTitle>
-            <AlertDialogDescription className="text-left">
-              {t("call.mic_consent_desc")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => {
-              if (micConsentMode === "accept") call.rejectCall();
-            }}>
-              {t("call.cancel")}
-            </AlertDialogCancel>
-            <AlertDialogAction
-              className="gap-2"
-              onClick={() => {
-                setMicConsentOpen(false);
-                if (micConsentMode === "start") call.startCall();
-                else call.acceptCall();
-              }}
-            >
-              <Mic className="w-4 h-4" />
-              {t("call.mic_consent_allow")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 };
