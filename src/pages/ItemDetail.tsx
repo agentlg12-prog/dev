@@ -8,13 +8,13 @@ import { useItemClaim } from "@/hooks/useItemClaim";
 import { useItemQuestions } from "@/hooks/useItemQuestions";
 import { useClaimChat } from "@/hooks/useClaimChat";
 import { useSubscription } from "@/hooks/useSubscription";
-import { useVoiceCall } from "@/hooks/useVoiceCall";
+import { useCall, useCallBlocks } from "@/contexts/CallContext";
 
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import OwnerBadge from "@/components/OwnerBadge";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, type CarouselApi } from "@/components/ui/carousel";
-import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown, Users, Phone, PhoneOff, PhoneIncoming, Mic, MicOff, MoreVertical, ShieldOff, Shield } from "lucide-react";
+import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown, Users, Phone, PhoneOff, Mic, MicOff, MoreVertical, ShieldOff, Shield } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -53,11 +53,6 @@ const ItemDetail = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t } = useI18n();
-
-  const [callConsentOpen, setCallConsentOpen] = useState(false);
-  const [dontShowConsent, setDontShowConsent] = useState(false);
-  const [micConsentOpen, setMicConsentOpen] = useState(false);
-  const [micConsentMode, setMicConsentMode] = useState<"start" | "accept">("start");
 
   useEffect(() => {
     window.scrollTo(0, 0);
