@@ -339,13 +339,20 @@ const ItemDetail = () => {
               <p className="hidden sm:block text-foreground/80 mt-3">{item.description}</p>
             )}
           </div>
-          <button
-            onClick={() => user ? toggleLike() : navigate("/login", { state: { from: window.location.pathname + window.location.search, reason: "like" } })}
-            className="flex flex-col items-center gap-0.5 shrink-0 pt-1"
-          >
-            <Heart className={`w-5 h-5 sm:w-6 sm:h-6 transition-colors ${isLiked ? "fill-destructive text-destructive" : "text-muted-foreground hover:text-destructive"}`} />
-            <span className="text-xs text-muted-foreground">{likesCount}</span>
-          </button>
+          {isOwner ? (
+            <div className="flex flex-col items-center gap-0.5 shrink-0 pt-1">
+              <Heart className="w-5 h-5 sm:w-6 sm:h-6 text-muted-foreground" />
+              <span className="text-xs text-muted-foreground">{likesCount}</span>
+            </div>
+          ) : (
+            <button
+              onClick={() => user ? toggleLike() : navigate("/login", { state: { from: window.location.pathname + window.location.search, reason: "like" } })}
+              className="flex flex-col items-center gap-0.5 shrink-0 pt-1"
+            >
+              <Heart className={`w-5 h-5 sm:w-6 sm:h-6 transition-colors ${isLiked ? "fill-destructive text-destructive" : "text-muted-foreground hover:text-destructive"}`} />
+              <span className="text-xs text-muted-foreground">{likesCount}</span>
+            </button>
+          )}
         </div>
         </div>
         <div>

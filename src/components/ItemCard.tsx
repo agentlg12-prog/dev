@@ -35,16 +35,23 @@ const ItemCard = ({ id, title, distance, imageUrl, userId }: ItemCardProps) => {
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           loading="lazy"
         />
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            if (!user) { navigate("/login", { state: { from: window.location.pathname + window.location.search, reason: "like" } }); return; }
-            toggleLike();
-          }}
-          className="absolute top-3 right-3 bg-background/80 backdrop-blur-sm rounded-full p-2 hover:bg-background transition-colors"
-        >
-          <Heart className={`w-4 h-4 ${isLiked ? "fill-destructive text-destructive" : "text-foreground"}`} />
-        </button>
+        {isOwner ? (
+          <div className="absolute top-3 right-3 bg-background/80 backdrop-blur-sm rounded-full p-2 flex items-center gap-1 text-xs text-muted-foreground">
+            <Heart className="w-4 h-4" />
+            <span>{likesCount}</span>
+          </div>
+        ) : (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!user) { navigate("/login", { state: { from: window.location.pathname + window.location.search, reason: "like" } }); return; }
+              toggleLike();
+            }}
+            className="absolute top-3 right-3 bg-background/80 backdrop-blur-sm rounded-full p-2 hover:bg-background transition-colors"
+          >
+            <Heart className={`w-4 h-4 ${isLiked ? "fill-destructive text-destructive" : "text-foreground"}`} />
+          </button>
+        )}
       </div>
       <div className="flex justify-between items-start gap-3">
         <div>
