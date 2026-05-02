@@ -36,6 +36,18 @@ import tokenIcon from "@/assets/logo.png";
 import { useState, useRef, useEffect } from "react";
 import type { Item } from "@/hooks/useItems";
 
+const formatMsgTime = (iso: string) => {
+  const d = new Date(iso);
+  const today = new Date();
+  const sameDay = d.toDateString() === today.toDateString();
+  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if (sameDay) return time;
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  if (d.toDateString() === yesterday.toDateString()) return `ieri ${time}`;
+  return `${d.toLocaleDateString([], { day: "2-digit", month: "2-digit" })} ${time}`;
+};
+
 const ItemDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -596,7 +608,10 @@ const ItemDetail = () => {
               {activeChat.messages.map((msg) => (
                 <div key={msg.id} className={`flex ${msg.sender_id === user?.id ? "justify-end" : "justify-start"}`}>
                   <div className={`max-w-[75%] rounded-lg px-3 py-2 text-sm ${msg.sender_id === user?.id ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"}`}>
-                    {msg.content}
+                    <div>{msg.content}</div>
+                    <div className={`text-[10px] mt-1 text-right ${msg.sender_id === user?.id ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                      {formatMsgTime(msg.created_at)}
+                    </div>
                   </div>
                 </div>
               ))}
@@ -665,12 +680,12 @@ const ItemDetail = () => {
                   <div key={q.id} className="space-y-2">
                     <div className="bg-secondary rounded-lg px-3 py-2">
                       <p className="text-sm text-foreground">{q.content}</p>
-                      <p className="text-xs text-muted-foreground mt-1">{t("item.anonymous")}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{t("item.anonymous")} · {formatMsgTime(q.created_at)}</p>
                     </div>
                     {q.answer && (
                       <div className="bg-accent rounded-lg px-3 py-2 ml-4">
                         <p className="text-sm text-accent-foreground">{q.answer}</p>
-                        <p className="text-xs text-muted-foreground mt-1">{t("item.owner_reply")}</p>
+                        <p className="text-xs text-muted-foreground mt-1">{t("item.owner_reply")}{q.answered_at ? ` · ${formatMsgTime(q.answered_at)}` : ""}</p>
                       </div>
                     )}
                   </div>
@@ -703,12 +718,12 @@ const ItemDetail = () => {
                   <div key={q.id} className="space-y-2">
                     <div className="bg-secondary rounded-lg px-3 py-2">
                       <p className="text-sm text-foreground">{q.content}</p>
-                      <p className="text-xs text-muted-foreground mt-1">{t("item.anonymous")}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{t("item.anonymous")} · {formatMsgTime(q.created_at)}</p>
                     </div>
                     {q.answer && (
                       <div className="bg-accent rounded-lg px-3 py-2 ml-4">
                         <p className="text-sm text-accent-foreground whitespace-pre-line">{q.answer}</p>
-                        <p className="text-xs text-muted-foreground mt-1">{t("item.owner_reply")}</p>
+                        <p className="text-xs text-muted-foreground mt-1">{t("item.owner_reply")}{q.answered_at ? ` · ${formatMsgTime(q.answered_at)}` : ""}</p>
                       </div>
                     )}
                     {isOwner && (
