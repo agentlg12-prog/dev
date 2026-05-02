@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
+import { useEffect } from "react";
 
 const isValidUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 
@@ -8,6 +9,24 @@ export const useItemLikes = (itemId: string) => {
   const validId = isValidUuid(itemId);
   const { user } = useAuth();
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (!validId) return;
+    const channel = supabase
+      .channel(`item-likes-${itemId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "item_likes", filter: `item_id=eq.${itemId}` },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["item-likes-count", itemId] });
+          queryClient.invalidateQueries({ queryKey: ["item-liked", itemId, user?.id] });
+        }
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [itemId, validId, queryClient, user?.id]);
 
   const { data: likesCount = 0 } = useQuery({
     queryKey: ["item-likes-count", itemId],
