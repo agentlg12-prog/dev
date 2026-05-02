@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { I18nProvider } from "@/i18n/I18nContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { CallProvider } from "@/contexts/CallContext";
 import Index from "./pages/Index.tsx";
 import Login from "./pages/Login.tsx";
 import ItemDetail from "./pages/ItemDetail.tsx";
@@ -33,6 +34,7 @@ const App = () => (
           <Toaster />
           <Sonner />
           <AppealDialog />
+          <CallProvider>
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Index />} />
@@ -53,6 +55,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
+          </CallProvider>
         </TooltipProvider>
       </AuthProvider>
     </I18nProvider>
