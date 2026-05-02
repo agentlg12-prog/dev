@@ -596,7 +596,10 @@ const ItemDetail = () => {
               {activeChat.messages.map((msg) => (
                 <div key={msg.id} className={`flex ${msg.sender_id === user?.id ? "justify-end" : "justify-start"}`}>
                   <div className={`max-w-[75%] rounded-lg px-3 py-2 text-sm ${msg.sender_id === user?.id ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"}`}>
-                    {msg.content}
+                    <div>{msg.content}</div>
+                    <div className={`text-[10px] mt-1 text-right ${msg.sender_id === user?.id ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                      {formatMsgTime(msg.created_at)}
+                    </div>
                   </div>
                 </div>
               ))}
