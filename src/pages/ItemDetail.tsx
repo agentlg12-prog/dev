@@ -539,16 +539,7 @@ const ItemDetail = () => {
                       size="sm"
                       variant="outline"
                       className="h-8 gap-1.5 rounded-lg"
-                      onClick={() => {
-                        const skip = localStorage.getItem("call_consent_skip") === "1";
-                        if (skip) {
-                          setMicConsentMode("start");
-                          setMicConsentOpen(true);
-                        } else {
-                          setDontShowConsent(false);
-                          setCallConsentOpen(true);
-                        }
-                      }}
+                      onClick={call.startCall}
                       title={t("call.start")}
                     >
                       <Phone className="w-4 h-4 text-primary" />
