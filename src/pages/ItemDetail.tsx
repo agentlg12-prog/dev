@@ -680,12 +680,12 @@ const ItemDetail = () => {
                   <div key={q.id} className="space-y-2">
                     <div className="bg-secondary rounded-lg px-3 py-2">
                       <p className="text-sm text-foreground">{q.content}</p>
-                      <p className="text-xs text-muted-foreground mt-1">{t("item.anonymous")}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{t("item.anonymous")} · {formatMsgTime(q.created_at)}</p>
                     </div>
                     {q.answer && (
                       <div className="bg-accent rounded-lg px-3 py-2 ml-4">
                         <p className="text-sm text-accent-foreground">{q.answer}</p>
-                        <p className="text-xs text-muted-foreground mt-1">{t("item.owner_reply")}</p>
+                        <p className="text-xs text-muted-foreground mt-1">{t("item.owner_reply")}{q.answered_at ? ` · ${formatMsgTime(q.answered_at)}` : ""}</p>
                       </div>
                     )}
                   </div>
@@ -718,12 +718,12 @@ const ItemDetail = () => {
                   <div key={q.id} className="space-y-2">
                     <div className="bg-secondary rounded-lg px-3 py-2">
                       <p className="text-sm text-foreground">{q.content}</p>
-                      <p className="text-xs text-muted-foreground mt-1">{t("item.anonymous")}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{t("item.anonymous")} · {formatMsgTime(q.created_at)}</p>
                     </div>
                     {q.answer && (
                       <div className="bg-accent rounded-lg px-3 py-2 ml-4">
                         <p className="text-sm text-accent-foreground whitespace-pre-line">{q.answer}</p>
-                        <p className="text-xs text-muted-foreground mt-1">{t("item.owner_reply")}</p>
+                        <p className="text-xs text-muted-foreground mt-1">{t("item.owner_reply")}{q.answered_at ? ` · ${formatMsgTime(q.answered_at)}` : ""}</p>
                       </div>
                     )}
                     {isOwner && (
