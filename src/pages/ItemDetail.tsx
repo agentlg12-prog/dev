@@ -112,7 +112,25 @@ const ItemDetail = () => {
   const callPeerId = isOwner
     ? (activeClaim?.claimer_id ?? null)
     : (item?.user_id ?? null);
-  const call = useVoiceCall({ claimId: callClaimId, peerId: callPeerId });
+  const globalCall = useCall();
+  const { blockedByMe, blockedByPeer, blockPeer, unblockPeer } = useCallBlocks(callClaimId, callPeerId);
+  // Local view of call state: only show in-call/calling UI for THIS claim
+  const isThisClaimCall = globalCall.activeClaimId === callClaimId && callClaimId != null;
+  const callState = isThisClaimCall ? globalCall.state : "idle";
+  const canCall = !!callClaimId && !!callPeerId && !!user && !blockedByMe && !blockedByPeer;
+  const call = {
+    canCall,
+    state: callState,
+    muted: globalCall.muted,
+    blockedByMe,
+    blockedByPeer,
+    peerDisplayName: globalCall.peerDisplayName,
+    startCall: () => callClaimId && callPeerId && globalCall.requestStartCall(callClaimId, callPeerId),
+    hangup: globalCall.hangup,
+    toggleMute: globalCall.toggleMute,
+    blockPeer,
+    unblockPeer,
+  };
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
