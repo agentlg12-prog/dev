@@ -650,7 +650,7 @@ const PublishItem = () => {
 
           <Button type="submit" className="w-full rounded-lg" disabled={submitting}>
             {submitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-            {t("publish.submit")}
+            {t(editId ? "publish.update" : "publish.submit")}
           </Button>
         </form>
       </main>
