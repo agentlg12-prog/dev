@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label";
 import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useI18n } from "@/i18n/I18nContext";
@@ -67,9 +67,11 @@ const Login = () => {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4">
       <div className="w-full max-w-sm text-center">
-        <h1 className="text-3xl font-bold text-foreground mb-2">
-          RE-TOKEN<span className="text-primary">.</span>
-        </h1>
+        <Link to="/" className="inline-block mb-2">
+          <h1 className="text-3xl font-bold text-foreground">
+            RE-TOKEN<span className="text-primary">.</span>
+          </h1>
+        </Link>
         <p className="text-muted-foreground mb-8">
           {subtitle}
         </p>
