@@ -539,8 +539,7 @@ const PublishItem = () => {
                     return;
                   }
                   setLocating(true);
-                  navigator.geolocation.getCurrentPosition(
-                    async (pos) => {
+                  const onSuccess = async (pos: GeolocationPosition) => {
                       const lat = pos.coords.latitude;
                       const lng = pos.coords.longitude;
                       try {
@@ -594,8 +593,17 @@ const PublishItem = () => {
                       } finally {
                         setLocating(false);
                       }
-                    },
-                    (err) => {
+                  };
+                  const onError = (err: GeolocationPositionError, isRetry: boolean) => {
+                      // Auto-retry once with high accuracy + longer timeout on first failure
+                      if (!isRetry && (err.code === err.TIMEOUT || err.code === err.POSITION_UNAVAILABLE)) {
+                        navigator.geolocation.getCurrentPosition(
+                          onSuccess,
+                          (e) => onError(e, true),
+                          { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+                        );
+                        return;
+                      }
                       setLocating(false);
                       console.error("Geolocation error:", err);
                       let msg = "Impossibile rilevare la posizione";
@@ -607,8 +615,11 @@ const PublishItem = () => {
                         msg = "Timeout: il rilevamento sta impiegando troppo tempo. Riprova o inserisci manualmente.";
                       }
                       toast.error(msg);
-                    },
-                    { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+                  };
+                  navigator.geolocation.getCurrentPosition(
+                    onSuccess,
+                    (e) => onError(e, false),
+                    { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
                   );
                 }}
                 className="flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
