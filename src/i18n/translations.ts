@@ -77,7 +77,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "item.contact_blocked": "Non è possibile condividere indirizzi, numeri di telefono o contatti nella chat pubblica. I dettagli privati possono essere scambiati solo nella chat privata col proprietario, durante il ritiro.",
     "item.inappropriate_blocked": "Il messaggio contiene linguaggio offensivo o inappropriato e non è stato inviato. Mantieni un tono rispettoso.",
     "item.open_private_chat": "Apri chat privata",
-    "item.use_qa_hint": "Hai dubbi? Usa la chat anonima qui sotto per fare domande prima di consumare Token",
+    "item.use_qa_hint": "Hai domande sull'oggetto? Chiedi qui sotto prima di sbloccare",
     "item.confirm_title": "Sbloccare con un Token?",
     "item.confirm_desc": "Una volta scambiato, il Token sarà consumato.",
     "item.confirm_step1": "Si aprirà una chat privata con il proprietario.",
