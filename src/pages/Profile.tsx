@@ -48,6 +48,8 @@ const Profile = () => {
   const [deleting, setDeleting] = useState(false);
   const [activeTab, setActiveTab] = useState("profile");
   const [republishing, setRepublishing] = useState<string | null>(null);
+  const [itemToDelete, setItemToDelete] = useState<{ id: string; title: string } | null>(null);
+  const [deletingItem, setDeletingItem] = useState(false);
 
   const { data: myProfile, refetch: refetchProfile } = useMyProfile() as { data: any; refetch: () => void };
   const { isPremium, subscription } = useSubscription();
@@ -629,6 +631,18 @@ const Profile = () => {
                   }}
                 >
                   <Pencil className="w-4 h-4 text-muted-foreground" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="shrink-0 text-destructive hover:text-destructive hover:bg-destructive/10"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setItemToDelete({ id: item.id, title: item.title });
+                  }}
+                  aria-label={t("profile.delete_item")}
+                >
+                  <Trash2 className="w-4 h-4" />
                 </Button>
                 <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
               </div>
