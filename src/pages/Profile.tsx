@@ -48,6 +48,8 @@ const Profile = () => {
   const [deleting, setDeleting] = useState(false);
   const [activeTab, setActiveTab] = useState("profile");
   const [republishing, setRepublishing] = useState<string | null>(null);
+  const [itemToDelete, setItemToDelete] = useState<{ id: string; title: string } | null>(null);
+  const [deletingItem, setDeletingItem] = useState(false);
 
   const { data: myProfile, refetch: refetchProfile } = useMyProfile() as { data: any; refetch: () => void };
   const { isPremium, subscription } = useSubscription();
@@ -630,6 +632,18 @@ const Profile = () => {
                 >
                   <Pencil className="w-4 h-4 text-muted-foreground" />
                 </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="shrink-0 text-destructive hover:text-destructive hover:bg-destructive/10"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setItemToDelete({ id: item.id, title: item.title });
+                  }}
+                  aria-label={t("profile.delete_item")}
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
                 <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
               </div>
             ))}
@@ -682,6 +696,39 @@ const Profile = () => {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {deleting ? "..." : t("profile.delete_account")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={!!itemToDelete} onOpenChange={(o) => !o && setItemToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("profile.delete_item_confirm_title")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("profile.delete_item_confirm_desc").replace("{title}", itemToDelete?.title || "")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("item.confirm_cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={async () => {
+                if (!itemToDelete) return;
+                setDeletingItem(true);
+                const { error } = await supabase.from("items").delete().eq("id", itemToDelete.id);
+                setDeletingItem(false);
+                if (error) {
+                  toast({ title: t("profile.delete_item_error"), variant: "destructive" });
+                } else {
+                  toast({ title: t("profile.delete_item_success") });
+                  queryClient.invalidateQueries({ queryKey: ["my-items"] });
+                }
+                setItemToDelete(null);
+              }}
+              disabled={deletingItem}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deletingItem ? "..." : t("profile.delete_item")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
