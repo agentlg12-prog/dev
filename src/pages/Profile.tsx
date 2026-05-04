@@ -624,7 +624,7 @@ const Profile = () => {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="shrink-0"
+                  className="shrink-0 h-9 w-9"
                   onClick={(e) => {
                     e.stopPropagation();
                     navigate(`/publish?edit=${item.id}`);
@@ -635,7 +635,7 @@ const Profile = () => {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="shrink-0 text-destructive hover:text-destructive hover:bg-destructive/10"
+                  className="shrink-0 h-9 w-9 text-destructive hover:text-destructive hover:bg-destructive/10"
                   onClick={(e) => {
                     e.stopPropagation();
                     setItemToDelete({ id: item.id, title: item.title });
@@ -644,7 +644,7 @@ const Profile = () => {
                 >
                   <Trash2 className="w-4 h-4" />
                 </Button>
-                <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0 hidden sm:block" />
               </div>
             ))}
           </TabsContent>
