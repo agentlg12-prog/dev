@@ -700,6 +700,39 @@ const Profile = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <AlertDialog open={!!itemToDelete} onOpenChange={(o) => !o && setItemToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("profile.delete_item_confirm_title")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("profile.delete_item_confirm_desc").replace("{title}", itemToDelete?.title || "")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("item.confirm_cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={async () => {
+                if (!itemToDelete) return;
+                setDeletingItem(true);
+                const { error } = await supabase.from("items").delete().eq("id", itemToDelete.id);
+                setDeletingItem(false);
+                if (error) {
+                  toast({ title: t("profile.delete_item_error"), variant: "destructive" });
+                } else {
+                  toast({ title: t("profile.delete_item_success") });
+                  queryClient.invalidateQueries({ queryKey: ["my-items"] });
+                }
+                setItemToDelete(null);
+              }}
+              disabled={deletingItem}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deletingItem ? "..." : t("profile.delete_item")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
