@@ -72,8 +72,11 @@ const ItemDetail = () => {
     enabled: !!id,
   });
 
+  const [pickupCompleted, setPickupCompleted] = useState(false);
   const { likesCount, isLiked, toggleLike } = useItemLikes(id!);
-  const { activeClaim, userClaim, isInNegotiation, isUserClaimer, isUserQueued, queuePosition, queueSize, createClaim, isCreating, cancelClaim, isCancelling, confirmPickup, isConfirming } = useItemClaim(id!);
+  const { activeClaim, userClaim, isInNegotiation, isUserClaimer, isUserQueued, queuePosition, queueSize, createClaim, isCreating, cancelClaim, isCancelling, confirmPickup, isConfirming } = useItemClaim(id!, {
+    onPickupConfirmed: () => setPickupCompleted(true),
+  });
   const { isPremium } = useSubscription();
   const { questions, askQuestion, answerQuestion } = useItemQuestions(id!);
   const { messages, sendMessage } = useClaimChat(isUserClaimer ? userClaim?.id ?? null : null);
@@ -186,6 +189,28 @@ const ItemDetail = () => {
       <div className="min-h-screen bg-background">
         <Header />
         <div className="max-w-3xl mx-auto px-4 py-12 text-center text-muted-foreground">Item not found</div>
+      </div>
+    );
+  }
+
+  if (pickupCompleted) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="max-w-xl mx-auto px-6 py-16 text-center">
+          <div className="mx-auto w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-6">
+            <CheckCircle className="w-10 h-10 text-primary" />
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-4">
+            Congratulazioni! 🎉
+          </h1>
+          <p className="text-muted-foreground mb-8">
+            Hai contribuito a un futuro più ecosostenibile. Grazie per aver dato nuova vita a questo oggetto.
+          </p>
+          <Button onClick={() => navigate("/")} className="rounded-lg">
+            Torna alla homepage
+          </Button>
+        </main>
       </div>
     );
   }

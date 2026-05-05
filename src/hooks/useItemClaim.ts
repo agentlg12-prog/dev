@@ -15,7 +15,7 @@ export interface Claim {
   created_at: string;
 }
 
-export const useItemClaim = (itemId: string) => {
+export const useItemClaim = (itemId: string, options?: { onPickupConfirmed?: () => void }) => {
   const { user } = useAuth();
   const { balance } = useUserTokens();
   const { isPremium } = useSubscription();
@@ -138,7 +138,7 @@ export const useItemClaim = (itemId: string) => {
       queryClient.invalidateQueries({ queryKey: ["item-active-claim", itemId] });
       queryClient.invalidateQueries({ queryKey: ["user-claim", itemId, user?.id] });
       queryClient.invalidateQueries({ queryKey: ["item", itemId] });
-      toast({ title: "Ritiro confermato! 🎉", description: "Lo scambio è stato completato con successo." });
+      options?.onPickupConfirmed?.();
     },
     onError: (error: any) => {
       toast({ title: "Errore", description: error.message, variant: "destructive" });
