@@ -15,7 +15,7 @@ export interface Claim {
   created_at: string;
 }
 
-export const useItemClaim = (itemId: string, options?: { onPickupConfirmed?: () => void }) => {
+export const useItemClaim = (itemId: string) => {
   const { user } = useAuth();
   const { balance } = useUserTokens();
   const { isPremium } = useSubscription();
@@ -138,7 +138,6 @@ export const useItemClaim = (itemId: string, options?: { onPickupConfirmed?: () 
       queryClient.invalidateQueries({ queryKey: ["item-active-claim", itemId] });
       queryClient.invalidateQueries({ queryKey: ["user-claim", itemId, user?.id] });
       queryClient.invalidateQueries({ queryKey: ["item", itemId] });
-      options?.onPickupConfirmed?.();
     },
     onError: (error: any) => {
       toast({ title: "Errore", description: error.message, variant: "destructive" });

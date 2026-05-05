@@ -74,9 +74,7 @@ const ItemDetail = () => {
 
   const [pickupCompleted, setPickupCompleted] = useState(false);
   const { likesCount, isLiked, toggleLike } = useItemLikes(id!);
-  const { activeClaim, userClaim, isInNegotiation, isUserClaimer, isUserQueued, queuePosition, queueSize, createClaim, isCreating, cancelClaim, isCancelling, confirmPickup, isConfirming } = useItemClaim(id!, {
-    onPickupConfirmed: () => setPickupCompleted(true),
-  });
+  const { activeClaim, userClaim, isInNegotiation, isUserClaimer, isUserQueued, queuePosition, queueSize, createClaim, isCreating, cancelClaim, isCancelling, confirmPickup, isConfirming } = useItemClaim(id!);
   const { isPremium } = useSubscription();
   const { questions, askQuestion, answerQuestion } = useItemQuestions(id!);
   const { messages, sendMessage } = useClaimChat(isUserClaimer ? userClaim?.id ?? null : null);
@@ -879,7 +877,12 @@ const ItemDetail = () => {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("item.confirm_cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { setPickupConfirmOpen(false); if (userClaim?.id) confirmPickup(userClaim.id); }}>
+            <AlertDialogAction onClick={() => {
+              setPickupConfirmOpen(false);
+              if (userClaim?.id) {
+                confirmPickup(userClaim.id, { onSuccess: () => setPickupCompleted(true) });
+              }
+            }}>
               {t("item.confirm_pickup_yes")}
             </AlertDialogAction>
           </AlertDialogFooter>
