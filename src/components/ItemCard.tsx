@@ -68,12 +68,12 @@ const ItemCard = ({ id, title, distance, imageUrl, userId, createdAt }: ItemCard
           loading="lazy"
         />
         {showNewBadge && (
-          <Badge className="absolute top-3 left-3 bg-primary text-primary-foreground shadow-md">
+          <Badge className="absolute top-3 right-3 bg-primary text-primary-foreground shadow-md z-10">
             {t("item.new_badge")}
           </Badge>
         )}
         {isOwner ? (
-          <div className="absolute top-3 right-3 bg-background/80 backdrop-blur-sm rounded-full p-2 flex items-center gap-1 text-xs text-muted-foreground">
+          <div className={`absolute top-3 ${showNewBadge ? "left-3" : "right-3"} bg-background/80 backdrop-blur-sm rounded-full p-2 flex items-center gap-1 text-xs text-muted-foreground`}>
             <Heart className="w-4 h-4" />
             <span>{likesCount}</span>
           </div>
@@ -84,7 +84,7 @@ const ItemCard = ({ id, title, distance, imageUrl, userId, createdAt }: ItemCard
               if (!user) { navigate("/login", { state: { from: window.location.pathname + window.location.search, reason: "like" } }); return; }
               toggleLike();
             }}
-            className="absolute top-3 right-3 bg-background/80 backdrop-blur-sm rounded-full p-2 hover:bg-background transition-colors"
+            className={`absolute top-3 ${showNewBadge ? "left-3" : "right-3"} bg-background/80 backdrop-blur-sm rounded-full p-2 hover:bg-background transition-colors`}
           >
             <Heart className={`w-4 h-4 ${isLiked ? "fill-destructive text-destructive" : "text-foreground"}`} />
           </button>
