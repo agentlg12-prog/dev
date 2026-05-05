@@ -8,6 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
 import OwnerBadge from "@/components/OwnerBadge";
 import tokenIcon from "@/assets/logo.png";
+import { useEffect, useState } from "react";
 
 interface ItemCardProps {
   id: string;
@@ -15,9 +16,13 @@ interface ItemCardProps {
   distance: string;
   imageUrl: string;
   userId?: string;
+  createdAt?: string;
 }
 
-const ItemCard = ({ id, title, distance, imageUrl, userId }: ItemCardProps) => {
+const SEEN_KEY = "seen_items_v1";
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+const ItemCard = ({ id, title, distance, imageUrl, userId, createdAt }: ItemCardProps) => {
   const currency = getLocalCurrency();
   const { likesCount, isLiked, toggleLike } = useItemLikes(id);
   const { user } = useAuth();
@@ -25,6 +30,33 @@ const ItemCard = ({ id, title, distance, imageUrl, userId }: ItemCardProps) => {
   const { t } = useI18n();
 
   const isOwner = user && userId && user.id === userId;
+
+  const isRecent = !!createdAt && Date.now() - new Date(createdAt).getTime() <= WEEK_MS;
+  const [showNewBadge] = useState(() => {
+    if (!isRecent || isOwner) return false;
+    try {
+      const raw = localStorage.getItem(SEEN_KEY);
+      const seen: Record<string, number> = raw ? JSON.parse(raw) : {};
+      return !seen[id];
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    if (!showNewBadge) return;
+    try {
+      const raw = localStorage.getItem(SEEN_KEY);
+      const seen: Record<string, number> = raw ? JSON.parse(raw) : {};
+      seen[id] = Date.now();
+      // prune entries older than 30 days to keep storage small
+      const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+      for (const k of Object.keys(seen)) if (seen[k] < cutoff) delete seen[k];
+      localStorage.setItem(SEEN_KEY, JSON.stringify(seen));
+    } catch {
+      // ignore
+    }
+  }, [showNewBadge, id]);
 
   return (
     <div className="group cursor-pointer" onClick={() => navigate(`/item/${id}`)}>
@@ -35,6 +67,11 @@ const ItemCard = ({ id, title, distance, imageUrl, userId }: ItemCardProps) => {
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           loading="lazy"
         />
+        {showNewBadge && (
+          <Badge className="absolute top-3 left-3 bg-primary text-primary-foreground shadow-md">
+            {t("item.new_badge")}
+          </Badge>
+        )}
         {isOwner ? (
           <div className="absolute top-3 right-3 bg-background/80 backdrop-blur-sm rounded-full p-2 flex items-center gap-1 text-xs text-muted-foreground">
             <Heart className="w-4 h-4" />
