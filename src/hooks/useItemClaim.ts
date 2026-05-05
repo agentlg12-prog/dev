@@ -114,7 +114,6 @@ export const useItemClaim = (itemId: string) => {
       if (error?.message?.includes("insufficient_tokens")) {
         navigate("/tokens");
       } else if (error?.message?.includes("item_already_claimed") || error?.message?.includes("item_not_available")) {
-        toast({ title: "Non disponibile", description: "Questo oggetto è già stato reclamato. Passa a Premium per metterti in coda con priorità.", variant: "destructive" });
         queryClient.invalidateQueries({ queryKey: ["item", itemId] });
       } else if (error?.message?.includes("item_not_found")) {
         queryClient.invalidateQueries({ queryKey: ["item", itemId] });
