@@ -92,8 +92,8 @@ export const useItemClaim = (itemId: string) => {
     mutationFn: async () => {
       if (!user) throw new Error("Not authenticated");
       if (!isPremium && balance < 1) {
-        toast({ title: "Token insufficienti", description: "Acquista Token o passa a Premium per sblocchi illimitati.", variant: "destructive" });
-        navigate("/premium");
+        toast({ title: "Token insufficienti", description: "Acquista Token per sbloccare questo oggetto.", variant: "destructive" });
+        navigate("/tokens");
         throw new Error("redirect");
       }
       const { data, error } = await supabase.rpc("claim_item", {
