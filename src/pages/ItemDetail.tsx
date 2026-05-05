@@ -65,9 +65,9 @@ const ItemDetail = () => {
         .from("items")
         .select("*")
         .eq("id", id!)
-        .single();
+        .maybeSingle();
       if (error) throw error;
-      return data as Item;
+      return (data as Item) ?? null;
     },
     enabled: !!id,
   });
@@ -186,7 +186,56 @@ const ItemDetail = () => {
     return (
       <div className="min-h-screen bg-background">
         <Header />
-        <div className="max-w-3xl mx-auto px-4 py-12 text-center text-muted-foreground">Item not found</div>
+        <main className="max-w-xl mx-auto px-6 py-16 text-center">
+          <div className="mx-auto w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-6">
+            <AlertTriangle className="w-10 h-10 text-muted-foreground" />
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-4">Oh-oh!</h1>
+          <p className="text-muted-foreground mb-8">
+            L'oggetto non è più disponibile.
+          </p>
+          <Button onClick={() => navigate("/")} className="rounded-lg">
+            Torna alla homepage
+          </Button>
+        </main>
+      </div>
+    );
+  }
+
+  if (!isOwner && (item.status === "claimed" || item.status === "in_negotiation") && !isUserClaimer && !isUserQueued) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="max-w-xl mx-auto px-6 py-16 text-center">
+          <div className="mx-auto w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-6">
+            <Lock className="w-10 h-10 text-primary" />
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-4">Oggetto appena sbloccato</h1>
+          <p className="text-muted-foreground mb-8">
+            Questo oggetto è appena stato sbloccato da un altro utente ed è in fase di ritiro. Riceverai una notifica se tornerà nuovamente disponibile.
+          </p>
+          <Button onClick={() => navigate("/")} className="rounded-lg">
+            Torna alla homepage
+          </Button>
+        </main>
+      </div>
+    );
+  }
+
+  if (!isOwner && item.status === "withdrawn") {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="max-w-xl mx-auto px-6 py-16 text-center">
+          <div className="mx-auto w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-6">
+            <AlertTriangle className="w-10 h-10 text-muted-foreground" />
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-4">Oh-oh!</h1>
+          <p className="text-muted-foreground mb-8">L'oggetto non è più disponibile.</p>
+          <Button onClick={() => navigate("/")} className="rounded-lg">
+            Torna alla homepage
+          </Button>
+        </main>
       </div>
     );
   }
