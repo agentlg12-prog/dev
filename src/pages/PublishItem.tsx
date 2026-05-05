@@ -583,7 +583,6 @@ const PublishItem = () => {
                         setCoords({ lat: finalLat, lng: finalLng });
                         setAddress(finalLabel);
                         setAddressSelected({ display_name: finalDisplay, short_label: finalLabel, lat: finalLat, lng: finalLng });
-                        toast.success(`Posizione rilevata: ${finalLabel}`);
                       } catch {
                         const label = `${lat.toFixed(2)}, ${lng.toFixed(2)}`;
                         setCoords({ lat, lng });
