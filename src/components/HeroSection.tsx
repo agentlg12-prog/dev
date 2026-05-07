@@ -57,7 +57,7 @@ const HeroSection = () => {
       {/* Token info banner */}
       <div
         data-section="token-banner"
-        className="relative w-fit max-w-full mx-auto mt-8 scroll-mt-24 rounded-xl border border-primary/30 bg-card shadow-lg px-3 py-2 sm:p-4 flex flex-row items-center gap-2 sm:gap-3 text-left"
+        className="relative w-fit max-w-full mx-auto mt-8 scroll-mt-24 rounded-xl border border-primary/30 bg-card shadow-lg px-3 py-2 sm:p-4 flex flex-row items-center gap-3 sm:gap-4 text-left"
       >
         <div className="relative w-7 h-7 sm:w-10 sm:h-10 shrink-0">
           {/* Radar waves expanding from the token */}
@@ -80,7 +80,7 @@ const HeroSection = () => {
             />
           </div>
         </div>
-        <p className="text-xs sm:text-sm font-semibold text-foreground sm:whitespace-nowrap text-left whitespace-pre-line">
+        <p className="text-xs sm:text-sm font-semibold text-foreground sm:whitespace-nowrap text-left">
           {t("hero.token_text")}
         </p>
         <Button
