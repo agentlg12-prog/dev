@@ -74,7 +74,7 @@ const Header = () => {
             {t("nav.leaderboard")}
           </Link>
           {user && (
-            <button onClick={handleActivePickups} className="font-sans text-base text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+            <button onClick={handleActivePickups} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
               <Clock className="w-4 h-4" />
               {t("nav.active_pickups")}
             </button>
@@ -134,7 +134,7 @@ const Header = () => {
             {t("nav.leaderboard")}
           </Link>
           {user && (
-            <button onClick={handleActivePickups} className="font-sans text-base text-left text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
+            <button onClick={handleActivePickups} className="text-left text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
               <Clock className="w-4 h-4" />
               {t("nav.active_pickups")}
             </button>
