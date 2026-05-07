@@ -243,7 +243,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "item.cancel_confirm_desc": "Il Token verrà rimborsato al richiedente.",
     "item.report_confirm_title": "Segnala indisponibilità del proprietario?",
     "item.report_confirm_desc": "Il claim verrà annullato e il Token ti verrà rimborsato.",
-    "item.confirm_pickup": "Confermo il ritiro avvenuto ✅",
+    "item.confirm_pickup": "Confermo il ritiro avvenuto ",
     "item.confirm_pickup_title": "Confermi il ritiro?",
     "item.confirm_pickup_desc": "Confermando, lo scambio sarà completato definitivamente. L'oggetto non sarà più disponibile.",
     "item.confirm_pickup_yes": "Confermo il ritiro",
