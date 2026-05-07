@@ -537,7 +537,10 @@ const ItemDetail = () => {
           {isUserClaimer && (
             <div className="space-y-3">
               <div className="text-sm text-primary font-medium">{t("item.your_claim_active")}</div>
-              <p className="text-xs text-muted-foreground">{t("item.your_claim_desc")}</p>
+              <ul className="text-xs text-muted-foreground list-disc pl-4 space-y-1">
+                <li>{t("item.your_claim_bullet1")}</li>
+                <li>{t("item.your_claim_bullet2")}</li>
+              </ul>
               
               {/* Countdown */}
               {countdown && (
