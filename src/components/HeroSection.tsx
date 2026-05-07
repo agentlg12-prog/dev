@@ -80,7 +80,7 @@ const HeroSection = () => {
             />
           </div>
         </div>
-        <p className="text-xs sm:text-sm font-semibold text-foreground sm:whitespace-nowrap text-left whitespace-pre-line">
+        <p className="text-xs sm:text-sm font-semibold text-foreground sm:whitespace-nowrap text-left">
           {t("hero.token_text")}
         </p>
         <Button
