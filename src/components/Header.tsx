@@ -46,7 +46,7 @@ const Header = () => {
           onClick={() => navigate("/")}
         >
           <img src={logoImg} alt="RE-TOKEN logo" width={32} height={32} className="w-8 h-8" />
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground whitespace-nowrap">
+          <h1 className="font-brand text-xl sm:text-2xl text-foreground whitespace-nowrap">
             RE-TOKEN<span className="text-primary">.</span>
           </h1>
         </div>
