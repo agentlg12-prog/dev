@@ -65,6 +65,22 @@ const Profile = () => {
     if (!loading && !user) navigate("/login", { state: { from: location.pathname + location.search, reason: "profile" } });
   }, [loading, user, navigate, location]);
 
+  // Scroll to a section if requested via navigation state
+  useEffect(() => {
+    const target = (location.state as any)?.scrollToSection as string | undefined;
+    if (!target || loading || !user) return;
+    const tryScroll = (attempt = 0) => {
+      const el = document.getElementById(target);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.history.replaceState({}, document.title);
+      } else if (attempt < 20) {
+        setTimeout(() => tryScroll(attempt + 1), 100);
+      }
+    };
+    tryScroll();
+  }, [location.state, loading, user]);
+
   // Auto-create profile on first login: funny name + geo-detected country
   useEffect(() => {
     if (!user || myProfile === undefined) return;
