@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Jersey+15&family=VT323&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -84,14 +84,14 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Rajdhani', system-ui, sans-serif;
+    font-family: 'Press Start 2P', system-ui, sans-serif;
   }
 }
 
 .font-brand {
-  font-family: 'Jersey 15', system-ui, sans-serif;
+  font-family: 'Press Start 2P', system-ui, sans-serif;
   font-weight: 400;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.05em;
 }
 
 .font-token-num {
