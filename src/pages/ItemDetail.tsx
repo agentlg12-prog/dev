@@ -546,10 +546,7 @@ const ItemDetail = () => {
               {countdown && (
                 <div className={`flex items-center gap-2 text-sm font-medium ${countdown.expired ? "text-destructive" : "text-foreground"}`}>
                   <Clock className="w-4 h-4" />
-                  {countdown.expired
-                    ? t("item.countdown_expired")
-                    : `${t("item.countdown_expires")} ${countdown.days}${t("item.countdown_days")} ${countdown.hours}${t("item.countdown_hours")} ${countdown.mins}${t("item.countdown_mins")}`
-                  }
+                  {t("item.countdown_expires_static")}
                 </div>
               )}
 
