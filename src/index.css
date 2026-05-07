@@ -87,7 +87,8 @@
     font-family: 'Space Grotesk', system-ui, sans-serif;
     -webkit-font-smoothing: none;
     -moz-osx-font-smoothing: unset;
-    text-shadow: 0 0 0.4px currentColor;
+    text-shadow: 0 0 0.8px currentColor, 0 0 0 currentColor;
+    letter-spacing: -0.015em;
   }
 }
 
