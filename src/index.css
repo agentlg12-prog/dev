@@ -85,6 +85,9 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-family: 'Press Start 2P', system-ui, sans-serif;
+    font-size: 12px;
+    line-height: 1.6;
+    letter-spacing: -0.02em;
   }
 }
 
