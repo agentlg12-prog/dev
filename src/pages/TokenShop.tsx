@@ -75,7 +75,7 @@ const TokenShop = () => {
                 <img src={logoImg} alt="Token" className="w-6 h-6" />
                 <div className="leading-tight">
                   <p className="text-xs text-muted-foreground">{t("shop.your_balance")}</p>
-                  <p className="font-token-num text-3xl text-foreground leading-none">{balance}</p>
+                  <p className="text-lg font-bold text-foreground">{balance}</p>
                 </div>
               </div>
               <span className="text-xs text-muted-foreground">{t("shop.token_label")}</span>
