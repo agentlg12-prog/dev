@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Plus, Search, Menu, X, LogOut, Coins, HelpCircle, UserCircle, Trophy, Moon, Sun } from "lucide-react";
+import { Plus, Search, Menu, X, LogOut, Coins, HelpCircle, UserCircle, Trophy, Moon, Sun, Clock } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -28,6 +28,11 @@ const Header = () => {
     } else {
       scrollToSection("token-banner", { offset: 20 });
     }
+  };
+
+  const handleActivePickups = () => {
+    setMenuOpen(false);
+    navigate("/profile", { state: { scrollToSection: "active-pickups-section" } });
   };
 
   const handleAuth = () => {
@@ -68,6 +73,12 @@ const Header = () => {
             <Trophy className="w-4 h-4" />
             {t("nav.leaderboard")}
           </Link>
+          {user && (
+            <button onClick={handleActivePickups} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+              <Clock className="w-4 h-4" />
+              {t("nav.active_pickups")}
+            </button>
+          )}
           <a href="#faq" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
             <HelpCircle className="w-4 h-4" />
             {t("nav.faq")}
@@ -122,6 +133,12 @@ const Header = () => {
             <Trophy className="w-4 h-4" />
             {t("nav.leaderboard")}
           </Link>
+          {user && (
+            <button onClick={handleActivePickups} className="text-left text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
+              <Clock className="w-4 h-4" />
+              {t("nav.active_pickups")}
+            </button>
+          )}
           <a href="#faq" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
             <HelpCircle className="w-4 h-4" />
             {t("nav.faq")}
