@@ -1,64 +1,32 @@
 /// <reference types="npm:@types/react@18.3.1" />
-
 import * as React from 'npm:react@18.3.1'
+import { Body, Button, Container, Head, Heading, Html, Link, Preview, Text } from 'npm:@react-email/components@0.0.22'
+import { T, tr, normalizeLang, type EmailLang } from './i18n.tsx'
+import { styles as s } from './_styles.ts'
 
-import {
-  Body,
-  Button,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Link,
-  Preview,
-  Text,
-} from 'npm:@react-email/components@0.0.22'
+interface Props { siteName: string; siteUrl: string; confirmationUrl: string; lang?: EmailLang | string }
 
-interface InviteEmailProps {
-  siteName: string
-  siteUrl: string
-  confirmationUrl: string
+export const InviteEmail = ({ siteName, siteUrl, confirmationUrl, lang }: Props) => {
+  const L = normalizeLang(lang)
+  return (
+    <Html lang={L} dir="ltr">
+      <Head />
+      <Preview>{tr(T.invite.heading, L)} — {siteName}</Preview>
+      <Body style={s.main}>
+        <Container style={s.container}>
+          <Heading style={s.brand}>RE-TOKEN<span style={s.brandDot}>.</span></Heading>
+          <Heading style={s.h1}>{tr(T.invite.heading, L)}</Heading>
+          <Text style={s.text}>
+            {tr(T.invite.body1, L)}{' '}
+            <Link href={siteUrl} style={s.link}><strong>{siteName}</strong></Link>
+            {tr(T.invite.body2, L)}
+          </Text>
+          <Button style={s.button} href={confirmationUrl}>{tr(T.invite.cta, L)}</Button>
+          <Text style={s.footer}>{tr(T.invite.footer, L)}</Text>
+        </Container>
+      </Body>
+    </Html>
+  )
 }
 
-export const InviteEmail = ({
-  siteName,
-  siteUrl,
-  confirmationUrl,
-}: InviteEmailProps) => (
-  <Html lang="it" dir="ltr">
-    <Head />
-    <Preview>Sei stato invitato su {siteName}</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Heading style={brand}>RE-TOKEN<span style={brandDot}>.</span></Heading>
-        <Heading style={h1}>Sei stato invitato</Heading>
-        <Text style={text}>
-          Sei stato invitato a unirti a{' '}
-          <Link href={siteUrl} style={link}>
-            <strong>{siteName}</strong>
-          </Link>
-          . Clicca il pulsante qui sotto per accettare l'invito e creare il
-          tuo account.
-        </Text>
-        <Button style={button} href={confirmationUrl}>
-          Accetta invito
-        </Button>
-        <Text style={footer}>
-          Se non ti aspettavi questo invito, puoi ignorare questa email.
-        </Text>
-      </Container>
-    </Body>
-  </Html>
-)
-
 export default InviteEmail
-
-const main = { backgroundColor: '#ffffff', fontFamily: '"Space Grotesk", -apple-system, Helvetica, Arial, sans-serif' }
-const container = { padding: '32px 28px', maxWidth: '480px' }
-const brand = { fontSize: '20px', fontWeight: 'bold' as const, color: 'hsl(220, 9%, 13%)', margin: '0 0 32px', letterSpacing: '-0.02em' }
-const brandDot = { color: 'hsl(43, 74%, 49%)' }
-const h1 = { fontSize: '24px', fontWeight: 'bold' as const, color: 'hsl(220, 9%, 13%)', margin: '0 0 20px', letterSpacing: '-0.01em' }
-const text = { fontSize: '15px', color: 'hsl(220, 9%, 46%)', lineHeight: '1.6', margin: '0 0 25px' }
-const link = { color: 'hsl(220, 9%, 13%)', textDecoration: 'underline' }
-const button = { backgroundColor: 'hsl(43, 74%, 49%)', color: '#ffffff', fontSize: '15px', fontWeight: '600' as const, borderRadius: '12px', padding: '14px 24px', textDecoration: 'none' }
-const footer = { fontSize: '13px', color: 'hsl(220, 9%, 46%)', margin: '32px 0 0' }
