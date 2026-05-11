@@ -9,20 +9,12 @@ import { MagicLinkEmail } from '../_shared/email-templates/magic-link.tsx'
 import { RecoveryEmail } from '../_shared/email-templates/recovery.tsx'
 import { EmailChangeEmail } from '../_shared/email-templates/email-change.tsx'
 import { ReauthenticationEmail } from '../_shared/email-templates/reauthentication.tsx'
+import { SUBJECTS, normalizeLang, tr, type EmailLang } from '../_shared/email-templates/i18n.tsx'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
     'authorization, x-client-info, apikey, content-type, x-lovable-signature, x-lovable-timestamp, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
-}
-
-const EMAIL_SUBJECTS: Record<string, string> = {
-  signup: 'Confirm your email',
-  invite: "You've been invited",
-  magiclink: 'Your login link',
-  recovery: 'Reset your password',
-  email_change: 'Confirm your new email',
-  reauthentication: 'Your verification code',
 }
 
 // Template mapping
@@ -33,6 +25,49 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
   recovery: RecoveryEmail,
   email_change: EmailChangeEmail,
   reauthentication: ReauthenticationEmail,
+}
+
+// Try to extract a language code from common payload locations or the URL.
+function detectLanguage(payload: any): EmailLang {
+  const data = payload?.data ?? {}
+  const candidates = [
+    data.user?.user_metadata?.language,
+    data.user?.user_metadata?.locale,
+    data.user?.user_metadata?.lang,
+    data.user?.raw_user_meta_data?.language,
+    data.user?.raw_user_meta_data?.locale,
+    data.user_metadata?.language,
+    data.user_metadata?.locale,
+    data.metadata?.language,
+    data.metadata?.locale,
+  ]
+  for (const c of candidates) {
+    if (typeof c === 'string' && c.length >= 2) return normalizeLang(c)
+  }
+  // Fallback: parse `?lang=xx` from the confirmation URL (set by the frontend
+  // via emailRedirectTo / redirectTo when triggering the auth action).
+  const url = data.url
+  if (typeof url === 'string') {
+    try {
+      const u = new URL(url)
+      const qLang = u.searchParams.get('lang')
+        || u.searchParams.get('locale')
+        || u.searchParams.get('language')
+      if (qLang) return normalizeLang(qLang)
+      // Some flows nest the real redirect under `redirect_to`.
+      const redirect = u.searchParams.get('redirect_to')
+      if (redirect) {
+        try {
+          const r = new URL(redirect)
+          const rLang = r.searchParams.get('lang')
+            || r.searchParams.get('locale')
+            || r.searchParams.get('language')
+          if (rLang) return normalizeLang(rLang)
+        } catch { /* ignore */ }
+      }
+    } catch { /* ignore */ }
+  }
+  return 'it'
 }
 
 // Configuration
@@ -122,7 +157,10 @@ async function handlePreview(req: Request): Promise<Response> {
   }
 
   const sampleData = SAMPLE_DATA[type] || {}
-  const html = await renderAsync(React.createElement(EmailTemplate, sampleData))
+  // Allow ?lang=xx on the preview URL to inspect localized variants.
+  const url = new URL(req.url)
+  const previewLang = normalizeLang(url.searchParams.get('lang'))
+  const html = await renderAsync(React.createElement(EmailTemplate, { ...sampleData, lang: previewLang }))
 
   return new Response(html, {
     status: 200,
@@ -218,6 +256,8 @@ async function handleWebhook(req: Request): Promise<Response> {
     )
   }
 
+  const lang = detectLanguage(payload)
+
   // Build template props from payload.data (HookData structure)
   const templateProps = {
     siteName: SITE_NAME,
@@ -228,6 +268,7 @@ async function handleWebhook(req: Request): Promise<Response> {
     email: payload.data.email,
     oldEmail: payload.data.old_email,
     newEmail: payload.data.new_email,
+    lang,
   }
 
   // Render React Email to HTML and plain text
@@ -260,7 +301,7 @@ async function handleWebhook(req: Request): Promise<Response> {
       to: payload.data.email,
       from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
       sender_domain: SENDER_DOMAIN,
-      subject: EMAIL_SUBJECTS[emailType] || 'Notification',
+      subject: SUBJECTS[emailType] ? tr(SUBJECTS[emailType], lang) : 'Notification',
       html,
       text,
       purpose: 'transactional',
