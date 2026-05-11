@@ -13,7 +13,7 @@ const Login = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const redirectTo = (location.state as any)?.from || "/";
   const reason = (location.state as any)?.reason as string | undefined;
   const subtitle = reason ? t(`login.reason.${reason}`) : t("login.subtitle_default");
@@ -49,7 +49,10 @@ const Login = () => {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: {
+            emailRedirectTo: `${window.location.origin}?lang=${locale}`,
+            data: { language: locale },
+          },
         });
         if (error) throw error;
         toast.success(t("login.check_email"));
