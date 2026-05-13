@@ -73,6 +73,7 @@ const Login = () => {
           // per motivi di sicurezza: in entrambi i casi proponiamo la registrazione.
           if (msg.includes("invalid login credentials") || msg.includes("invalid_credentials")) {
             setMode("signup");
+            setFocusSubmit(true);
             toast.info(t("login.not_registered"));
             return;
           }
