@@ -116,14 +116,14 @@ const Login = () => {
             <Input
               id="password"
               type="password"
-              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              autoComplete="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               minLength={6}
               required
             />
           </div>
-          <Button type="submit" size="lg" className="w-full rounded-lg" disabled={submitting}>
+          <Button ref={submitBtnRef} type="submit" size="lg" className="w-full rounded-lg" disabled={submitting}>
             {submitting ? t("login.submitting") : mode === "signup" ? t("login.signup") : t("login.signin")}
           </Button>
           <button
