@@ -21,10 +21,19 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [focusSubmit, setFocusSubmit] = useState(false);
+  const submitBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (user) navigate(redirectTo, { replace: true });
   }, [user, navigate, redirectTo]);
+
+  useEffect(() => {
+    if (focusSubmit && submitBtnRef.current) {
+      submitBtnRef.current.focus();
+      setFocusSubmit(false);
+    }
+  }, [focusSubmit]);
 
   const handleGoogleLogin = async () => {
     const result = await lovable.auth.signInWithOAuth("google", {
