@@ -5,7 +5,7 @@ import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate, useLocation, Link } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { toast } from "sonner";
 import { useI18n } from "@/i18n/I18nContext";
 
@@ -21,10 +21,19 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [focusSubmit, setFocusSubmit] = useState(false);
+  const submitBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (user) navigate(redirectTo, { replace: true });
   }, [user, navigate, redirectTo]);
+
+  useEffect(() => {
+    if (focusSubmit && submitBtnRef.current) {
+      submitBtnRef.current.focus();
+      setFocusSubmit(false);
+    }
+  }, [focusSubmit]);
 
   const handleGoogleLogin = async () => {
     const result = await lovable.auth.signInWithOAuth("google", {
@@ -64,6 +73,7 @@ const Login = () => {
           // per motivi di sicurezza: in entrambi i casi proponiamo la registrazione.
           if (msg.includes("invalid login credentials") || msg.includes("invalid_credentials")) {
             setMode("signup");
+            setFocusSubmit(true);
             toast.info(t("login.not_registered"));
             return;
           }
@@ -106,14 +116,14 @@ const Login = () => {
             <Input
               id="password"
               type="password"
-              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              autoComplete="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               minLength={6}
               required
             />
           </div>
-          <Button type="submit" size="lg" className="w-full rounded-lg" disabled={submitting}>
+          <Button ref={submitBtnRef} type="submit" size="lg" className="w-full rounded-lg" disabled={submitting}>
             {submitting ? t("login.submitting") : mode === "signup" ? t("login.signup") : t("login.signin")}
           </Button>
           <button
