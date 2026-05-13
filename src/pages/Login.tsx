@@ -58,7 +58,17 @@ const Login = () => {
         toast.success(t("login.check_email"));
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        if (error) {
+          const msg = (error.message || "").toLowerCase();
+          // Supabase non distingue tra "utente inesistente" e "password sbagliata"
+          // per motivi di sicurezza: in entrambi i casi proponiamo la registrazione.
+          if (msg.includes("invalid login credentials") || msg.includes("invalid_credentials")) {
+            setMode("signup");
+            toast.info(t("login.not_registered"));
+            return;
+          }
+          throw error;
+        }
       }
     } catch (err: any) {
       toast.error(err?.message || t("login.auth_error"));
