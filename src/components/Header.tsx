@@ -56,7 +56,7 @@ const Header = () => {
           </h1>
         </div>
 
-        <nav className="hidden sm:flex items-center gap-6">
+        <nav className="hidden lg:flex items-center gap-6">
           <button onClick={handleExplore} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
             <Search className="w-4 h-4" />
             {t("nav.explore")}
@@ -107,7 +107,7 @@ const Header = () => {
           )}
         </nav>
 
-        <div className="sm:hidden flex items-center gap-1">
+        <div className="lg:hidden flex items-center gap-1">
           {user && <NotificationBell />}
           <button className="p-2 text-foreground" onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
