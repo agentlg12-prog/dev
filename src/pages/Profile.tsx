@@ -628,11 +628,7 @@ const Profile = () => {
                 key={item.id}
                 className="flex gap-3 items-center rounded-xl border border-border p-3 cursor-pointer hover:bg-secondary/50"
                 onClick={() => {
-                  if (item.status === "pickup_failed") {
-                    setRepublishConfirm({ id: item.id, title: item.title });
-                  } else {
-                    navigate(`/item/${item.id}`);
-                  }
+                  navigate(`/item/${item.id}`);
                 }}
               >
                 <img
