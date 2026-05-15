@@ -1,0 +1,2 @@
+ALTER TABLE public.items DROP CONSTRAINT items_status_check;
+ALTER TABLE public.items ADD CONSTRAINT items_status_check CHECK (status = ANY (ARRAY['available'::text, 'in_negotiation'::text, 'claimed'::text, 'completed'::text, 'expired'::text, 'cancelled'::text, 'pickup_failed'::text, 'withdrawn'::text]));
