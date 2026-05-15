@@ -348,6 +348,12 @@ const ItemDetail = () => {
 
   const countdown = getCountdown();
 
+  // Owner has responded if there is at least one chat message from the item owner
+  const ownerResponded = !!item?.user_id && (activeChat?.messages ?? []).some(
+    (m: any) => m.sender_id === item.user_id
+  );
+  const showCountdown = countdown && !ownerResponded;
+
   const showChat = (isUserClaimer || (isOwner && activeClaim));
   // For claimer/owner with active claim, chat is always open (no toggle)
   const chatAlwaysOpen = showChat;
@@ -550,7 +556,7 @@ const ItemDetail = () => {
               </ul>
               
               {/* Countdown */}
-              {countdown && (
+              {showCountdown && (
                 <div className={`flex items-center gap-2 text-sm font-medium ${countdown.expired ? "text-destructive" : "text-foreground"}`}>
                   <Clock className="w-4 h-4" />
                   {t("item.countdown_expires_static")}
@@ -576,7 +582,7 @@ const ItemDetail = () => {
               <p className="text-xs text-muted-foreground">{t("item.claim_received_desc")}</p>
               
               {/* Countdown */}
-              {countdown && (
+              {showCountdown && (
                 <div className={`flex items-center gap-2 text-sm font-medium ${countdown.expired ? "text-destructive" : "text-foreground"}`}>
                   <Clock className="w-4 h-4" />
                   {countdown.expired
