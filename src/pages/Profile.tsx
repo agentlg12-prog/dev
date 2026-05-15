@@ -661,29 +661,33 @@ const Profile = () => {
                     );
                   })()}
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="shrink-0 h-9 w-9"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate(`/publish?edit=${item.id}`);
-                  }}
-                >
-                  <Pencil className="w-4 h-4 text-muted-foreground" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="shrink-0 h-9 w-9 text-destructive hover:text-destructive hover:bg-destructive/10"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setItemToDelete({ id: item.id, title: item.title });
-                  }}
-                  aria-label={t("profile.delete_item")}
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
+                {item.status !== "in_negotiation" && item.status !== "reserved" && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="shrink-0 h-9 w-9"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/publish?edit=${item.id}`);
+                      }}
+                    >
+                      <Pencil className="w-4 h-4 text-muted-foreground" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="shrink-0 h-9 w-9 text-destructive hover:text-destructive hover:bg-destructive/10"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setItemToDelete({ id: item.id, title: item.title });
+                      }}
+                      aria-label={t("profile.delete_item")}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </>
+                )}
                 <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0 hidden sm:block" />
               </div>
             ))}
