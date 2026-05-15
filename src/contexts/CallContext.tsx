@@ -391,8 +391,12 @@ export const CallProvider = ({ children }: { children: ReactNode }) => {
         <AlertDialogContent className="max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle>{t("call.privacy_title")}</AlertDialogTitle>
-            <AlertDialogDescription className="text-left">
-              {t("call.privacy_desc")}
+            <AlertDialogDescription asChild className="text-left">
+              <ul className="list-disc pl-5 space-y-1">
+                {t("call.privacy_desc").split("\n").map((line, i) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ul>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="flex items-center gap-2 py-1">
