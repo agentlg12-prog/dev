@@ -101,6 +101,23 @@ export const useItemClaim = (itemId: string) => {
         p_claimer_id: user.id,
       });
       if (error) throw error;
+      const claimId = data as unknown as string;
+      if (claimId) {
+        const { data: claimRow } = await supabase
+          .from("claims")
+          .select("status")
+          .eq("id", claimId)
+          .maybeSingle();
+        if (claimRow?.status === "pending") {
+          await supabase.from("messages").insert({
+            claim_id: claimId,
+            item_id: itemId,
+            sender_id: user.id,
+            content:
+              "Ciao! Ho sbloccato il tuo oggetto e sono interessato al ritiro.\nPuoi condividere disponibilità, luogo di ritiro ed eventuali dettagli utili?",
+          });
+        }
+      }
       return data;
     },
     onSuccess: () => {
