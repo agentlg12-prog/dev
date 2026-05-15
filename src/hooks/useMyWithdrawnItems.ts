@@ -12,7 +12,7 @@ export const useMyWithdrawnItems = () => {
         .from("items")
         .select("*")
         .eq("user_id", user!.id)
-        .eq("status", "withdrawn")
+        .in("status", ["withdrawn", "pickup_failed"])
         .order("updated_at", { ascending: false });
       if (error) throw error;
       return data as Item[];
