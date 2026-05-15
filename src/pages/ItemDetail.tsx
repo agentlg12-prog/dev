@@ -77,6 +77,7 @@ const ItemDetail = () => {
   const { activeClaim, userClaim, isInNegotiation, isUserClaimer, isUserQueued, queuePosition, queueSize, createClaim, isCreating, cancelClaim, isCancelling, confirmPickup, isConfirming } = useItemClaim(id!);
   const { isPremium } = useSubscription();
   const { questions, askQuestion, answerQuestion } = useItemQuestions(id!);
+  const isOwner = user?.id === item?.user_id;
   const currentClaimId = activeClaim?.id ?? userClaim?.id ?? null;
   const { messages, sendMessage, isSending } = useClaimChat(!isOwner && isUserClaimer ? currentClaimId : null);
 
@@ -99,8 +100,6 @@ const ItemDetail = () => {
     carouselApi.on("select", onSelect);
     return () => { carouselApi.off("select", onSelect); };
   }, [carouselApi]);
-
-  const isOwner = user?.id === item?.user_id;
 
   // For owner, get their active claim chat
   const ownerClaimId = isOwner ? currentClaimId : null;
