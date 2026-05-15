@@ -275,9 +275,9 @@ const ItemDetail = () => {
     createClaim();
   };
 
-  const handleSendChat = () => {
+  const handleSendChat = async (event?: { preventDefault: () => void }) => {
+    event?.preventDefault();
     if (!chatInput.trim()) return;
-    console.log("[chat] handleSendChat", { isOwner, ownerClaimId, userClaimId: userClaim?.id, activeClaimId: activeClaim?.id, isInNegotiation, hasSendFn: typeof activeChat?.sendMessage });
     if (containsInappropriateContent(chatInput)) {
       void notifyBlocked({
         surface: "private_chat",
@@ -289,8 +289,12 @@ const ItemDetail = () => {
       });
       return;
     }
-    activeChat.sendMessage({ content: chatInput.trim(), itemId: item.id });
-    setChatInput("");
+    try {
+      await activeChat.sendMessage({ content: chatInput.trim(), itemId: item.id });
+      setChatInput("");
+    } catch (error: any) {
+      toast({ title: "Errore", description: error?.message ?? "Messaggio non inviato", variant: "destructive" });
+    }
   };
 
   const handleAskQuestion = () => {
@@ -713,19 +717,18 @@ const ItemDetail = () => {
               ))}
               <div ref={chatEndRef} />
             </div>
-            <div className="border-t border-border p-3 flex gap-2">
+            <form className="border-t border-border p-3 flex gap-2" onSubmit={handleSendChat}>
               <input
                 type="text"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSendChat()}
                 placeholder={t("item.type_message")}
                 className="flex-1 bg-secondary rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none"
               />
-              <Button size="icon" variant="default" className="rounded-lg shrink-0" onClick={handleSendChat}>
+              <Button size="icon" variant="default" type="submit" className="rounded-lg shrink-0" disabled={activeChat.isSending || !chatInput.trim()}>
                 <Send className="w-4 h-4" />
               </Button>
-            </div>
+            </form>
             {/* Help section inside chat */}
             {isUserClaimer && (
               <div className="border-t border-border p-3">
