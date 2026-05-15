@@ -637,7 +637,22 @@ const Profile = () => {
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-foreground truncate">{item.title}</p>
                   {item.address && <p className="text-xs text-muted-foreground">{item.address}</p>}
-                  <p className="text-xs text-muted-foreground mt-0.5">{item.status}</p>
+                  {(() => {
+                    const styles: Record<string, string> = {
+                      available: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
+                      in_negotiation: "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
+                      reserved: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
+                      claimed: "bg-muted text-muted-foreground",
+                      withdrawn: "bg-muted text-muted-foreground",
+                    };
+                    const cls = styles[item.status] || "bg-muted text-muted-foreground";
+                    const label = t(`item.status.${item.status}` as any) || item.status;
+                    return (
+                      <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${cls}`}>
+                        {label}
+                      </span>
+                    );
+                  })()}
                 </div>
                 <Button
                   variant="ghost"
