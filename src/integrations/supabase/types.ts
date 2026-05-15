@@ -74,7 +74,7 @@ export type Database = {
           cancelled_by: string | null
           claimer_id: string
           created_at: string
-          expires_at: string
+          expires_at: string | null
           id: string
           item_id: string
           status: string
@@ -85,7 +85,7 @@ export type Database = {
           cancelled_by?: string | null
           claimer_id: string
           created_at?: string
-          expires_at?: string
+          expires_at?: string | null
           id?: string
           item_id: string
           status?: string
@@ -96,7 +96,7 @@ export type Database = {
           cancelled_by?: string | null
           claimer_id?: string
           created_at?: string
-          expires_at?: string
+          expires_at?: string | null
           id?: string
           item_id?: string
           status?: string
