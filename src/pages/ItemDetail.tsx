@@ -77,7 +77,8 @@ const ItemDetail = () => {
   const { activeClaim, userClaim, isInNegotiation, isUserClaimer, isUserQueued, queuePosition, queueSize, createClaim, isCreating, cancelClaim, isCancelling, confirmPickup, isConfirming } = useItemClaim(id!);
   const { isPremium } = useSubscription();
   const { questions, askQuestion, answerQuestion } = useItemQuestions(id!);
-  const { messages, sendMessage } = useClaimChat(isUserClaimer ? userClaim?.id ?? null : null);
+  const currentClaimId = activeClaim?.id ?? userClaim?.id ?? null;
+  const { messages, sendMessage, isSending } = useClaimChat(!isOwner && isUserClaimer ? currentClaimId : null);
 
   const [chatInput, setChatInput] = useState("");
   const [notifyEnabled, setNotifyEnabled] = useState(false);
@@ -102,10 +103,10 @@ const ItemDetail = () => {
   const isOwner = user?.id === item?.user_id;
 
   // For owner, get their active claim chat
-  const ownerClaimId = isOwner ? activeClaim?.id ?? null : null;
+  const ownerClaimId = isOwner ? currentClaimId : null;
   const ownerChat = useClaimChat(ownerClaimId);
 
-  const activeChat = isOwner ? ownerChat : { messages, sendMessage };
+  const activeChat = isOwner ? ownerChat : { messages, sendMessage, isSending };
 
   // Voice call setup
   const callClaimId = isOwner ? ownerClaimId : (isUserClaimer ? userClaim?.id ?? null : null);
