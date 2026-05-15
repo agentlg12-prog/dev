@@ -9,10 +9,11 @@ interface SignupEmailProps {
   siteUrl: string
   recipient: string
   confirmationUrl: string
+  token?: string
   lang?: EmailLang | string
 }
 
-export const SignupEmail = ({ siteName, siteUrl, recipient, confirmationUrl, lang }: SignupEmailProps) => {
+export const SignupEmail = ({ siteName, siteUrl, recipient, confirmationUrl, token, lang }: SignupEmailProps) => {
   const L = normalizeLang(lang)
   return (
     <Html lang={L} dir="ltr">
@@ -32,7 +33,13 @@ export const SignupEmail = ({ siteName, siteUrl, recipient, confirmationUrl, lan
             <Link href={`mailto:${recipient}`} style={s.link}>{recipient}</Link>
             ) {tr(T.signup.confirmTail, L)}
           </Text>
-          <Button style={s.button} href={confirmationUrl}>{tr(T.signup.cta, L)}</Button>
+          {token ? <Text style={s.code}>{token}</Text> : null}
+          {confirmationUrl ? (
+            <>
+              <Text style={s.text}>{tr(T.signup.orLink, L)}</Text>
+              <Button style={s.button} href={confirmationUrl}>{tr(T.signup.cta, L)}</Button>
+            </>
+          ) : null}
           <Text style={s.footer}>{tr(T.signup.footer, L)}</Text>
         </Container>
       </Body>
