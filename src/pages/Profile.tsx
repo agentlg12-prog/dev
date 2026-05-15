@@ -627,7 +627,13 @@ const Profile = () => {
               <div
                 key={item.id}
                 className="flex gap-3 items-center rounded-xl border border-border p-3 cursor-pointer hover:bg-secondary/50"
-                onClick={() => navigate(`/item/${item.id}`)}
+                onClick={() => {
+                  if (item.status === "pickup_failed") {
+                    setRepublishConfirm({ id: item.id, title: item.title });
+                  } else {
+                    navigate(`/item/${item.id}`);
+                  }
+                }}
               >
                 <img
                   src={item.image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=100&h=100&fit=crop"}
@@ -644,6 +650,7 @@ const Profile = () => {
                       reserved: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
                       claimed: "bg-muted text-muted-foreground",
                       withdrawn: "bg-muted text-muted-foreground",
+                      pickup_failed: "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300",
                     };
                     const cls = styles[item.status] || "bg-muted text-muted-foreground";
                     const label = t(`item.status.${item.status}` as any) || item.status;
