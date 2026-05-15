@@ -71,7 +71,7 @@ function detectLanguage(payload: any): EmailLang {
 }
 
 // Configuration
-const SITE_NAME = "object-exchange-pro"
+const SITE_NAME = "RE-TOKEN"
 const SENDER_DOMAIN = "notify.re-token.app"
 const ROOT_DOMAIN = "re-token.app"
 const FROM_DOMAIN = "re-token.app" // Domain shown in From address (may be root or sender subdomain)
