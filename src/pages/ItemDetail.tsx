@@ -906,7 +906,14 @@ const ItemDetail = () => {
               {cancelType === "owner" ? t("item.cancel_confirm_title") : t("item.report_confirm_title")}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {cancelType === "owner" ? t("item.cancel_confirm_desc") : t("item.report_confirm_desc")}
+              {cancelType === "owner" ? (
+                <>
+                  {t("item.cancel_confirm_desc")}
+                  <span className="block mt-2 text-destructive font-medium">
+                    {t("item.owner_cancel_warning")}
+                  </span>
+                </>
+              ) : t("item.report_confirm_desc")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
