@@ -1,4 +1,3 @@
-export const styles = {
 const FONT = '"Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif'
 const GOLD = 'hsl(43, 74%, 49%)'
 const INK = 'hsl(220, 9%, 13%)'
