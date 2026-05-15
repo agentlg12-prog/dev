@@ -773,6 +773,24 @@ const Profile = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <AlertDialog open={!!republishConfirm} onOpenChange={(o) => !o && setRepublishConfirm(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("profile.republish_confirm_title")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("profile.republish_confirm_body")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("item.confirm_cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => republishConfirm && handleRepublish(republishConfirm.id)}
+              disabled={!!republishing}
+            >
+              {republishing ? "..." : t("profile.republish_confirm_action")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
