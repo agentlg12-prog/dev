@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Plus, Search, Menu, X, LogOut, Coins, HelpCircle, UserCircle, Trophy, Moon, Sun, Clock } from "lucide-react";
+import { Plus, Search, Menu, X, LogOut, Coins, HelpCircle, UserCircle, Trophy, Moon, Sun, Clock, Package } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -86,7 +86,7 @@ const Header = () => {
           )}
           {user && (
             <button onClick={handleMyItems} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
-              <Plus className="w-4 h-4" />
+              <Package className="w-4 h-4" />
               {t("nav.my_items")}
             </button>
           )}
@@ -152,7 +152,7 @@ const Header = () => {
           )}
           {user && (
             <button onClick={handleMyItems} className="text-left text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
-              <Plus className="w-4 h-4" />
+              <Package className="w-4 h-4" />
               {t("nav.my_items")}
             </button>
           )}
