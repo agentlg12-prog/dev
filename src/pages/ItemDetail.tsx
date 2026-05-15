@@ -416,7 +416,14 @@ const ItemDetail = () => {
             )}
             {item.user_id && (
               <div className="mt-2">
-                <OwnerBadge userId={item.user_id} size="md" />
+                <OwnerBadge
+                  userId={
+                    isInNegotiation && isOwner && activeClaim?.claimer_id
+                      ? activeClaim.claimer_id
+                      : item.user_id
+                  }
+                  size="md"
+                />
               </div>
             )}
             {item.description && (
