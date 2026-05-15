@@ -50,7 +50,6 @@ export const useClaimChat = (claimId: string | null) => {
   const sendMessage = useMutation({
     mutationFn: async ({ content, itemId }: { content: string; itemId: string }) => {
       if (!user || !claimId) throw new Error("Missing data");
-      console.log("[chat] inserting message", { claimId, itemId, sender: user.id });
       const { error } = await supabase.from("messages").insert({
         claim_id: claimId,
         item_id: itemId,
@@ -58,17 +57,13 @@ export const useClaimChat = (claimId: string | null) => {
         content,
       });
       if (error) {
-        console.error("[chat] insert error", error);
         throw error;
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["claim-messages", claimId] });
     },
-    onError: (err: any) => {
-      console.error("[chat] sendMessage onError", err);
-    },
   });
 
-  return { messages, isLoading, sendMessage: sendMessage.mutate };
+  return { messages, isLoading, sendMessage: sendMessage.mutateAsync, isSending: sendMessage.isPending };
 };
