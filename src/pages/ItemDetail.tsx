@@ -277,6 +277,7 @@ const ItemDetail = () => {
 
   const handleSendChat = () => {
     if (!chatInput.trim()) return;
+    console.log("[chat] handleSendChat", { isOwner, ownerClaimId, userClaimId: userClaim?.id, activeClaimId: activeClaim?.id, isInNegotiation, hasSendFn: typeof activeChat?.sendMessage });
     if (containsInappropriateContent(chatInput)) {
       void notifyBlocked({
         surface: "private_chat",
