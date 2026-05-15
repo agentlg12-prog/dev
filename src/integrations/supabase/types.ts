@@ -723,6 +723,7 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      expire_pending_claims: { Args: never; Returns: number }
       get_queue_position: {
         Args: { p_item_id: string; p_user_id: string }
         Returns: number
@@ -766,6 +767,7 @@ export type Database = {
           read_ct: number
         }[]
       }
+      republish_item: { Args: { p_item_id: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
