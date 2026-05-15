@@ -22,6 +22,8 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [focusSubmit, setFocusSubmit] = useState(false);
+  const [sentEmail, setSentEmail] = useState<string | null>(null);
+  const [resendCooldown, setResendCooldown] = useState(0);
   const submitBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -34,6 +36,12 @@ const Login = () => {
       setFocusSubmit(false);
     }
   }, [focusSubmit]);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const id = setTimeout(() => setResendCooldown((s) => s - 1), 1000);
+    return () => clearTimeout(id);
+  }, [resendCooldown]);
 
   const handleGoogleLogin = async () => {
     const result = await lovable.auth.signInWithOAuth("google", {
@@ -64,7 +72,8 @@ const Login = () => {
           },
         });
         if (error) throw error;
-        toast.success(t("login.check_email"));
+        setSentEmail(email);
+        setResendCooldown(60);
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) {
@@ -87,6 +96,25 @@ const Login = () => {
     }
   };
 
+  const handleResend = async () => {
+    if (!sentEmail || resendCooldown > 0) return;
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: sentEmail,
+        options: { emailRedirectTo: `${window.location.origin}?lang=${locale}` },
+      });
+      if (error) throw error;
+      toast.success(t("login.email_resent"));
+      setResendCooldown(60);
+    } catch (err: any) {
+      toast.error(err?.message || t("login.auth_error"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4">
       <div className="w-full max-w-sm text-center">
@@ -96,9 +124,44 @@ const Login = () => {
           </h1>
         </Link>
         <p className="text-muted-foreground mb-8">
-          {subtitle}
+          {sentEmail ? t("login.check_email_title") : subtitle}
         </p>
 
+        {sentEmail ? (
+          <div className="flex flex-col gap-4 text-left">
+            <div className="rounded-lg border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
+              <p className="mb-2 text-foreground font-medium">{t("login.check_email_title")}</p>
+              <p>
+                {t("login.check_email_desc")}{" "}
+                <span className="text-foreground font-medium break-all">{sentEmail}</span>
+              </p>
+            </div>
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              className="w-full rounded-lg"
+              disabled={submitting || resendCooldown > 0}
+              onClick={handleResend}
+            >
+              {resendCooldown > 0
+                ? `${t("login.resend_in")} ${resendCooldown}s`
+                : t("login.resend_email")}
+            </Button>
+            <button
+              type="button"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              onClick={() => {
+                setSentEmail(null);
+                setResendCooldown(0);
+                setMode("signin");
+              }}
+            >
+              {t("login.back_to_login")}
+            </button>
+          </div>
+        ) : (
+        <>
         <form onSubmit={handleEmailSubmit} className="flex flex-col gap-3 text-left mb-4">
           <div className="space-y-1.5">
             <Label htmlFor="email">{t("login.email")}</Label>
@@ -174,6 +237,8 @@ const Login = () => {
             {t("login.continue_apple")}
           </Button>
         </div>
+        </>
+        )}
       </div>
     </div>
   );
