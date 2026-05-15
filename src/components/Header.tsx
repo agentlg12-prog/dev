@@ -35,6 +35,11 @@ const Header = () => {
     navigate("/profile", { state: { scrollToSection: "active-pickups-section" } });
   };
 
+  const handleMyItems = () => {
+    setMenuOpen(false);
+    navigate("/profile", { state: { tab: "items" } });
+  };
+
   const handleAuth = () => {
     if (user) {
       signOut();
@@ -77,6 +82,12 @@ const Header = () => {
             <button onClick={handleActivePickups} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
               <Clock className="w-4 h-4" />
               {t("nav.active_pickups")}
+            </button>
+          )}
+          {user && (
+            <button onClick={handleMyItems} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+              <Plus className="w-4 h-4" />
+              {t("nav.my_items")}
             </button>
           )}
           <a href="#faq" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
@@ -137,6 +148,12 @@ const Header = () => {
             <button onClick={handleActivePickups} className="text-left text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
               <Clock className="w-4 h-4" />
               {t("nav.active_pickups")}
+            </button>
+          )}
+          {user && (
+            <button onClick={handleMyItems} className="text-left text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
+              <Plus className="w-4 h-4" />
+              {t("nav.my_items")}
             </button>
           )}
           <a href="#faq" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
