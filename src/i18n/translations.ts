@@ -253,6 +253,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "item.notify_enabled": "Notifica attivata",
     "item.cancel_confirm_title": "Vuoi annullare la richiesta?",
     "item.cancel_confirm_desc": "Il Token verrà rimborsato al richiedente.",
+    "item.owner_cancel_warning": "Per questa azione riceverai un richiamo. Una futura mancata risposta a una richiesta di ritiro ne comporterà un altro.",
     "item.report_confirm_title": "Segnala indisponibilità del proprietario?",
     "item.report_confirm_desc": "Il claim verrà annullato e il Token ti verrà rimborsato.",
     "item.confirm_pickup": "Confermo il ritiro avvenuto ",
