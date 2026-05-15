@@ -663,6 +663,19 @@ const Profile = () => {
                 </div>
                 {item.status !== "in_negotiation" && item.status !== "reserved" && (
                   <>
+                    {item.status === "pickup_failed" && (
+                      <Button
+                        variant="default"
+                        size="sm"
+                        className="shrink-0 rounded-lg"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setRepublishConfirm({ id: item.id, title: item.title });
+                        }}
+                      >
+                        {t("profile.republish")}
+                      </Button>
+                    )}
                     <Button
                       variant="ghost"
                       size="icon"
