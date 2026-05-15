@@ -12,7 +12,7 @@ export const useMyItems = () => {
         .from("items")
         .select("*")
         .eq("user_id", user!.id)
-        .not("status", "in", "(claimed,withdrawn)")
+        .in("status", ["available", "in_negotiation", "reserved", "pickup_failed"])
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data as Item[];
