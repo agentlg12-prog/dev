@@ -8,6 +8,8 @@ import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import { toast } from "sonner";
 import { useI18n } from "@/i18n/I18nContext";
+import { Check, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const Login = () => {
   const { user } = useAuth();
@@ -25,6 +27,14 @@ const Login = () => {
   const [sentEmail, setSentEmail] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(0);
   const submitBtnRef = useRef<HTMLButtonElement>(null);
+
+  const pwChecks = [
+    { key: "len", ok: password.length >= 8, label: t("login.pw_len") },
+    { key: "upper", ok: /[A-Z]/.test(password), label: t("login.pw_upper") },
+    { key: "lower", ok: /[a-z]/.test(password), label: t("login.pw_lower") },
+    { key: "num", ok: /\d/.test(password), label: t("login.pw_num") },
+  ];
+  const pwValid = pwChecks.every((c) => c.ok);
 
   useEffect(() => {
     if (user) navigate(redirectTo, { replace: true });
@@ -60,6 +70,10 @@ const Login = () => {
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) return;
+    if (mode === "signup" && !pwValid) {
+      toast.error(t("login.pw_invalid"));
+      return;
+    }
     setSubmitting(true);
     try {
       if (mode === "signup") {
@@ -182,11 +196,42 @@ const Login = () => {
               autoComplete="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              minLength={6}
+              minLength={mode === "signup" ? 8 : 6}
               required
             />
+            {mode === "signup" && (
+              <ul className="mt-2 space-y-1">
+                {pwChecks.map((c) => (
+                  <li
+                    key={c.key}
+                    className={cn(
+                      "flex items-center gap-2 text-xs transition-colors",
+                      c.ok ? "text-primary" : "text-muted-foreground"
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "flex h-4 w-4 items-center justify-center rounded-full border transition-colors",
+                        c.ok
+                          ? "bg-primary border-primary text-primary-foreground"
+                          : "border-border"
+                      )}
+                    >
+                      {c.ok ? <Check className="h-3 w-3" /> : <X className="h-3 w-3 opacity-40" />}
+                    </span>
+                    {c.label}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-          <Button ref={submitBtnRef} type="submit" size="lg" className="w-full rounded-lg" disabled={submitting}>
+          <Button
+            ref={submitBtnRef}
+            type="submit"
+            size="lg"
+            className="w-full rounded-lg"
+            disabled={submitting || (mode === "signup" && !pwValid)}
+          >
             {submitting ? t("login.submitting") : mode === "signup" ? t("login.signup") : t("login.signin")}
           </Button>
           <button
