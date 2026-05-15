@@ -50,6 +50,7 @@ const Profile = () => {
   const [republishing, setRepublishing] = useState<string | null>(null);
   const [itemToDelete, setItemToDelete] = useState<{ id: string; title: string } | null>(null);
   const [deletingItem, setDeletingItem] = useState(false);
+  const [republishConfirm, setRepublishConfirm] = useState<{ id: string; title: string } | null>(null);
 
   const { data: myProfile, refetch: refetchProfile } = useMyProfile() as { data: any; refetch: () => void };
   const { isPremium, subscription } = useSubscription();
@@ -137,17 +138,16 @@ const Profile = () => {
   const handleRepublish = async (itemId: string) => {
     setRepublishing(itemId);
     try {
-      const { error } = await supabase
-        .from("items")
-        .update({ status: "available", updated_at: new Date().toISOString() })
-        .eq("id", itemId);
+      const { error } = await supabase.rpc("republish_item", { p_item_id: itemId });
       if (error) throw error;
       toast({ title: t("profile.republished") });
       refetchWithdrawn();
+      queryClient.invalidateQueries({ queryKey: ["my-items", user?.id] });
     } catch {
       toast({ title: t("profile.republish_error"), variant: "destructive" });
     } finally {
       setRepublishing(null);
+      setRepublishConfirm(null);
     }
   };
 
