@@ -68,6 +68,8 @@ const Profile = () => {
   // Scroll to a section if requested via navigation state
   useEffect(() => {
     const target = (location.state as any)?.scrollToSection as string | undefined;
+    const tab = (location.state as any)?.tab as string | undefined;
+    if (tab) setActiveTab(tab);
     if (!target || loading || !user) return;
     const tryScroll = (attempt = 0) => {
       const el = document.getElementById(target);
