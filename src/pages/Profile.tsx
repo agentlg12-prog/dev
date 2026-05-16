@@ -791,7 +791,12 @@ const Profile = () => {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("profile.republish_confirm_title")}</AlertDialogTitle>
-            <AlertDialogDescription>{t("profile.republish_confirm_body")}</AlertDialogDescription>
+            <AlertDialogDescription asChild>
+              <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
+                <li>{t("profile.republish_confirm_body_1")}</li>
+                <li className="text-destructive">{t("profile.republish_confirm_body_2")}</li>
+              </ul>
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("item.confirm_cancel")}</AlertDialogCancel>
