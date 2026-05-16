@@ -209,7 +209,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "item.status.withdrawn": "Ritirato",
     "item.status.pickup_failed": "Ritiro fallito",
     "profile.republish_confirm_title": "Ripubblicare l'oggetto?",
-    "profile.republish_confirm_body": "Ripubblica solo se sei davvero intenzionato a cederlo. Una nuova mancata risposta comporterà un ulteriore richiamo.",
+    "profile.republish_confirm_body": "Ripubblica l’oggetto solo se sei davvero disponibile a cederlo! Ulteriori mancate risposte o indisponibilità al ritiro comporteranno un nuovo richiamo.",
     "profile.republish_confirm_action": "Ripubblica",
     "leaderboard.badge": "Classifica",
     "leaderboard.title": "Scala la classifica e vinci Token! ",
