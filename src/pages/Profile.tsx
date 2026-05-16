@@ -626,7 +626,7 @@ const Profile = () => {
             {myItems.map((item) => (
               <div
                 key={item.id}
-                className="flex gap-3 items-center rounded-xl border border-border p-3 cursor-pointer hover:bg-secondary/50"
+                className="flex flex-wrap gap-3 items-center rounded-xl border border-border p-3 cursor-pointer hover:bg-secondary/50"
                 onClick={() => {
                   navigate(`/item/${item.id}`);
                 }}
@@ -658,7 +658,7 @@ const Profile = () => {
                   })()}
                 </div>
                 {item.status !== "in_negotiation" && item.status !== "reserved" && (
-                  <>
+                  <div className="flex items-center gap-2 ml-auto basis-full sm:basis-auto justify-end">
                     {item.status === "pickup_failed" && (
                       <Button
                         variant="default"
@@ -695,7 +695,7 @@ const Profile = () => {
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>
-                  </>
+                  </div>
                 )}
                 <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0 hidden sm:block" />
               </div>
