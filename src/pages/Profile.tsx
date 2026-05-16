@@ -789,8 +789,8 @@ const Profile = () => {
 
       <AlertDialog open={!!republishConfirm} onOpenChange={(o) => !o && setRepublishConfirm(null)}>
         <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("profile.republish_confirm_title")}</AlertDialogTitle>
+          <AlertDialogHeader className="text-left">
+            <AlertDialogTitle className="text-left">{t("profile.republish_confirm_title")}</AlertDialogTitle>
             <AlertDialogDescription asChild>
               <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
                 <li className="text-left">{t("profile.republish_confirm_body_1")}</li>
