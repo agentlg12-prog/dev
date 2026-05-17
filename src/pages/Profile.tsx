@@ -8,7 +8,7 @@ import { useMyClaims } from "@/hooks/useMyClaims";
 import { useMyWithdrawnItems } from "@/hooks/useMyWithdrawnItems";
 import Header from "@/components/Header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2, Pencil, RotateCcw, AlertTriangle, LogOut, Trophy, MapPin, Upload, Sparkles } from "lucide-react";
+import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2, Pencil, RotateCcw, AlertTriangle, LogOut, Trophy, MapPin, Upload, Sparkles, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,6 +27,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { useMyProfile } from "@/hooks/useLeaderboard";
+import { useTheme } from "@/contexts/ThemeContext";
 import { useSubscription } from "@/hooks/useSubscription";
 import { generateFunnyName } from "@/lib/nameGenerator";
 import { generatePixelAvatarDataUrl, generateRandomPixelAvatarDataUrl } from "@/lib/pixelAvatar";
@@ -39,6 +40,7 @@ const Profile = () => {
   const location = useLocation();
   const { user, loading, signOut } = useAuth();
   const { t } = useI18n();
+  const { theme, toggleTheme } = useTheme();
   const { balance } = useUserTokens();
   const { data: myItems = [] } = useMyItems();
   const { data: favorites = [] } = useMyFavorites();
@@ -327,6 +329,18 @@ const Profile = () => {
               >
                 <LogOut className="w-4 h-4" />
                 {t("nav.logout")}
+              </Button>
+            </div>
+
+            {/* Theme toggle */}
+            <div className="rounded-xl border border-border p-4 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                {theme === "dark" ? <Moon className="w-5 h-5 text-muted-foreground" /> : <Sun className="w-5 h-5 text-muted-foreground" />}
+                <p className="font-medium text-foreground">{theme === "dark" ? "Dark mode" : "Light mode"}</p>
+              </div>
+              <Button variant="outline" size="sm" className="rounded-lg gap-1.5" onClick={toggleTheme}>
+                {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                {theme === "dark" ? "Light" : "Dark"}
               </Button>
             </div>
 
