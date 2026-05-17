@@ -52,7 +52,7 @@ export const useItemQuestions = (itemId: string) => {
       if (!user) throw new Error("Not authenticated");
       const { error } = await supabase
         .from("item_questions")
-        .insert({ item_id: itemId, content });
+        .insert({ item_id: itemId, content, asker_id: user.id });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -84,4 +84,27 @@ export const useItemQuestions = (itemId: string) => {
   });
 
   return { questions, isLoading, askQuestion: askQuestion.mutate, answerQuestion: answerQuestion.mutate };
+};
+
+// Recent public questions asked by the current user (last 24h),
+// used by the antispam filter to detect duplicates and burst sending.
+export const useMyRecentQuestions = () => {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["my-recent-questions", user?.id],
+    enabled: !!user?.id,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const since = new Date(Date.now() - 24 * 3_600_000).toISOString();
+      const { data, error } = await supabase
+        .from("item_questions")
+        .select("content, created_at")
+        .eq("asker_id", user!.id)
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return (data ?? []) as { content: string; created_at: string }[];
+    },
+  });
 };
