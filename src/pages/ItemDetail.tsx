@@ -30,6 +30,7 @@ import { toast } from "@/hooks/use-toast";
 import { toast as sonner } from "sonner";
 import { containsContactInfo } from "@/lib/contactFilter";
 import { containsInappropriateContent } from "@/lib/inappropriateFilter";
+import { detectSpam } from "@/lib/spamFilter";
 import { openAppeal } from "@/lib/appeal";
 import tokenIcon from "@/assets/logo.png";
 import { useState, useRef, useEffect } from "react";
@@ -139,7 +140,7 @@ const ItemDetail = () => {
   // Logs a blocked message to the backend and shows a toast with an "Appeal" action.
   const notifyBlocked = async (input: {
     surface: "public_question" | "public_answer" | "private_chat";
-    kind: "contact" | "inappropriate";
+    kind: "contact" | "inappropriate" | "spam";
     reason: string;
     content: string;
     itemId?: string | null;
