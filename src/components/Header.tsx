@@ -61,36 +61,36 @@ const Header = () => {
           </h1>
         </div>
 
-        <nav className="hidden xl:flex items-center gap-5">
-          <button onClick={handleExplore} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+        <nav className="hidden md:flex items-center gap-3 lg:gap-4 text-sm lg:text-[15px]">
+          <button onClick={handleExplore} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5 whitespace-nowrap">
             <Search className="w-4 h-4" />
             {t("nav.explore")}
           </button>
-          <Link to="/publish" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+          <Link to="/publish" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5 whitespace-nowrap">
             <Plus className="w-4 h-4" />
             {t("nav.publish")}
           </Link>
-          <Link to="/tokens" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+          <Link to="/tokens" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5 whitespace-nowrap">
             <Coins className="w-4 h-4" />
             {t("nav.tokens")}
           </Link>
-          <Link to="/leaderboard" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+          <Link to="/leaderboard" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5 whitespace-nowrap">
             <Trophy className="w-4 h-4" />
             {t("nav.leaderboard")}
           </Link>
           {user && (
-            <button onClick={handleActivePickups} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+            <button onClick={handleActivePickups} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5 whitespace-nowrap">
               <Clock className="w-4 h-4" />
               {t("nav.active_pickups")}
             </button>
           )}
           {user && (
-            <button onClick={handleMyItems} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+            <button onClick={handleMyItems} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5 whitespace-nowrap">
               <Package className="w-4 h-4" />
               {t("nav.my_items")}
             </button>
           )}
-          <a href="#faq" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+          <a href="#faq" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5 whitespace-nowrap">
             <HelpCircle className="w-4 h-4" />
             {t("nav.faq")}
           </a>
@@ -104,21 +104,21 @@ const Header = () => {
           </button>
           {user && <NotificationBell />}
           {user ? (
-            <Link to="/profile" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
+            <Link to="/profile" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5 whitespace-nowrap">
               <UserAvatar
                 seed={displayName}
                 src={myProfile?.avatar_url}
                 className="w-6 h-6 rounded-md"
                 alt=""
               />
-              <span className="max-w-[140px] truncate">{displayName || t("nav.profile")}</span>
+              <span className="max-w-[100px] truncate">{displayName || t("nav.profile")}</span>
             </Link>
           ) : (
             <Button size="default" className="rounded-lg" onClick={handleAuth}>{t("nav.login")}</Button>
           )}
         </nav>
 
-        <div className="xl:hidden flex items-center gap-1">
+        <div className="md:hidden flex items-center gap-1">
           {user && <NotificationBell />}
           <button className="p-2 text-foreground" onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -127,7 +127,7 @@ const Header = () => {
       </div>
 
       {menuOpen && (
-        <div className="xl:hidden border-t border-border px-4 py-4 flex flex-col gap-3 bg-background">
+        <div className="md:hidden border-t border-border px-4 py-4 flex flex-col gap-3 bg-background">
           <button onClick={handleExplore} className="text-left text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
             <Search className="w-4 h-4" />
             {t("nav.explore")}
