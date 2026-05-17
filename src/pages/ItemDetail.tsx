@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useI18n } from "@/i18n/I18nContext";
 import { useItemLikes } from "@/hooks/useItemLikes";
 import { useItemClaim } from "@/hooks/useItemClaim";
-import { useItemQuestions } from "@/hooks/useItemQuestions";
+import { useItemQuestions, useMyRecentQuestions } from "@/hooks/useItemQuestions";
 import { useClaimChat } from "@/hooks/useClaimChat";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useCall, useCallBlocks } from "@/contexts/CallContext";
@@ -30,6 +30,7 @@ import { toast } from "@/hooks/use-toast";
 import { toast as sonner } from "sonner";
 import { containsContactInfo } from "@/lib/contactFilter";
 import { containsInappropriateContent } from "@/lib/inappropriateFilter";
+import { detectSpam } from "@/lib/spamFilter";
 import { openAppeal } from "@/lib/appeal";
 import tokenIcon from "@/assets/logo.png";
 import { useState, useRef, useEffect } from "react";
@@ -77,6 +78,7 @@ const ItemDetail = () => {
   const { activeClaim, userClaim, isInNegotiation, isUserClaimer, isUserQueued, queuePosition, queueSize, createClaim, isCreating, cancelClaim, isCancelling, confirmPickup, isConfirming } = useItemClaim(id!);
   const { isPremium } = useSubscription();
   const { questions, askQuestion, answerQuestion } = useItemQuestions(id!);
+  const { data: myRecentQuestions = [] } = useMyRecentQuestions();
   const isOwner = user?.id === item?.user_id;
   const currentClaimId = activeClaim?.id ?? userClaim?.id ?? null;
   const { messages, sendMessage, isSending } = useClaimChat(!isOwner && isUserClaimer ? currentClaimId : null);
@@ -139,7 +141,7 @@ const ItemDetail = () => {
   // Logs a blocked message to the backend and shows a toast with an "Appeal" action.
   const notifyBlocked = async (input: {
     surface: "public_question" | "public_answer" | "private_chat";
-    kind: "contact" | "inappropriate";
+    kind: "contact" | "inappropriate" | "spam";
     reason: string;
     content: string;
     itemId?: string | null;
@@ -318,6 +320,23 @@ const ItemDetail = () => {
         surface: "public_question",
         kind: "inappropriate",
         reason: t("item.inappropriate_blocked"),
+        content: questionInput,
+        itemId: item.id,
+      });
+      return;
+    }
+    const spamKind = detectSpam(questionInput, myRecentQuestions);
+    if (spamKind) {
+      const reasonKey =
+        spamKind === "repeated_chars" ? "item.spam_repeated"
+        : spamKind === "all_caps" ? "item.spam_caps"
+        : spamKind === "promo" ? "item.spam_promo"
+        : spamKind === "duplicate" ? "item.spam_duplicate"
+        : "item.spam_rate";
+      void notifyBlocked({
+        surface: "public_question",
+        kind: "spam",
+        reason: t(reasonKey),
         content: questionInput,
         itemId: item.id,
       });

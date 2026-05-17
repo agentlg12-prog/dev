@@ -9,7 +9,7 @@ const corsHeaders = {
 
 interface Body {
   surface: "public_question" | "public_answer" | "private_chat";
-  filter_kind: "contact" | "inappropriate";
+  filter_kind: "contact" | "inappropriate" | "spam";
   reason?: string;
   content?: string;
   item_id?: string | null;
@@ -17,7 +17,7 @@ interface Body {
 }
 
 const ALLOWED_SURFACES = ["public_question", "public_answer", "private_chat"];
-const ALLOWED_KINDS = ["contact", "inappropriate"];
+const ALLOWED_KINDS = ["contact", "inappropriate", "spam"];
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
