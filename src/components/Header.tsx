@@ -61,7 +61,7 @@ const Header = () => {
           </h1>
         </div>
 
-        <nav className="hidden lg:flex items-center gap-6">
+        <nav className="hidden xl:flex items-center gap-5">
           <button onClick={handleExplore} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5">
             <Search className="w-4 h-4" />
             {t("nav.explore")}
@@ -118,7 +118,7 @@ const Header = () => {
           )}
         </nav>
 
-        <div className="lg:hidden flex items-center gap-1">
+        <div className="xl:hidden flex items-center gap-1">
           {user && <NotificationBell />}
           <button className="p-2 text-foreground" onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -127,7 +127,7 @@ const Header = () => {
       </div>
 
       {menuOpen && (
-        <div className="lg:hidden border-t border-border px-4 py-4 flex flex-col gap-3 bg-background">
+        <div className="xl:hidden border-t border-border px-4 py-4 flex flex-col gap-3 bg-background">
           <button onClick={handleExplore} className="text-left text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
             <Search className="w-4 h-4" />
             {t("nav.explore")}
