@@ -259,6 +259,7 @@ export type Database = {
         Row: {
           answer: string | null
           answered_at: string | null
+          asker_id: string | null
           content: string
           created_at: string
           id: string
@@ -267,6 +268,7 @@ export type Database = {
         Insert: {
           answer?: string | null
           answered_at?: string | null
+          asker_id?: string | null
           content: string
           created_at?: string
           id?: string
@@ -275,6 +277,7 @@ export type Database = {
         Update: {
           answer?: string | null
           answered_at?: string | null
+          asker_id?: string | null
           content?: string
           created_at?: string
           id?: string

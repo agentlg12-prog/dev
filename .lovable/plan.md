@@ -1,70 +1,56 @@
-## Obiettivo
+# Antispam Q&A pubblica
 
-Produrre un singolo file Markdown esaustivo (`/mnt/documents/DOCUMENTAZIONE_TECNICA.md`) che documenti tutte le funzionalità correnti della piattaforma, scaricabile come artifact.
+Estensione del sistema di moderazione esistente alle domande pubbliche (`item_questions`). I controlli vengono fatti lato client prima dell'invio; ogni blocco viene registrato in `moderation_decisions` tramite la edge function `log-message-moderation` già in uso, così l'utente può fare appello con il flusso esistente.
 
-## Contenuto del documento
+> Nota: il rate limiting "vero" lato server non è supportato dalle nostre primitive backend. Lo implementiamo come controllo client-side basato sulla cronologia recente dell'utente letta da `item_questions` (timestamp + content). Resta aggirabile da un attaccante determinato, ma copre il 99% dei casi reali. Se vuoi un rate limit forte ti serve un'infrastruttura dedicata che oggi non abbiamo.
 
-1. **Panoramica prodotto**
-   - Concept zero-waste, modello a token (0.99 valuta locale, pacchetti 1/5/10/20)
-   - Ricavato a sostegno piattaforma + 1/3 a progetti ecosostenibili
-   - Stack: React 18 + Vite + TS + Tailwind + shadcn/ui, Lovable Cloud (Supabase)
+## Regole di spam
 
-2. **Identità visiva e i18n**
-   - Bold & Minimal, Space Grotesk, primary teal #2A9D8F
-   - I18nContext + translations, LanguageSwitcher, ThemeContext
+Nuovo file `src/lib/spamFilter.ts` con funzione `detectSpam(text, history)` che restituisce un `SpamKind | null`:
 
-3. **Autenticazione**
-   - Email/password + Google + Apple
-   - AuthContext, flussi login/logout, niente profili utente forzati (ma esiste `user_profiles` per punti/avatar/display_name)
-   - Ruoli admin via `user_roles` + `has_role()`
+1. **`repeated_chars`** — sequenza dello stesso carattere ≥ 6 volte (es. `aaaaaa`, `!!!!!!`), oppure ≥ 80% del testo è la stessa lettera (escluso whitespace).
+2. **`all_caps`** — testo ≥ 15 caratteri e ≥ 80% lettere maiuscole.
+3. **`promo`** — pattern promozionali: parole come `sconto`, `offerta`, `gratis`, `promo`, `discount`, `free`, `coupon`, `vendita`, `compra`, `buy now`, `click here`, `visita`, multi-lingua (IT/EN/ES/FR/DE). URL e domini sono già coperti dal `contactFilter` esistente.
+4. **`duplicate`** — il testo normalizzato (lowercase + trim + collapse spazi) coincide con una domanda dell'utente fatta nelle ultime 24 ore (su questo o altri item).
+5. **`rate_limit`** — l'utente ha inviato ≥ 5 domande nell'ultimo minuto o ≥ 20 nell'ultima ora.
 
-4. **Routing e pagine** (tabella per ognuna delle 14 pagine in `src/pages` con scopo, dati letti, azioni)
+## Integrazione in `ItemDetail.tsx`
 
-5. **Funzionalità core**
-   - Pubblicazione oggetti (`PublishItem` + moderazione AI `moderate-item`)
-   - Esplorazione (`Index`, `ItemCard`, `ItemsMap`, `CategoryFilter`, `LocationFilter`, `CityLeaderboardStrip`)
-   - Dettaglio oggetto + Q&A pubbliche + likes
-   - Sistema claim/ritiro (claim, queue per premium, scadenza 3 giorni, refund token, conferma pickup, +100 punti owner / +10 publish)
-   - Chat 1-to-1 per claim (`useClaimChat`, filtro contatti, moderazione `log-message-moderation`)
-   - Chiamate (stato corrente: WebRTC via `CallContext` + `call_signals` + `call_blocks`; piano migrazione Twilio descritto in `.lovable/plan.md`)
-   - Notifiche in-app (`notifications` + trigger `notify_*`) + push (`device_tokens`, `usePushNotifications`, `send-push-notification` con Firebase)
-   - Moderazione AI item + appelli utente (`moderation_decisions`, `moderation_appeals`, pagine Appeals e AdminAppeals)
-   - Token shop + Stripe Embedded Checkout (`TokenShop`, `Checkout`, `create-checkout`, `payments-webhook`, `get-stripe-price`)
-   - Premium subscription (`Premium`, `useSubscription`, `subscriptions`, `create-portal-session`)
-   - Leaderboard + profilo pubblico
-   - Cancellazione account (`delete-account`)
-   - Geocoding indirizzi (`geocode-search`, `AddressAutocomplete`)
+Nel submit della domanda pubblica (`handleAskQuestion`), prima della chiamata `askQuestion()`:
 
-6. **Schema database** (per ogni tabella delle 16 in Supabase: colonne, default, RLS policies, scopo)
-   - call_blocks, call_signals, claims, device_tokens, item_likes, item_questions, items, message_moderation_decisions, messages, moderation_appeals, moderation_decisions, notifications, subscriptions, user_profiles, user_roles, user_tokens
+```text
+1. detectContactInfo  → blocco "contact" (già esiste)
+2. containsInappropriateContent → blocco "profanity" (già esiste)
+3. detectSpam(text, recentHistory) → blocco "spam:<kind>" (NUOVO)
+```
 
-7. **Database functions** (per ognuna: firma, scopo, logica chiave)
-   - `claim_item`, `cancel_claim`, `confirm_pickup`, `promote_next_claim`, `get_queue_position`, `get_user_reliability`, `has_role`, `has_active_subscription`, `award_points_on_item_publish`, `notify_*` (4 trigger), `dispatch_push_notification`, `update_updated_at_column`
+La `recentHistory` viene caricata via nuova query nel hook `useItemQuestions` (o direttamente in ItemDetail): tutte le domande dell'utente corrente nelle ultime 24h, ordinate per data. Cache di 1 min con React Query.
 
-8. **Edge functions** (per ognuna: input, output, secrets usati, verify_jwt)
-   - create-checkout, create-portal-session, delete-account, geocode-search, get-stripe-price, log-message-moderation, moderate-item, payments-webhook, send-push-notification
+> Limite RLS: `item_questions` non ha `user_id` (le domande sono anonime). Per individuare quelle dell'utente serve aggiungere la colonna — vedi sezione Database.
 
-9. **Storage**
-   - Buckets `item-images` e `avatars` (entrambi pubblici)
+## Log moderazione
 
-10. **Secrets configurati**
-    - Stripe sandbox + webhook, Firebase service account, Lovable AI key, chiavi Supabase
+Riuso della edge function `log-message-moderation` con `surface: "public_question"` e `filter_kind: "spam_<sotto-tipo>"`. L'utente vede il toast standard "Messaggio bloccato" con link alla pagina Appeals, identico al flusso contatti/insulti.
 
-11. **Sicurezza & RLS**
-    - Pattern auth.uid() su tutte le tabelle; service role per webhook/moderazione
-    - Filtri contatti (`contactFilter.ts`) e contenuti inappropriati (`inappropriateFilter.ts`)
+## Database
 
-12. **Mobile**
-    - Capacitor configurato (`capacitor.config.ts`)
+Migration necessaria per attribuire le domande all'autore (oggi sono anonime):
 
-13. **Roadmap nota**
-    - Migrazione chiamate WebRTC → Twilio (sintesi `.lovable/plan.md`)
+- `ALTER TABLE item_questions ADD COLUMN asker_id uuid` (nullable per retro-compat sui record esistenti).
+- Default `auth.uid()` lato app (impostato all'insert).
+- Policy INSERT aggiornata: `auth.uid() = asker_id`.
+- Indice su `(asker_id, created_at DESC)` per le query di rate limit / duplicati.
+- Le policy SELECT rimangono pubbliche (la Q&A resta visibile a tutti). Il display name non viene mostrato: l'`asker_id` serve solo per i controlli antispam.
 
-## Output
+## File toccati
 
-Singolo file `DOCUMENTAZIONE_TECNICA.md` in `/mnt/documents/`, fornito come `<lov-artifact>` scaricabile. Stima: ~25-35 KB di Markdown, ~30-50 pagine stampate.
+- **NUOVO** `src/lib/spamFilter.ts` — regole `detectSpam` + test pattern multi-lingua
+- `src/hooks/useItemQuestions.ts` — nuova query `useMyRecentQuestions()` (24h, utente corrente)
+- `src/pages/ItemDetail.tsx` — chiamata a `detectSpam` nel submit + log
+- `src/i18n/translations.ts` — 5 nuove chiavi (IT/EN/DE/ES/FR) per i messaggi di errore: `chat.spam_repeated`, `chat.spam_caps`, `chat.spam_promo`, `chat.spam_duplicate`, `chat.spam_rate`
+- Migration DB per `asker_id`
 
-## Note
+## Cosa non viene fatto
 
-- Solo lettura del codice + dati già in contesto. Nessuna modifica al progetto.
-- Documento in italiano (lingua dell'utente e dell'app).
+- Niente rate limit server-side (limitazione infrastrutturale nota).
+- Antispam non viene applicato alla chat privata 1-a-1 dei claim né alle risposte del proprietario (fuori scope per scelta tua).
