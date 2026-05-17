@@ -68,7 +68,7 @@ const LanguageSwitcher = () => {
                 l === locale ? "text-primary font-medium" : "text-foreground"
               }`}
             >
-              {FLAG[l]} {l.toUpperCase()}
+              {l.toUpperCase()}
             </button>
           ))}
         </div>
