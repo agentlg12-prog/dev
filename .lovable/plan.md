@@ -1,56 +1,88 @@
-# Antispam Q&A pubblica
+## Pannello Admin / Moderazione
 
-Estensione del sistema di moderazione esistente alle domande pubbliche (`item_questions`). I controlli vengono fatti lato client prima dell'invio; ogni blocco viene registrato in `moderation_decisions` tramite la edge function `log-message-moderation` già in uso, così l'utente può fare appello con il flusso esistente.
+Creiamo una sezione `/admin` accessibile solo agli utenti con ruolo `admin` (gestito tramite la tabella `user_roles` già esistente, con la funzione `has_role`). L'attuale pagina `/admin/appeals` resta come sotto-sezione.
 
-> Nota: il rate limiting "vero" lato server non è supportato dalle nostre primitive backend. Lo implementiamo come controllo client-side basato sulla cronologia recente dell'utente letta da `item_questions` (timestamp + content). Resta aggirabile da un attaccante determinato, ma copre il 99% dei casi reali. Se vuoi un rate limit forte ti serve un'infrastruttura dedicata che oggi non abbiamo.
+### Struttura
 
-## Regole di spam
+Nuovo layout con sidebar (`/admin/*`):
 
-Nuovo file `src/lib/spamFilter.ts` con funzione `detectSpam(text, history)` che restituisce un `SpamKind | null`:
-
-1. **`repeated_chars`** — sequenza dello stesso carattere ≥ 6 volte (es. `aaaaaa`, `!!!!!!`), oppure ≥ 80% del testo è la stessa lettera (escluso whitespace).
-2. **`all_caps`** — testo ≥ 15 caratteri e ≥ 80% lettere maiuscole.
-3. **`promo`** — pattern promozionali: parole come `sconto`, `offerta`, `gratis`, `promo`, `discount`, `free`, `coupon`, `vendita`, `compra`, `buy now`, `click here`, `visita`, multi-lingua (IT/EN/ES/FR/DE). URL e domini sono già coperti dal `contactFilter` esistente.
-4. **`duplicate`** — il testo normalizzato (lowercase + trim + collapse spazi) coincide con una domanda dell'utente fatta nelle ultime 24 ore (su questo o altri item).
-5. **`rate_limit`** — l'utente ha inviato ≥ 5 domande nell'ultimo minuto o ≥ 20 nell'ultima ora.
-
-## Integrazione in `ItemDetail.tsx`
-
-Nel submit della domanda pubblica (`handleAskQuestion`), prima della chiamata `askQuestion()`:
-
-```text
-1. detectContactInfo  → blocco "contact" (già esiste)
-2. containsInappropriateContent → blocco "profanity" (già esiste)
-3. detectSpam(text, recentHistory) → blocco "spam:<kind>" (NUOVO)
+```
+/admin                  → Dashboard (KPI + grafici)
+/admin/appeals          → (già esistente) Appelli moderazione
+/admin/moderation       → Decisioni di moderazione (items + messaggi)
+/admin/users            → Lista utenti + dettagli + azioni
 ```
 
-La `recentHistory` viene caricata via nuova query nel hook `useItemQuestions` (o direttamente in ItemDetail): tutte le domande dell'utente corrente nelle ultime 24h, ordinate per data. Cache di 1 min con React Query.
+### 1. Dashboard `/admin`
 
-> Limite RLS: `item_questions` non ha `user_id` (le domande sono anonime). Per individuare quelle dell'utente serve aggiungere la colonna — vedi sezione Database.
+KPI cards con conteggi live:
+- Utenti totali, nuovi (7g / 30g)
+- Oggetti pubblicati (totali, available, claimed, withdrawn, pickup_failed)
+- Claim attivi (pending / queued / completed / cancelled)
+- Appelli in attesa
+- Decisioni di moderazione respinte negli ultimi 7g (items + messaggi)
+- Top categorie di spam/blocco messaggi (`filter_kind`)
 
-## Log moderazione
+Grafici semplici (Recharts già nel progetto):
+- Iscrizioni utenti per giorno (ultimi 30g)
+- Pubblicazioni oggetti per giorno
+- Messaggi bloccati per `filter_kind` (bar chart)
 
-Riuso della edge function `log-message-moderation` con `surface: "public_question"` e `filter_kind: "spam_<sotto-tipo>"`. L'utente vede il toast standard "Messaggio bloccato" con link alla pagina Appeals, identico al flusso contatti/insulti.
+### 2. `/admin/moderation`
 
-## Database
+Tab unificato per:
+- **Items bloccati** — query su `moderation_decisions` dove `allowed = false`, con filtro per categoria/data e link all'utente
+- **Messaggi bloccati** — query su `message_moderation_decisions` con filtro per `surface` (`public_question`, ecc.) e `filter_kind` (`spam`, `contact`, `inappropriate`)
 
-Migration necessaria per attribuire le domande all'autore (oggi sono anonime):
+Per ogni riga: snippet, utente, data, categoria, pulsante "Apri appello collegato" se presente.
 
-- `ALTER TABLE item_questions ADD COLUMN asker_id uuid` (nullable per retro-compat sui record esistenti).
-- Default `auth.uid()` lato app (impostato all'insert).
-- Policy INSERT aggiornata: `auth.uid() = asker_id`.
-- Indice su `(asker_id, created_at DESC)` per le query di rate limit / duplicati.
-- Le policy SELECT rimangono pubbliche (la Q&A resta visibile a tutti). Il display name non viene mostrato: l'`asker_id` serve solo per i controlli antispam.
+### 3. `/admin/users`
 
-## File toccati
+Lista paginata utenti (`user_profiles` + join opzionale con conteggi):
+- Avatar, display_name, country, points, data iscrizione
+- Conteggio oggetti pubblicati, claim completati/falliti, blocchi moderazione subiti (count su `moderation_decisions` e `message_moderation_decisions`)
+- Badge ruolo (admin / user)
+- Filtro ricerca per nome
+- Riga espandibile con dettagli + azioni admin:
+  - Promuovi/rimuovi ruolo `admin` (insert/delete in `user_roles`)
+  - Link al profilo pubblico
 
-- **NUOVO** `src/lib/spamFilter.ts` — regole `detectSpam` + test pattern multi-lingua
-- `src/hooks/useItemQuestions.ts` — nuova query `useMyRecentQuestions()` (24h, utente corrente)
-- `src/pages/ItemDetail.tsx` — chiamata a `detectSpam` nel submit + log
-- `src/i18n/translations.ts` — 5 nuove chiavi (IT/EN/DE/ES/FR) per i messaggi di errore: `chat.spam_repeated`, `chat.spam_caps`, `chat.spam_promo`, `chat.spam_duplicate`, `chat.spam_rate`
-- Migration DB per `asker_id`
+Le statistiche aggregate per utente vengono calcolate via una nuova RPC `get_admin_user_stats(p_limit, p_offset, p_search)` per evitare N+1.
 
-## Cosa non viene fatto
+### 4. Sicurezza & accesso
 
-- Niente rate limit server-side (limitazione infrastrutturale nota).
-- Antispam non viene applicato alla chat privata 1-a-1 dei claim né alle risposte del proprietario (fuori scope per scelta tua).
+- Tutte le route `/admin/*` sono protette lato client (redirect a `/` se non admin) **e** lato dati: le query usano RLS. Aggiungiamo policy `SELECT` "admin can view all" dove serve:
+  - `user_profiles` → già pubblico in lettura ✓
+  - `items`, `claims`, `notifications` → aggiungiamo policy admin-read-all
+  - `moderation_decisions`, `message_moderation_decisions` → già accessibili a service role; aggiungiamo policy admin SELECT
+- Nuova RPC `get_admin_user_stats` con `SECURITY DEFINER` che fa `has_role(auth.uid(), 'admin')` come prima cosa, altrimenti `raise exception`.
+- Nuova RPC `get_admin_dashboard_kpis()` stessa logica.
+- Nuova RPC `set_user_role(p_user_id, p_role, p_grant boolean)` admin-only.
+
+### 5. Navigazione
+
+- Voce "Admin" nell'header e nel dropdown profilo, visibile **solo** se `has_role(user.id, 'admin')` (nuovo hook `useIsAdmin`).
+- Sidebar interna `/admin` con shadcn `Sidebar` (Dashboard, Moderazione, Appelli, Utenti).
+
+### File toccati
+
+**Nuovi**
+- `src/pages/admin/AdminLayout.tsx` (sidebar + outlet)
+- `src/pages/admin/AdminDashboard.tsx`
+- `src/pages/admin/AdminModeration.tsx`
+- `src/pages/admin/AdminUsers.tsx`
+- `src/hooks/useIsAdmin.ts`
+- `src/hooks/useAdminStats.ts` (React Query wrappers per le RPC)
+- Migration SQL: nuove RPC + policy admin
+
+**Modificati**
+- `src/App.tsx` — nuove route sotto `/admin` con layout annidato; sposta `/admin/appeals` dentro layout
+- `src/components/Header.tsx` — link "Admin" condizionale
+- `src/pages/AdminAppeals.tsx` — adattata al nuovo layout (rimuove `<Header>` interno)
+- `src/i18n/translations.ts` — chiavi admin (IT/EN/DE/ES/FR)
+
+### Non incluso
+- Niente azioni distruttive irreversibili sugli utenti (ban/cancellazione) in questa iterazione — solo gestione ruoli e visualizzazione. Possiamo aggiungerle dopo se serve.
+- Niente export CSV (aggiungibile in seguito).
+
+Confermi e procedo, oppure vuoi modifiche (es. includere ban utenti, export, altre statistiche)?
