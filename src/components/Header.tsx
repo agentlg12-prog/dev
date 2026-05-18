@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Plus, Search, Menu, X, LogOut, Coins, HelpCircle, UserCircle, Trophy, Clock, Package } from "lucide-react";
+import { Plus, Search, Menu, X, LogOut, Coins, HelpCircle, UserCircle, Trophy, Clock, Package, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate, Link } from "react-router-dom";
@@ -7,6 +7,7 @@ import { useI18n } from "@/i18n/I18nContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import NotificationBell from "@/components/NotificationBell";
 import { useMyProfile } from "@/hooks/useLeaderboard";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { scrollToSection } from "@/lib/scrollToSection";
 import UserAvatar from "@/components/UserAvatar";
 import logoImg from "@/assets/logo.png";
@@ -17,6 +18,7 @@ const Header = () => {
   const navigate = useNavigate();
   const { t } = useI18n();
   const { data: myProfile } = useMyProfile() as { data: any };
+  const { data: isAdmin } = useIsAdmin();
   const displayName = myProfile?.display_name || user?.email?.split("@")[0] || "";
 
   const handleExplore = () => {
@@ -92,6 +94,12 @@ const Header = () => {
             <HelpCircle className="w-4 h-4" />
             {t("nav.faq")}
           </a>
+          {isAdmin && (
+            <Link to="/admin" className="text-primary hover:opacity-80 font-medium flex items-center gap-1.5 whitespace-nowrap">
+              <ShieldCheck className="w-4 h-4" />
+              Admin
+            </Link>
+          )}
           <LanguageSwitcher />
           {user && <NotificationBell />}
           {user ? (
@@ -151,6 +159,12 @@ const Header = () => {
             <HelpCircle className="w-4 h-4" />
             {t("nav.faq")}
           </a>
+          {isAdmin && (
+            <Link to="/admin" onClick={() => setMenuOpen(false)} className="text-primary hover:opacity-80 font-medium flex items-center gap-2 py-2">
+              <ShieldCheck className="w-4 h-4" />
+              Admin
+            </Link>
+          )}
           {user && (
             <Link to="/profile" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
               <UserAvatar
