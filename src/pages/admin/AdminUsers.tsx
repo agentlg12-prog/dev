@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import UserAvatar from "@/components/UserAvatar";
 import { toast } from "sonner";
-import { ShieldCheck, ShieldOff } from "lucide-react";
+import { ShieldCheck, ShieldOff, Ban, RotateCcw } from "lucide-react";
 
 interface UserRow {
   user_id: string;
@@ -18,6 +18,8 @@ interface UserRow {
   points: number;
   created_at: string;
   is_admin: boolean;
+  is_banned: boolean;
+  banned_reason: string | null;
   items_published: number;
   claims_completed: number;
   claims_failed: number;
@@ -60,6 +62,34 @@ export default function AdminUsers() {
     },
     onError: (e: any) => toast.error(e.message || "Errore"),
   });
+
+  const toggleBan = useMutation({
+    mutationFn: async ({ userId, ban, reason }: { userId: string; ban: boolean; reason?: string }) => {
+      const { error } = await supabase.rpc("admin_set_user_ban", {
+        p_user_id: userId,
+        p_ban: ban,
+        p_reason: reason ?? null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: (_, v) => {
+      toast.success(v.ban ? "Utente bannato" : "Ban rimosso");
+      qc.invalidateQueries({ queryKey: ["admin", "users"] });
+    },
+    onError: (e: any) => toast.error(e.message || "Errore"),
+  });
+
+  const handleBanClick = (u: UserRow) => {
+    if (u.is_banned) {
+      if (confirm(`Rimuovere il ban da "${u.display_name ?? u.user_id.slice(0, 8)}"?`)) {
+        toggleBan.mutate({ userId: u.user_id, ban: false });
+      }
+    } else {
+      const reason = prompt(`Motivo del ban per "${u.display_name ?? u.user_id.slice(0, 8)}"?`, "");
+      if (reason === null) return;
+      toggleBan.mutate({ userId: u.user_id, ban: true, reason: reason.trim() || undefined });
+    }
+  };
 
   const total = data?.[0]?.total_count ?? 0;
   const maxPage = Math.max(0, Math.ceil(total / PAGE_SIZE) - 1);
@@ -109,10 +139,13 @@ export default function AdminUsers() {
                         alt=""
                       />
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1 flex-wrap">
                           <span className="font-medium truncate">{u.display_name ?? "—"}</span>
                           {u.is_admin && (
                             <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary">ADMIN</span>
+                          )}
+                          {u.is_banned && (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-destructive/10 text-destructive" title={u.banned_reason ?? ""}>BAN</span>
                           )}
                         </div>
                         <div className="text-xs text-muted-foreground">{u.country ?? "—"}</div>
@@ -130,18 +163,26 @@ export default function AdminUsers() {
                     {new Date(u.created_at).toLocaleDateString()}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button
-                      size="sm"
-                      variant={u.is_admin ? "outline" : "default"}
-                      onClick={() => toggleAdmin.mutate({ userId: u.user_id, grant: !u.is_admin })}
-                      disabled={toggleAdmin.isPending}
-                    >
-                      {u.is_admin ? (
-                        <><ShieldOff className="w-3.5 h-3.5 mr-1" />Rimuovi</>
-                      ) : (
-                        <><ShieldCheck className="w-3.5 h-3.5 mr-1" />Admin</>
-                      )}
-                    </Button>
+                    <div className="flex gap-1 justify-end">
+                      <Button
+                        size="sm"
+                        variant={u.is_admin ? "outline" : "secondary"}
+                        onClick={() => toggleAdmin.mutate({ userId: u.user_id, grant: !u.is_admin })}
+                        disabled={toggleAdmin.isPending}
+                        title={u.is_admin ? "Rimuovi admin" : "Promuovi admin"}
+                      >
+                        {u.is_admin ? <ShieldOff className="w-3.5 h-3.5" /> : <ShieldCheck className="w-3.5 h-3.5" />}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant={u.is_banned ? "outline" : "destructive"}
+                        onClick={() => handleBanClick(u)}
+                        disabled={toggleBan.isPending}
+                        title={u.is_banned ? "Rimuovi ban" : "Banna utente"}
+                      >
+                        {u.is_banned ? <RotateCcw className="w-3.5 h-3.5" /> : <Ban className="w-3.5 h-3.5" />}
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}

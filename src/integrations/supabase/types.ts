@@ -626,6 +626,9 @@ export type Database = {
       user_profiles: {
         Row: {
           avatar_url: string | null
+          banned_at: string | null
+          banned_by: string | null
+          banned_reason: string | null
           country: string | null
           created_at: string
           display_name: string | null
@@ -636,6 +639,9 @@ export type Database = {
         }
         Insert: {
           avatar_url?: string | null
+          banned_at?: string | null
+          banned_by?: string | null
+          banned_reason?: string | null
           country?: string | null
           created_at?: string
           display_name?: string | null
@@ -646,6 +652,9 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          banned_at?: string | null
+          banned_by?: string | null
+          banned_reason?: string | null
           country?: string | null
           created_at?: string
           display_name?: string | null
@@ -706,6 +715,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_set_user_ban: {
+        Args: { p_ban: boolean; p_reason?: string; p_user_id: string }
+        Returns: undefined
+      }
       cancel_claim: {
         Args: { p_claim_id: string; p_user_id: string }
         Returns: undefined
@@ -748,12 +761,14 @@ export type Database = {
         Args: { p_limit?: number; p_offset?: number; p_search?: string }
         Returns: {
           avatar_url: string
+          banned_reason: string
           claims_completed: number
           claims_failed: number
           country: string
           created_at: string
           display_name: string
           is_admin: boolean
+          is_banned: boolean
           items_blocked: number
           items_published: number
           messages_blocked: number
@@ -787,6 +802,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_banned: { Args: { _user_id: string }; Returns: boolean }
       move_to_dlq: {
         Args: {
           dlq_name: string
