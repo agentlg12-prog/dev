@@ -21,6 +21,10 @@ import Leaderboard from "./pages/Leaderboard.tsx";
 import Premium from "./pages/Premium.tsx";
 import Appeals from "./pages/Appeals.tsx";
 import AdminAppeals from "./pages/AdminAppeals.tsx";
+import AdminLayout from "./pages/admin/AdminLayout.tsx";
+import AdminDashboard from "./pages/admin/AdminDashboard.tsx";
+import AdminModeration from "./pages/admin/AdminModeration.tsx";
+import AdminUsers from "./pages/admin/AdminUsers.tsx";
 import AppealDialog from "./components/AppealDialog";
 
 const queryClient = new QueryClient();
@@ -49,7 +53,12 @@ const App = () => (
               <Route path="/leaderboard" element={<Leaderboard />} />
               <Route path="/premium" element={<Premium />} />
               <Route path="/appeals" element={<Appeals />} />
-              <Route path="/admin/appeals" element={<AdminAppeals />} />
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<AdminDashboard />} />
+                <Route path="moderation" element={<AdminModeration />} />
+                <Route path="appeals" element={<AdminAppeals />} />
+                <Route path="users" element={<AdminUsers />} />
+              </Route>
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />

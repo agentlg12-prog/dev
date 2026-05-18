@@ -727,6 +727,41 @@ export type Database = {
         Returns: number
       }
       expire_pending_claims: { Args: never; Returns: number }
+      get_admin_daily_stats: {
+        Args: { p_days?: number }
+        Returns: {
+          day: string
+          items_published: number
+          signups: number
+        }[]
+      }
+      get_admin_dashboard_kpis: { Args: never; Returns: Json }
+      get_admin_message_block_stats: {
+        Args: { p_days?: number }
+        Returns: {
+          filter_kind: string
+          surface: string
+          total: number
+        }[]
+      }
+      get_admin_user_stats: {
+        Args: { p_limit?: number; p_offset?: number; p_search?: string }
+        Returns: {
+          avatar_url: string
+          claims_completed: number
+          claims_failed: number
+          country: string
+          created_at: string
+          display_name: string
+          is_admin: boolean
+          items_blocked: number
+          items_published: number
+          messages_blocked: number
+          points: number
+          total_count: number
+          user_id: string
+        }[]
+      }
       get_queue_position: {
         Args: { p_item_id: string; p_user_id: string }
         Returns: number
@@ -771,6 +806,10 @@ export type Database = {
         }[]
       }
       republish_item: { Args: { p_item_id: string }; Returns: undefined }
+      set_user_admin_role: {
+        Args: { p_grant: boolean; p_user_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

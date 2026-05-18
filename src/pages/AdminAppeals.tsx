@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
 interface Appeal {
@@ -23,33 +21,16 @@ interface Appeal {
 const tabs = ["pending", "approved", "rejected"] as const;
 
 export default function AdminAppeals() {
-  const { user, loading } = useAuth();
-  const navigate = useNavigate();
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const { user } = useAuth();
   const [tab, setTab] = useState<typeof tabs[number]>("pending");
   const [appeals, setAppeals] = useState<Appeal[]>([]);
   const [details, setDetails] = useState<Record<string, string>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
-  // Check admin role
+  // Load appeals (admin gate handled by AdminLayout)
   useEffect(() => {
-    if (loading) return;
-    if (!user) { navigate("/login"); return; }
-    (async () => {
-      const { data } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .eq("role", "admin")
-        .maybeSingle();
-      setIsAdmin(!!data);
-    })();
-  }, [user, loading, navigate]);
-
-  // Load appeals
-  useEffect(() => {
-    if (!isAdmin) return;
+    if (!user) return;
     (async () => {
       setBusy(true);
       const { data } = await supabase
@@ -87,7 +68,7 @@ export default function AdminAppeals() {
       setDetails(ctx);
       setBusy(false);
     })();
-  }, [isAdmin, tab]);
+  }, [user, tab]);
 
   const decide = async (id: string, status: "approved" | "rejected") => {
     if (!user) return;
@@ -106,37 +87,11 @@ export default function AdminAppeals() {
     setAppeals((prev) => prev.filter((a) => a.id !== id));
   };
 
-  if (loading || isAdmin === null) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <p className="max-w-3xl mx-auto px-4 py-8 text-muted-foreground">Verifica accesso…</p>
-      </div>
-    );
-  }
-
-  if (!isAdmin) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <main className="max-w-3xl mx-auto px-4 py-8">
-          <h1 className="text-xl font-semibold">Accesso negato</h1>
-          <p className="text-sm text-muted-foreground mt-2">Solo gli amministratori possono vedere questa pagina.</p>
-        </main>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <main className="max-w-4xl mx-auto px-4 py-6">
-        <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground mb-4 text-sm">
-          <ArrowLeft className="w-4 h-4" /> Indietro
-        </button>
+    <div>
         <div className="flex items-center gap-2 mb-6">
           <ShieldCheck className="w-6 h-6 text-primary" />
-          <h1 className="text-2xl font-bold">Appelli moderazione · Admin</h1>
+          <h1 className="text-2xl font-bold">Appelli moderazione</h1>
         </div>
 
         <div className="flex gap-2 mb-4 border-b border-border">
@@ -205,7 +160,6 @@ export default function AdminAppeals() {
             ))}
           </ul>
         )}
-      </main>
     </div>
   );
 }
