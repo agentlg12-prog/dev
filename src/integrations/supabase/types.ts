@@ -822,6 +822,7 @@ export type Database = {
         }[]
       }
       republish_item: { Args: { p_item_id: string }; Returns: undefined }
+      send_pickup_reminders: { Args: never; Returns: number }
       set_user_admin_role: {
         Args: { p_grant: boolean; p_user_id: string }
         Returns: undefined
