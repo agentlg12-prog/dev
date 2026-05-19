@@ -41,6 +41,7 @@ const App = () => (
           <AppealDialog />
           <CallProvider>
           <BrowserRouter>
+            <ScrollToTop />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/item/:id" element={<ItemDetail />} />
