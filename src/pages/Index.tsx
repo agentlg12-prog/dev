@@ -11,6 +11,7 @@ import { useI18n } from "@/i18n/I18nContext";
 import { useState, useCallback, useMemo, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { List, Map as MapIcon } from "lucide-react";
+import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import AddressAutocomplete, { type AddressSuggestion } from "@/components/AddressAutocomplete";
@@ -48,6 +49,7 @@ const Index = () => {
   const [view, setView] = useState<"list" | "map">("list");
   const [manualOpen, setManualOpen] = useState(false);
   const [manualSelected, setManualSelected] = useState<AddressSuggestion | null>(null);
+  const [geoDenied, setGeoDenied] = useState(false);
 
   const displayItems = items && items.length > 0 ? items : FALLBACK_ITEMS;
 
@@ -91,9 +93,11 @@ const Index = () => {
         setUserPos({ lat: pos.coords.latitude, lng: pos.coords.longitude });
         const label = await reverseGeocode(pos.coords.latitude, pos.coords.longitude);
         setLocationLabel(label);
+        setGeoDenied(false);
       },
       () => {
         setLocationLabel("");
+        setGeoDenied(true);
         setManualOpen(true);
       }
     );
@@ -105,6 +109,33 @@ const Index = () => {
     setLocationLabel(manualSelected.short_label);
     setManualOpen(false);
     setManualSelected(null);
+    setGeoDenied(false);
+  };
+
+  // Prefetch geolocation silently on mount so the map view opens instantly
+  useEffect(() => {
+    if (userPos) return;
+    if (!("geolocation" in navigator)) return;
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        setUserPos({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        const label = await reverseGeocode(pos.coords.latitude, pos.coords.longitude);
+        setLocationLabel(label);
+      },
+      () => setGeoDenied(true),
+      { timeout: 8000, maximumAge: 5 * 60 * 1000 }
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleMapViewClick = () => {
+    if (!userPos && geoDenied) {
+      toast.error("Per usare la mappa, consenti l'accesso alla posizione o inserisci un indirizzo manualmente.");
+      setManualOpen(true);
+      return;
+    }
+    setView("map");
+    if (!userPos) handleLocateMe();
   };
 
   useEffect(() => {
@@ -154,7 +185,7 @@ const Index = () => {
                   {t("view.list")}
                 </button>
                 <button
-                  onClick={() => setView("map")}
+                  onClick={handleMapViewClick}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
                     view === "map" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
                   }`}
