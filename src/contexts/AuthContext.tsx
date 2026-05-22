@@ -27,15 +27,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   usePushNotifications(user?.id);
 
   useEffect(() => {
+    let initialResolved = false;
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       setUser(session?.user ?? null);
-      setLoading(false);
+      // Su Safari/iPhone l'evento INITIAL_SESSION può arrivare con session=null
+      // prima che il localStorage venga letto. Non sblocchiamo loading finch\u00e9
+      // getSession() non ha confermato lo stato reale.
+      if (initialResolved) setLoading(false);
     });
 
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
+      initialResolved = true;
       setLoading(false);
     });
 
