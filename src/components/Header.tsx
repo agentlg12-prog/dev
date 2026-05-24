@@ -8,6 +8,8 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import NotificationBell from "@/components/NotificationBell";
 import { useMyProfile } from "@/hooks/useLeaderboard";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { useMyClaims } from "@/hooks/useMyClaims";
+import { toast } from "sonner";
 import { scrollToSection } from "@/lib/scrollToSection";
 import UserAvatar from "@/components/UserAvatar";
 import logoImg from "@/assets/logo.png";
@@ -19,6 +21,7 @@ const Header = () => {
   const { t } = useI18n();
   const { data: myProfile } = useMyProfile() as { data: any };
   const { data: isAdmin } = useIsAdmin();
+  const { activeClaims } = useMyClaims();
   const displayName = myProfile?.display_name || user?.email?.split("@")[0] || "";
 
   const handleExplore = () => {
@@ -32,6 +35,10 @@ const Header = () => {
 
   const handleActivePickups = () => {
     setMenuOpen(false);
+    if (!activeClaims || activeClaims.length === 0) {
+      toast.info("Non hai ritiri in corso al momento.");
+      return;
+    }
     navigate("/profile", { state: { scrollToSection: "active-pickups-section" } });
   };
 
