@@ -16,7 +16,9 @@ export function useLeaderboard(country?: string) {
         .from("user_profiles")
         .select("user_id, display_name, country, points")
         .gt("points", 0)
+        .is("banned_at", null)
         .order("points", { ascending: false })
+        .order("created_at", { ascending: true })
         .limit(50);
 
       if (country && country !== "all") {
@@ -38,6 +40,7 @@ export function useAvailableCountries() {
         .from("user_profiles")
         .select("country")
         .not("country", "is", null)
+        .is("banned_at", null)
         .gt("points", 0);
 
       if (error) throw error;
@@ -62,6 +65,22 @@ export function useMyProfile() {
 
       if (error) throw error;
       return data;
+    },
+  });
+}
+
+export function useMyLeaderboardRank(country?: string) {
+  return useQuery({
+    queryKey: ["my-leaderboard-rank", country || "all"],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return null;
+      const { data, error } = await supabase.rpc("get_user_leaderboard_rank", {
+        p_user_id: user.id,
+        p_country: country && country !== "all" ? country : null,
+      });
+      if (error) throw error;
+      return (data as number | null) ?? null;
     },
   });
 }
