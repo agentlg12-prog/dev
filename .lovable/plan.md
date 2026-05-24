@@ -1,88 +1,70 @@
-## Pannello Admin / Moderazione
+# Hardening della classifica
 
-Creiamo una sezione `/admin` accessibile solo agli utenti con ruolo `admin` (gestito tramite la tabella `user_roles` già esistente, con la funzione `has_role`). L'attuale pagina `/admin/appeals` resta come sotto-sezione.
+Ho verificato `useLeaderboard`, `Leaderboard.tsx` e `CityLeaderboardStrip.tsx`. Funziona, ma ho trovato 5 casi in cui può rompersi o mostrare informazioni sbagliate.
 
-### Struttura
+## Problemi trovati
 
-Nuovo layout con sidebar (`/admin/*`):
+1. **Errore di rete silenzioso** — se la query fallisce, l'utente vede "Nessun risultato" identico al caso di classifica vuota. Nessun retry possibile senza ricaricare.
+2. **`CityLeaderboardStrip` nasconde gli errori** — su errore restituisce `null`, la sezione sparisce dalla home senza spiegazione.
+3. **Posizione personale errata se sei fuori dai primi 50** — `myRank` viene calcolato con `findIndex` sulle sole 50 righe caricate. Se sei 67°, mostra rank 0 (cioè nascosto). L'utente pensa di non avere posizione.
+4. **Utenti bannati ancora in classifica** — la query filtra solo `points > 0`, non esclude `banned_at IS NOT NULL`. Un utente bannato che aveva accumulato punti continua ad apparire.
+5. **Parità di punti non deterministica** — due utenti con stessi punti possono scambiarsi di posto ad ogni refresh. Serve un secondo criterio (`created_at ASC` = chi è arrivato prima vince il pareggio).
 
+Inoltre la "My rank card" mostra `0` punti se il profilo non ne ha ancora: meglio uno stato vuoto motivante ("guadagna i tuoi primi punti pubblicando un oggetto").
+
+## Cosa cambio
+
+**`src/hooks/useLeaderboard.ts`**
+- Aggiungere ordinamento secondario per `created_at ASC` (tie-breaker stabile).
+- Escludere utenti bannati con `.is("banned_at", null)`.
+- Esporre `error` e `isError` (già disponibili da react-query, basta usarli).
+- Nuova query `useMyLeaderboardRank(country)` che usa una RPC o un conteggio per ottenere la mia posizione globale anche se sono fuori dai primi 50.
+
+**Migrazione DB (read-only function)**
+Aggiungere `public.get_user_leaderboard_rank(p_user_id uuid, p_country text)` che ritorna la mia posizione contando quanti utenti non-bannati con `points > 0` hanno punti maggiori dei miei (+1). Sicura come SECURITY DEFINER, leggibile da tutti.
+
+**`src/pages/Leaderboard.tsx`**
+- Stato di errore con messaggio + bottone "Riprova" che chiama `refetch()`.
+- Se l'utente ha punti ma è fuori dai primi 50, mostrare la card "La tua posizione" sotto la lista con il rank reale (es. `#67`).
+- Se `myProfile.points === 0`, sostituire il valore "0" con un piccolo invito: "Pubblica il tuo primo oggetto per entrare in classifica".
+
+**`src/components/CityLeaderboardStrip.tsx`**
+- Su errore, non sparire: mostrare riga compatta con "Classifica non disponibile" + retry.
+
+## Dettagli tecnici
+
+```text
+useLeaderboard:
+  .gt("points", 0)
+  .is("banned_at", null)        ← nuovo
+  .order("points", desc)
+  .order("created_at", asc)     ← nuovo tie-breaker
+  .limit(50)
 ```
-/admin                  → Dashboard (KPI + grafici)
-/admin/appeals          → (già esistente) Appelli moderazione
-/admin/moderation       → Decisioni di moderazione (items + messaggi)
-/admin/users            → Lista utenti + dettagli + azioni
+
+```sql
+-- nuova funzione
+create or replace function public.get_user_leaderboard_rank(
+  p_user_id uuid,
+  p_country text default null
+) returns integer
+language sql stable security definer set search_path = public as $$
+  with me as (
+    select points, country from user_profiles
+    where user_id = p_user_id and banned_at is null and points > 0
+  )
+  select case when (select points from me) is null then null
+    else 1 + (
+      select count(*) from user_profiles up, me
+      where up.banned_at is null
+        and up.points > 0
+        and (p_country is null or p_country = 'all' or up.country = p_country)
+        and (up.points > me.points
+             or (up.points = me.points and up.created_at < (
+                  select created_at from user_profiles where user_id = p_user_id)))
+    )
+  end;
+$$;
 ```
 
-### 1. Dashboard `/admin`
-
-KPI cards con conteggi live:
-- Utenti totali, nuovi (7g / 30g)
-- Oggetti pubblicati (totali, available, claimed, withdrawn, pickup_failed)
-- Claim attivi (pending / queued / completed / cancelled)
-- Appelli in attesa
-- Decisioni di moderazione respinte negli ultimi 7g (items + messaggi)
-- Top categorie di spam/blocco messaggi (`filter_kind`)
-
-Grafici semplici (Recharts già nel progetto):
-- Iscrizioni utenti per giorno (ultimi 30g)
-- Pubblicazioni oggetti per giorno
-- Messaggi bloccati per `filter_kind` (bar chart)
-
-### 2. `/admin/moderation`
-
-Tab unificato per:
-- **Items bloccati** — query su `moderation_decisions` dove `allowed = false`, con filtro per categoria/data e link all'utente
-- **Messaggi bloccati** — query su `message_moderation_decisions` con filtro per `surface` (`public_question`, ecc.) e `filter_kind` (`spam`, `contact`, `inappropriate`)
-
-Per ogni riga: snippet, utente, data, categoria, pulsante "Apri appello collegato" se presente.
-
-### 3. `/admin/users`
-
-Lista paginata utenti (`user_profiles` + join opzionale con conteggi):
-- Avatar, display_name, country, points, data iscrizione
-- Conteggio oggetti pubblicati, claim completati/falliti, blocchi moderazione subiti (count su `moderation_decisions` e `message_moderation_decisions`)
-- Badge ruolo (admin / user)
-- Filtro ricerca per nome
-- Riga espandibile con dettagli + azioni admin:
-  - Promuovi/rimuovi ruolo `admin` (insert/delete in `user_roles`)
-  - Link al profilo pubblico
-
-Le statistiche aggregate per utente vengono calcolate via una nuova RPC `get_admin_user_stats(p_limit, p_offset, p_search)` per evitare N+1.
-
-### 4. Sicurezza & accesso
-
-- Tutte le route `/admin/*` sono protette lato client (redirect a `/` se non admin) **e** lato dati: le query usano RLS. Aggiungiamo policy `SELECT` "admin can view all" dove serve:
-  - `user_profiles` → già pubblico in lettura ✓
-  - `items`, `claims`, `notifications` → aggiungiamo policy admin-read-all
-  - `moderation_decisions`, `message_moderation_decisions` → già accessibili a service role; aggiungiamo policy admin SELECT
-- Nuova RPC `get_admin_user_stats` con `SECURITY DEFINER` che fa `has_role(auth.uid(), 'admin')` come prima cosa, altrimenti `raise exception`.
-- Nuova RPC `get_admin_dashboard_kpis()` stessa logica.
-- Nuova RPC `set_user_role(p_user_id, p_role, p_grant boolean)` admin-only.
-
-### 5. Navigazione
-
-- Voce "Admin" nell'header e nel dropdown profilo, visibile **solo** se `has_role(user.id, 'admin')` (nuovo hook `useIsAdmin`).
-- Sidebar interna `/admin` con shadcn `Sidebar` (Dashboard, Moderazione, Appelli, Utenti).
-
-### File toccati
-
-**Nuovi**
-- `src/pages/admin/AdminLayout.tsx` (sidebar + outlet)
-- `src/pages/admin/AdminDashboard.tsx`
-- `src/pages/admin/AdminModeration.tsx`
-- `src/pages/admin/AdminUsers.tsx`
-- `src/hooks/useIsAdmin.ts`
-- `src/hooks/useAdminStats.ts` (React Query wrappers per le RPC)
-- Migration SQL: nuove RPC + policy admin
-
-**Modificati**
-- `src/App.tsx` — nuove route sotto `/admin` con layout annidato; sposta `/admin/appeals` dentro layout
-- `src/components/Header.tsx` — link "Admin" condizionale
-- `src/pages/AdminAppeals.tsx` — adattata al nuovo layout (rimuove `<Header>` interno)
-- `src/i18n/translations.ts` — chiavi admin (IT/EN/DE/ES/FR)
-
-### Non incluso
-- Niente azioni distruttive irreversibili sugli utenti (ban/cancellazione) in questa iterazione — solo gestione ruoli e visualizzazione. Possiamo aggiungerle dopo se serve.
-- Niente export CSV (aggiungibile in seguito).
-
-Confermi e procedo, oppure vuoi modifiche (es. includere ban utenti, export, altre statistiche)?
+Nessuna modifica a business logic, solo robustezza e UX dei casi limite.

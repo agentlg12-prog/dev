@@ -781,6 +781,10 @@ export type Database = {
         Args: { p_item_id: string; p_user_id: string }
         Returns: number
       }
+      get_user_leaderboard_rank: {
+        Args: { p_country?: string; p_user_id: string }
+        Returns: number
+      }
       get_user_reliability: {
         Args: { p_user_id: string }
         Returns: {
