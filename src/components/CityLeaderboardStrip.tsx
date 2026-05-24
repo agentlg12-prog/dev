@@ -1,7 +1,7 @@
 import { useLeaderboard } from "@/hooks/useLeaderboard";
 import { useI18n } from "@/i18n/I18nContext";
 import { useNavigate } from "react-router-dom";
-import { Trophy, Crown, Medal } from "lucide-react";
+import { Trophy, Crown, Medal, AlertCircle } from "lucide-react";
 
 const rankIcons = [
   <Crown className="w-4 h-4 text-primary" />,
@@ -10,11 +10,31 @@ const rankIcons = [
 ];
 
 const CityLeaderboardStrip = () => {
-  const { data: entries = [] } = useLeaderboard("all");
+  const { data: entries = [], isError, refetch, isRefetching } = useLeaderboard("all");
   const { t } = useI18n();
   const navigate = useNavigate();
 
   const top5 = entries.slice(0, 5);
+
+  if (isError) {
+    return (
+      <section className="px-4 sm:px-6 py-6">
+        <div className="rounded-xl border border-border bg-secondary/30 p-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <AlertCircle className="w-4 h-4" />
+            <span>Classifica non disponibile</span>
+          </div>
+          <button
+            onClick={() => refetch()}
+            disabled={isRefetching}
+            className="text-sm text-primary font-medium hover:underline disabled:opacity-50"
+          >
+            {isRefetching ? "..." : "Riprova"}
+          </button>
+        </div>
+      </section>
+    );
+  }
 
   if (top5.length === 0) return null;
 

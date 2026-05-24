@@ -1,9 +1,9 @@
 import Header from "@/components/Header";
-import { useLeaderboard, useAvailableCountries, useMyProfile } from "@/hooks/useLeaderboard";
+import { useLeaderboard, useAvailableCountries, useMyProfile, useMyLeaderboardRank } from "@/hooks/useLeaderboard";
 import { useI18n } from "@/i18n/I18nContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState } from "react";
-import { Trophy, Crown, Medal, Star, MapPin, Info } from "lucide-react";
+import { Trophy, Crown, Medal, Star, MapPin, Info, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 
@@ -19,11 +19,15 @@ const Leaderboard = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [selectedCountry, setSelectedCountry] = useState("all");
-  const { data: entries = [], isLoading } = useLeaderboard(selectedCountry);
+  const { data: entries = [], isLoading, isError, refetch, isRefetching } = useLeaderboard(selectedCountry);
   const { data: countries = [] } = useAvailableCountries();
   const { data: myProfile } = useMyProfile() as { data: any };
+  const { data: myGlobalRank } = useMyLeaderboardRank(selectedCountry);
 
-  const myRank = user ? entries.findIndex((e) => e.user_id === user.id) + 1 : 0;
+  const myRankInList = user ? entries.findIndex((e) => e.user_id === user.id) + 1 : 0;
+  const myRank = myRankInList > 0 ? myRankInList : (myGlobalRank ?? 0);
+  const isOutsideTop = !!user && myRankInList === 0 && (myGlobalRank ?? 0) > 0;
+  const hasNoPoints = !!myProfile && (myProfile.points || 0) === 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -68,8 +72,16 @@ const Leaderboard = () => {
               </div>
             </div>
             <div className="text-right">
-              <p className="text-2xl font-bold text-foreground">{myProfile.points || 0}</p>
-              <p className="text-xs text-muted-foreground">{t("leaderboard.points")}</p>
+              {hasNoPoints ? (
+                <p className="text-xs text-muted-foreground max-w-[140px]">
+                  Pubblica il tuo primo oggetto per entrare in classifica
+                </p>
+              ) : (
+                <>
+                  <p className="text-2xl font-bold text-foreground">{myProfile.points || 0}</p>
+                  <p className="text-xs text-muted-foreground">{t("leaderboard.points")}</p>
+                </>
+              )}
             </div>
             <Button size="sm" variant="ghost" onClick={() => navigate("/profile")}>
               {t("leaderboard.edit_profile")}
@@ -103,12 +115,21 @@ const Leaderboard = () => {
         {/* Leaderboard list */}
         {isLoading ? (
           <div className="text-center text-muted-foreground py-12">{t("items.loading")}</div>
+        ) : isError ? (
+          <div className="text-center py-12 rounded-xl border border-border bg-secondary/30">
+            <AlertCircle className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+            <p className="text-muted-foreground mb-4">Impossibile caricare la classifica.</p>
+            <Button size="sm" onClick={() => refetch()} disabled={isRefetching}>
+              {isRefetching ? "..." : "Riprova"}
+            </Button>
+          </div>
         ) : entries.length === 0 ? (
           <div className="text-center py-12">
             <Trophy className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
             <p className="text-muted-foreground">{t("leaderboard.empty")}</p>
           </div>
         ) : (
+          <>
           <div className="space-y-2">
             {entries.map((entry, i) => {
               const isMe = user?.id === entry.user_id;
@@ -144,6 +165,19 @@ const Leaderboard = () => {
               );
             })}
           </div>
+          {isOutsideTop && (
+            <div className="mt-4 rounded-xl border border-dashed border-border p-3 flex items-center justify-between bg-secondary/30">
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-bold text-muted-foreground w-8 text-center">#{myGlobalRank}</span>
+                <p className="text-sm font-medium text-foreground">
+                  {myProfile?.display_name || t("leaderboard.anonymous")}{" "}
+                  <span className="text-primary">({t("leaderboard.you")})</span>
+                </p>
+              </div>
+              <p className="font-bold text-foreground">{myProfile?.points ?? 0}</p>
+            </div>
+          )}
+          </>
         )}
       </main>
     </div>
