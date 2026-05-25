@@ -5,50 +5,59 @@ export interface LeaderboardEntry {
   user_id: string;
   display_name: string | null;
   country: string | null;
+  urban_area_id: string | null;
   points: number;
 }
 
-export function useLeaderboard(country?: string) {
+export interface UrbanArea {
+  id: string;
+  name: string;
+  country: string;
+  is_autonomous: boolean;
+}
+
+/**
+ * Monthly leaderboard for a given Urban Area (or all if undefined/"all").
+ * Points come from `point_events` filtered by current month_key (server-side).
+ */
+export function useLeaderboard(urbanAreaId?: string) {
   return useQuery({
-    queryKey: ["leaderboard", country || "all"],
+    queryKey: ["leaderboard", "monthly", urbanAreaId || "all"],
     queryFn: async () => {
-      let query = supabase
-        .from("user_profiles")
-        .select("user_id, display_name, country, points")
-        .gt("points", 0)
-        .is("banned_at", null)
-        .order("points", { ascending: false })
-        .order("created_at", { ascending: true })
-        .limit(50);
-
-      if (country && country !== "all") {
-        query = query.eq("country", country);
-      }
-
-      const { data, error } = await query;
+      const { data, error } = await supabase.rpc("get_monthly_leaderboard", {
+        p_urban_area_id: urbanAreaId && urbanAreaId !== "all" ? urbanAreaId : null,
+        p_month_key: null,
+        p_limit: 50,
+      });
       if (error) throw error;
-      return (data || []) as LeaderboardEntry[];
+      return ((data || []) as any[]).map((r) => ({
+        user_id: r.user_id,
+        display_name: r.display_name,
+        country: r.country,
+        urban_area_id: r.urban_area_id,
+        points: r.points ?? 0,
+      })) as LeaderboardEntry[];
     },
   });
 }
 
-export function useAvailableCountries() {
+export function useUrbanAreas() {
   return useQuery({
-    queryKey: ["leaderboard-countries"],
+    queryKey: ["urban-areas"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("user_profiles")
-        .select("country")
-        .not("country", "is", null)
-        .is("banned_at", null)
-        .gt("points", 0);
-
+        .from("urban_areas")
+        .select("id, name, country, is_autonomous")
+        .eq("is_autonomous", true)
+        .order("name", { ascending: true });
       if (error) throw error;
-      const countries = [...new Set((data || []).map((d: any) => d.country).filter(Boolean))] as string[];
-      return countries.sort();
+      return (data || []) as UrbanArea[];
     },
   });
 }
+
+/** Backward-compat shim — no longer used, kept to avoid breaking imports. */
+export const useAvailableCountries = useUrbanAreas;
 
 export function useMyProfile() {
   return useQuery({
@@ -69,18 +78,39 @@ export function useMyProfile() {
   });
 }
 
-export function useMyLeaderboardRank(country?: string) {
+export function useMyLeaderboardRank(urbanAreaId?: string) {
   return useQuery({
-    queryKey: ["my-leaderboard-rank", country || "all"],
+    queryKey: ["my-leaderboard-rank", "monthly", urbanAreaId || "all"],
     queryFn: async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return null;
-      const { data, error } = await supabase.rpc("get_user_leaderboard_rank", {
+      const { data, error } = await supabase.rpc("get_user_monthly_rank", {
         p_user_id: user.id,
-        p_country: country && country !== "all" ? country : null,
+        p_urban_area_id: urbanAreaId && urbanAreaId !== "all" ? urbanAreaId : null,
+        p_month_key: null,
       });
       if (error) throw error;
       return (data as number | null) ?? null;
+    },
+  });
+}
+
+/** Current month's points for the logged-in user. */
+export function useMyMonthlyPoints() {
+  return useQuery({
+    queryKey: ["my-monthly-points"],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return 0;
+      const monthKey = new Date().toISOString().slice(0, 7);
+      const { data, error } = await supabase
+        .from("point_events")
+        .select("points")
+        .eq("user_id", user.id)
+        .eq("month_key", monthKey)
+        .eq("suspicious", false);
+      if (error) throw error;
+      return (data || []).reduce((s: number, r: any) => s + (r.points || 0), 0);
     },
   });
 }
