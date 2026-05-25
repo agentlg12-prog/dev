@@ -512,6 +512,47 @@ export type Database = {
         }
         Relationships: []
       }
+      monthly_winners: {
+        Row: {
+          created_at: string
+          id: string
+          month_key: string
+          points: number
+          rank: number
+          tokens_awarded: number
+          urban_area_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          month_key: string
+          points: number
+          rank: number
+          tokens_awarded?: number
+          urban_area_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          month_key?: string
+          points?: number
+          rank?: number
+          tokens_awarded?: number
+          urban_area_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "monthly_winners_urban_area_id_fkey"
+            columns: ["urban_area_id"]
+            isOneToOne: false
+            referencedRelation: "urban_areas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           actor_id: string | null
@@ -547,6 +588,42 @@ export type Database = {
           link?: string | null
           read?: boolean
           type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      point_events: {
+        Row: {
+          claim_id: string | null
+          counterpart_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          month_key: string
+          points: number
+          suspicious: boolean
+          user_id: string
+        }
+        Insert: {
+          claim_id?: string | null
+          counterpart_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          month_key: string
+          points: number
+          suspicious?: boolean
+          user_id: string
+        }
+        Update: {
+          claim_id?: string | null
+          counterpart_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          month_key?: string
+          points?: number
+          suspicious?: boolean
           user_id?: string
         }
         Relationships: []
@@ -623,6 +700,82 @@ export type Database = {
         }
         Relationships: []
       }
+      urban_area_aliases: {
+        Row: {
+          alias: string
+          country: string
+          created_at: string
+          id: string
+          urban_area_id: string
+        }
+        Insert: {
+          alias: string
+          country: string
+          created_at?: string
+          id?: string
+          urban_area_id: string
+        }
+        Update: {
+          alias?: string
+          country?: string
+          created_at?: string
+          id?: string
+          urban_area_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "urban_area_aliases_urban_area_id_fkey"
+            columns: ["urban_area_id"]
+            isOneToOne: false
+            referencedRelation: "urban_areas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      urban_areas: {
+        Row: {
+          country: string
+          created_at: string
+          id: string
+          is_autonomous: boolean
+          lat: number | null
+          lng: number | null
+          name: string
+          parent_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          country: string
+          created_at?: string
+          id?: string
+          is_autonomous?: boolean
+          lat?: number | null
+          lng?: number | null
+          name: string
+          parent_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          country?: string
+          created_at?: string
+          id?: string
+          is_autonomous?: boolean
+          lat?: number | null
+          lng?: number | null
+          name?: string
+          parent_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "urban_areas_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "urban_areas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_profiles: {
         Row: {
           avatar_url: string | null
@@ -635,6 +788,7 @@ export type Database = {
           id: string
           points: number
           updated_at: string
+          urban_area_id: string | null
           user_id: string
         }
         Insert: {
@@ -648,6 +802,7 @@ export type Database = {
           id?: string
           points?: number
           updated_at?: string
+          urban_area_id?: string | null
           user_id: string
         }
         Update: {
@@ -661,9 +816,18 @@ export type Database = {
           id?: string
           points?: number
           updated_at?: string
+          urban_area_id?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "user_profiles_urban_area_id_fkey"
+            columns: ["urban_area_id"]
+            isOneToOne: false
+            referencedRelation: "urban_areas"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -719,6 +883,16 @@ export type Database = {
         Args: { p_ban: boolean; p_reason?: string; p_user_id: string }
         Returns: undefined
       }
+      award_points: {
+        Args: {
+          p_claim_id?: string
+          p_counterpart_id?: string
+          p_kind: string
+          p_points: number
+          p_user_id: string
+        }
+        Returns: undefined
+      }
       cancel_claim: {
         Args: { p_claim_id: string; p_user_id: string }
         Returns: undefined
@@ -740,6 +914,10 @@ export type Database = {
         Returns: number
       }
       expire_pending_claims: { Args: never; Returns: number }
+      finalize_monthly_winners: {
+        Args: { p_month_key?: string }
+        Returns: number
+      }
       get_admin_daily_stats: {
         Args: { p_days?: number }
         Returns: {
@@ -777,12 +955,34 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_monthly_leaderboard: {
+        Args: {
+          p_limit?: number
+          p_month_key?: string
+          p_urban_area_id?: string
+        }
+        Returns: {
+          country: string
+          display_name: string
+          points: number
+          urban_area_id: string
+          user_id: string
+        }[]
+      }
       get_queue_position: {
         Args: { p_item_id: string; p_user_id: string }
         Returns: number
       }
       get_user_leaderboard_rank: {
         Args: { p_country?: string; p_user_id: string }
+        Returns: number
+      }
+      get_user_monthly_rank: {
+        Args: {
+          p_month_key?: string
+          p_urban_area_id?: string
+          p_user_id: string
+        }
         Returns: number
       }
       get_user_reliability: {
@@ -825,7 +1025,17 @@ export type Database = {
           read_ct: number
         }[]
       }
+      recompute_urban_area_autonomy: { Args: never; Returns: undefined }
       republish_item: { Args: { p_item_id: string }; Returns: undefined }
+      resolve_urban_area: {
+        Args: {
+          p_city: string
+          p_country?: string
+          p_lat?: number
+          p_lng?: number
+        }
+        Returns: string
+      }
       send_pickup_reminders: { Args: never; Returns: number }
       set_user_admin_role: {
         Args: { p_grant: boolean; p_user_id: string }

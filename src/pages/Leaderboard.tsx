@@ -1,5 +1,11 @@
 import Header from "@/components/Header";
-import { useLeaderboard, useAvailableCountries, useMyProfile, useMyLeaderboardRank } from "@/hooks/useLeaderboard";
+import {
+  useLeaderboard,
+  useUrbanAreas,
+  useMyProfile,
+  useMyLeaderboardRank,
+  useMyMonthlyPoints,
+} from "@/hooks/useLeaderboard";
 import { useI18n } from "@/i18n/I18nContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState } from "react";
@@ -18,16 +24,22 @@ const Leaderboard = () => {
   const { t } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [selectedCountry, setSelectedCountry] = useState("all");
-  const { data: entries = [], isLoading, isError, refetch, isRefetching } = useLeaderboard(selectedCountry);
-  const { data: countries = [] } = useAvailableCountries();
+  const [selectedUrbanArea, setSelectedUrbanArea] = useState("all");
+  const { data: entries = [], isLoading, isError, refetch, isRefetching } = useLeaderboard(selectedUrbanArea);
+  const { data: urbanAreas = [] } = useUrbanAreas();
   const { data: myProfile } = useMyProfile() as { data: any };
-  const { data: myGlobalRank } = useMyLeaderboardRank(selectedCountry);
+  const { data: myGlobalRank } = useMyLeaderboardRank(selectedUrbanArea);
+  const { data: myMonthlyPoints = 0 } = useMyMonthlyPoints();
 
   const myRankInList = user ? entries.findIndex((e) => e.user_id === user.id) + 1 : 0;
   const myRank = myRankInList > 0 ? myRankInList : (myGlobalRank ?? 0);
   const isOutsideTop = !!user && myRankInList === 0 && (myGlobalRank ?? 0) > 0;
-  const hasNoPoints = !!myProfile && (myProfile.points || 0) === 0;
+  const hasNoMonthlyPoints = !!myProfile && myMonthlyPoints === 0;
+
+  // Distance from podium = points needed to reach 3rd place
+  const podiumPoints = entries[2]?.points ?? 0;
+  const distanceFromPodium =
+    podiumPoints > 0 && myMonthlyPoints < podiumPoints ? podiumPoints - myMonthlyPoints : 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -72,14 +84,17 @@ const Leaderboard = () => {
               </div>
             </div>
             <div className="text-right">
-              {hasNoPoints ? (
+              {hasNoMonthlyPoints ? (
                 <p className="text-xs text-muted-foreground max-w-[140px]">
-                  Pubblica il tuo primo oggetto per entrare in classifica
+                  Completa il tuo primo scambio per entrare in classifica
                 </p>
               ) : (
                 <>
-                  <p className="text-2xl font-bold text-foreground">{myProfile.points || 0}</p>
-                  <p className="text-xs text-muted-foreground">{t("leaderboard.points")}</p>
+                  <p className="text-2xl font-bold text-foreground">{myMonthlyPoints}</p>
+                  <p className="text-xs text-muted-foreground">punti / mese</p>
+                  {distanceFromPodium > 0 && (
+                    <p className="text-[10px] text-primary mt-0.5">−{distanceFromPodium} dal podio</p>
+                  )}
                 </>
               )}
             </div>
@@ -93,21 +108,21 @@ const Leaderboard = () => {
         <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-none">
           <Button
             size="sm"
-            variant={selectedCountry === "all" ? "default" : "outline"}
+            variant={selectedUrbanArea === "all" ? "default" : "outline"}
             className="rounded-full shrink-0"
-            onClick={() => setSelectedCountry("all")}
+            onClick={() => setSelectedUrbanArea("all")}
           >
-            {t("leaderboard.all_countries")}
+            Tutte le Urban Area
           </Button>
-          {countries.map((c) => (
+          {urbanAreas.map((ua) => (
             <Button
-              key={c}
+              key={ua.id}
               size="sm"
-              variant={selectedCountry === c ? "default" : "outline"}
+              variant={selectedUrbanArea === ua.id ? "default" : "outline"}
               className="rounded-full shrink-0"
-              onClick={() => setSelectedCountry(c)}
+              onClick={() => setSelectedUrbanArea(ua.id)}
             >
-              {c}
+              {ua.name}
             </Button>
           ))}
         </div>
