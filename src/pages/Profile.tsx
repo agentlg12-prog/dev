@@ -157,18 +157,32 @@ const Profile = () => {
     if (!user) return;
     setSavingProfile(true);
     try {
+      const trimmedCountry = countryInput.trim() || null;
+      // Resolve Urban Area from the free-text input. The RPC tries it as a city alias first
+      // (so "Milano" matches "Milano Urban Area"), then falls back to null.
+      let urbanAreaId: string | null = null;
+      if (trimmedCountry) {
+        const { data: uaId } = await supabase.rpc("resolve_urban_area", {
+          p_city: trimmedCountry,
+          p_country: "Italy",
+          p_lat: null,
+          p_lng: null,
+        });
+        urbanAreaId = (uaId as string | null) ?? null;
+      }
       const { error } = await supabase.from("user_profiles").upsert(
         {
           user_id: user.id,
           display_name: nameInput.trim() || generateFunnyName(),
-          country: countryInput.trim() || null,
+          country: trimmedCountry,
+          urban_area_id: urbanAreaId,
         },
         { onConflict: "user_id" }
       );
       if (error) throw error;
       queryClient.invalidateQueries({ queryKey: ["my-profile"] });
       queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
-      queryClient.invalidateQueries({ queryKey: ["leaderboard-countries"] });
+      queryClient.invalidateQueries({ queryKey: ["urban-areas"] });
       toast({ title: t("profile.profile_saved") });
     } catch {
       toast({ title: t("profile.save_error"), variant: "destructive" });
