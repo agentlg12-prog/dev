@@ -1,70 +1,95 @@
-# Hardening della classifica
+# Leaderboard per Urban Area
 
-Ho verificato `useLeaderboard`, `Leaderboard.tsx` e `CityLeaderboardStrip.tsx`. Funziona, ma ho trovato 5 casi in cui può rompersi o mostrare informazioni sbagliate.
+Richiesta enorme. La spezzo in **3 fasi rilasciabili separatamente**. Confermami se va bene così o se vuoi tagliare/anticipare qualcosa. Ogni fase è autonoma e già utile.
 
-## Problemi trovati
+---
 
-1. **Errore di rete silenzioso** — se la query fallisce, l'utente vede "Nessun risultato" identico al caso di classifica vuota. Nessun retry possibile senza ricaricare.
-2. **`CityLeaderboardStrip` nasconde gli errori** — su errore restituisce `null`, la sezione sparisce dalla home senza spiegazione.
-3. **Posizione personale errata se sei fuori dai primi 50** — `myRank` viene calcolato con `findIndex` sulle sole 50 righe caricate. Se sei 67°, mostra rank 0 (cioè nascosto). L'utente pensa di non avere posizione.
-4. **Utenti bannati ancora in classifica** — la query filtra solo `points > 0`, non esclude `banned_at IS NOT NULL`. Un utente bannato che aveva accumulato punti continua ad apparire.
-5. **Parità di punti non deterministica** — due utenti con stessi punti possono scambiarsi di posto ad ogni refresh. Serve un secondo criterio (`created_at ASC` = chi è arrivato prima vince il pareggio).
+## Fase 1 — Urban Area + nuovo sistema punti (MVP)
 
-Inoltre la "My rank card" mostra `0` punti se il profilo non ne ha ancora: meglio uno stato vuoto motivante ("guadagna i tuoi primi punti pubblicando un oggetto").
+L'obiettivo minimo: classifiche locali vive e punti che premiano solo attività reali.
 
-## Cosa cambio
+### Database
 
-**`src/hooks/useLeaderboard.ts`**
-- Aggiungere ordinamento secondario per `created_at ASC` (tie-breaker stabile).
-- Escludere utenti bannati con `.is("banned_at", null)`.
-- Esporre `error` e `isError` (già disponibili da react-query, basta usarli).
-- Nuova query `useMyLeaderboardRank(country)` che usa una RPC o un conteggio per ottenere la mia posizione globale anche se sono fuori dai primi 50.
+Nuove tabelle:
+- `urban_areas` — `id`, `name` (es. "Ravenna Urban Area"), `country`, `lat`, `lng`, `is_autonomous boolean`, `parent_id` (per aggregazione futura).
+- `urban_area_aliases` — mappa città/comune → `urban_area_id`. Popolata manualmente per le prime città IT, fallback "<Provincia> Urban Area".
+- `user_profiles.urban_area_id` (nuova colonna, nullable).
+- `point_events` — append-only: `user_id`, `kind` (`pickup_completed`, `claim_completed`, `mutual_confirm`, `first_exchange_bonus`, `penalty_no_response`, `penalty_report`), `points`, `claim_id`, `counterpart_id`, `month_key` (YYYY-MM), `created_at`. È la **fonte di verità** dei punti; `user_profiles.points` diventa cache.
 
-**Migrazione DB (read-only function)**
-Aggiungere `public.get_user_leaderboard_rank(p_user_id uuid, p_country text)` che ritorna la mia posizione contando quanti utenti non-bannati con `points > 0` hanno punti maggiori dei miei (+1). Sicura come SECURITY DEFINER, leggibile da tutti.
+### Assegnazione Urban Area
 
-**`src/pages/Leaderboard.tsx`**
-- Stato di errore con messaggio + bottone "Riprova" che chiama `refetch()`.
-- Se l'utente ha punti ma è fuori dai primi 50, mostrare la card "La tua posizione" sotto la lista con il rank reale (es. `#67`).
-- Se `myProfile.points === 0`, sostituire il valore "0" con un piccolo invito: "Pubblica il tuo primo oggetto per entrare in classifica".
+Quando l'utente imposta città/indirizzo (in profilo o pubblicando), una funzione `resolve_urban_area(city, country, lat, lng)` la mappa:
+1. Se la città è in `urban_area_aliases` → usa quella.
+2. Altrimenti, calcola Urban Area più vicina entro 40 km (formula haversine in SQL).
+3. Altrimenti → "<Provincia/Country> Urban Area" creata al volo.
 
-**`src/components/CityLeaderboardStrip.tsx`**
-- Su errore, non sparire: mostrare riga compatta con "Classifica non disponibile" + retry.
+Una città diventa **autonoma** quando supera 50 utenti attivi negli ultimi 30 giorni (job mensile la promuove/declassa).
 
-## Dettagli tecnici
+### Sistema punti (sostituisce gli attuali)
 
-```text
-useLeaderboard:
-  .gt("points", 0)
-  .is("banned_at", null)        ← nuovo
-  .order("points", desc)
-  .order("created_at", asc)     ← nuovo tie-breaker
-  .limit(50)
-```
+Tolgo i **+10 alla pubblicazione** (oggi è in `award_points_on_item_publish`). Nuovi eventi:
+- ritiro completato (lato owner) → **+10**
+- claim completato (lato claimer) → **+15**
+- entrambi confermano → **+5 a entrambi**
+- primo scambio con un nuovo counterpart → **+10 bonus** (controllato via `point_events`)
+- claim cancellato per `owner_no_response` → **−10 owner**
+- report accolto → **−20**
 
-```sql
--- nuova funzione
-create or replace function public.get_user_leaderboard_rank(
-  p_user_id uuid,
-  p_country text default null
-) returns integer
-language sql stable security definer set search_path = public as $$
-  with me as (
-    select points, country from user_profiles
-    where user_id = p_user_id and banned_at is null and points > 0
-  )
-  select case when (select points from me) is null then null
-    else 1 + (
-      select count(*) from user_profiles up, me
-      where up.banned_at is null
-        and up.points > 0
-        and (p_country is null or p_country = 'all' or up.country = p_country)
-        and (up.points > me.points
-             or (up.points = me.points and up.created_at < (
-                  select created_at from user_profiles where user_id = p_user_id)))
-    )
-  end;
-$$;
-```
+Tutti generati da trigger su `claims` (status → completed/cancelled) e ricalcolati su `user_profiles.points` tramite somma di `point_events`.
 
-Nessuna modifica a business logic, solo robustezza e UX dei casi limite.
+### Leaderboard
+
+- Query attuale `useLeaderboard` ora accetta `urban_area_id` invece di `country`.
+- Nuova RPC `get_monthly_leaderboard(p_urban_area_id, p_month_key)` somma `point_events` del mese.
+- Reset mensile = naturale (cambia `month_key`); lo storico resta in `point_events`.
+- Nuova tabella `monthly_winners` — `month_key`, `urban_area_id`, `rank`, `user_id`, `points`, `tokens_awarded`. Popolata da cron job il giorno 1 del mese, assegna token ai top 3.
+
+### UI
+
+- `Leaderboard.tsx`: chip "Urban Area" invece di paesi, mostra "posizione · punti del mese · −N dal podio".
+- Sezione "Vincitori del mese scorso" che legge da `monthly_winners`.
+- Profilo: mostra la propria Urban Area.
+
+---
+
+## Fase 2 — Badge e affidabilità visibile
+
+- Tabella `user_badges` (`user_id`, `kind`, `awarded_at`, `month_key`).
+- Job mensile assegna:
+  - **Top Collector** → più claim completati nel mese nella propria Urban Area.
+  - **Top Giver** → più ritiri completati nel mese.
+  - **Reliable User** → ≥10 scambi totali e completion ratio ≥ 90% (riusa `get_user_reliability`).
+- UI: badge sulla card utente, sul profilo pubblico e accanto al nome in classifica.
+
+---
+
+## Fase 3 — Anti-cheat
+
+Misure progressive, tutte server-side nei trigger che inseriscono `point_events`:
+
+1. **Cooldown coppia**: stessa coppia (`user_a`, `user_b`) può generare punti al massimo 1 volta ogni 7 giorni. Conteggio su `point_events.counterpart_id`.
+2. **Tetto giornaliero**: max 3 scambi premiati/giorno per utente.
+3. **Reputation score** (0..1) = funzione di completion ratio + età account + diversità counterpart. Moltiplica i punti guadagnati.
+4. **Doppia conferma**: i +5 "mutual confirm" richiedono che *entrambi* abbiano cliccato "ritiro avvenuto" entro 24h dalla fine.
+5. **Soft block multi-account**: indice su `(ip_hash, device_hash)` salvato al signup → se 2 account dallo stesso device fanno scambi tra loro, `point_events` viene marcato `suspicious=true` e non conta in classifica. Richiede salvare l'hash al login (lo aggiungo in `AuthContext`).
+6. **Penalità reportabilità**: report accolto da admin → −20 punti + reputation −0.1.
+
+---
+
+## Scalabilità futura (predisposto, non implementato ora)
+
+- `urban_areas.parent_id` permette di costruire **city leagues** (es. tutte le UA della Lombardia).
+- `urban_areas.lat/lng` permette **cluster dinamici** per raggio (PostGIS in futuro).
+- `point_events.month_key` + `urban_area_id` permette **sfide tra Urban Area** (somma punti UA vs UA in un periodo).
+- Reputation score può evolvere in **ranking reputazionale** separato senza altre migrazioni.
+
+---
+
+## Cosa ti chiedo prima di partire
+
+1. **Vado in ordine Fase 1 → 2 → 3** in messaggi separati? (consigliato — Fase 1 da sola è grossa)
+2. **Punti retroattivi**: i punti già esistenti restano o li azzero/ricalcolo da `claims` storici?
+3. **Lista iniziale Urban Area IT**: parto con le top ~20 città (Milano, Roma, Napoli, Torino, Palermo, Genova, Bologna, Firenze, Bari, Catania, Venezia, Verona, Padova, Trieste, Ravenna, Viterbo, Perugia, Ancona, Cagliari, Brescia) + fallback provincia per il resto, OK?
+4. **Premio mensile top 3**: quanti token? Proposta: 1° = 20, 2° = 10, 3° = 5.
+
+Dimmi le risposte e parto dalla Fase 1.
