@@ -105,7 +105,7 @@ const Profile = () => {
       );
       queryClient.invalidateQueries({ queryKey: ["my-profile"] });
       queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
-      queryClient.invalidateQueries({ queryKey: ["leaderboard-countries"] });
+      queryClient.invalidateQueries({ queryKey: ["urban-areas"] });
     };
     init();
   }, [user, myProfile, queryClient]);
