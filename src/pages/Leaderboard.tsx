@@ -8,10 +8,12 @@ import {
 } from "@/hooks/useLeaderboard";
 import { useI18n } from "@/i18n/I18nContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { useState } from "react";
-import { Trophy, Crown, Medal, Star, MapPin, Info, AlertCircle } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Trophy, Crown, Medal, Star, MapPin, Info, AlertCircle, Search, Globe, Navigation } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import { useDefaultUrbanArea } from "@/hooks/useDefaultUrbanArea";
+import UrbanAreaSearchDialog from "@/components/UrbanAreaSearchDialog";
 
 const getRankIcon = (index: number) => {
   if (index === 0) return <Crown className="w-6 h-6 text-primary" />;
@@ -24,12 +26,18 @@ const Leaderboard = () => {
   const { t } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [selectedUrbanArea, setSelectedUrbanArea] = useState("all");
+  const { urbanAreaId: selectedUrbanArea, setUrbanAreaId, source, refreshFromGeo } = useDefaultUrbanArea();
+  const [searchOpen, setSearchOpen] = useState(false);
   const { data: entries = [], isLoading, isError, refetch, isRefetching } = useLeaderboard(selectedUrbanArea);
   const { data: urbanAreas = [] } = useUrbanAreas();
   const { data: myProfile } = useMyProfile() as { data: any };
   const { data: myGlobalRank } = useMyLeaderboardRank(selectedUrbanArea);
   const { data: myMonthlyPoints = 0 } = useMyMonthlyPoints();
+
+  const currentUrbanAreaName = useMemo(() => {
+    if (selectedUrbanArea === "all") return "Tutte le Urban Area";
+    return urbanAreas.find((ua) => ua.id === selectedUrbanArea)?.name ?? "Urban Area";
+  }, [selectedUrbanArea, urbanAreas]);
 
   const myRankInList = user ? entries.findIndex((e) => e.user_id === user.id) + 1 : 0;
   const myRank = myRankInList > 0 ? myRankInList : (myGlobalRank ?? 0);
@@ -104,28 +112,40 @@ const Leaderboard = () => {
           </div>
         )}
 
-        {/* Country filter chips */}
-        <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-none">
+        {/* Urban Area selector */}
+        <div className="flex items-center gap-2 mb-4">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="flex-1 min-w-0 flex items-center gap-2 rounded-full border border-border bg-secondary/40 hover:bg-secondary px-4 py-2 transition-colors text-left"
+          >
+            {selectedUrbanArea === "all" ? (
+              <Globe className="w-4 h-4 text-muted-foreground shrink-0" />
+            ) : source === "geo" ? (
+              <Navigation className="w-4 h-4 text-primary shrink-0" />
+            ) : (
+              <MapPin className="w-4 h-4 text-primary shrink-0" />
+            )}
+            <span className="text-sm font-semibold text-foreground truncate">{currentUrbanAreaName}</span>
+          </button>
           <Button
             size="sm"
-            variant={selectedUrbanArea === "all" ? "default" : "outline"}
-            className="rounded-full shrink-0"
-            onClick={() => setSelectedUrbanArea("all")}
+            variant="outline"
+            className="rounded-full shrink-0 gap-1.5"
+            onClick={() => setSearchOpen(true)}
           >
-            Tutte le Urban Area
+            <Search className="w-4 h-4" />
+            Cambia
           </Button>
-          {urbanAreas.map((ua) => (
-            <Button
-              key={ua.id}
-              size="sm"
-              variant={selectedUrbanArea === ua.id ? "default" : "outline"}
-              className="rounded-full shrink-0"
-              onClick={() => setSelectedUrbanArea(ua.id)}
-            >
-              {ua.name}
-            </Button>
-          ))}
         </div>
+
+        <UrbanAreaSearchDialog
+          open={searchOpen}
+          onOpenChange={setSearchOpen}
+          currentId={selectedUrbanArea}
+          onSelect={(id) => setUrbanAreaId(id, "manual")}
+          onUseLocation={refreshFromGeo}
+        />
 
         {/* Leaderboard list */}
         {isLoading ? (
