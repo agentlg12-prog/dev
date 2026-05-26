@@ -1,0 +1,124 @@
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useMyProfile } from "@/hooks/useLeaderboard";
+
+const STORAGE_KEY = "retoken.leaderboard.urbanAreaId";
+
+export type UrbanAreaSource = "geo" | "storage" | "profile" | "fallback" | "manual";
+
+async function reverseGeocode(lat: number, lng: number): Promise<{ city: string; country: string } | null> {
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=en`
+    );
+    const data = await res.json();
+    const a = data.address || {};
+    const city = a.city || a.town || a.village || a.municipality || a.county || "";
+    const country = a.country || "";
+    if (!city) return null;
+    return { city, country };
+  } catch {
+    return null;
+  }
+}
+
+async function resolveFromGeo(): Promise<string | null> {
+  if (!("geolocation" in navigator)) return null;
+  const pos = await new Promise<GeolocationPosition | null>((resolve) => {
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve(p),
+      () => resolve(null),
+      { timeout: 8000, maximumAge: 10 * 60 * 1000 }
+    );
+  });
+  if (!pos) return null;
+  const geo = await reverseGeocode(pos.coords.latitude, pos.coords.longitude);
+  if (!geo) return null;
+  const { data, error } = await supabase.rpc("resolve_urban_area", {
+    p_city: geo.city,
+    p_country: geo.country,
+    p_lat: pos.coords.latitude,
+    p_lng: pos.coords.longitude,
+  });
+  if (error) return null;
+  return (data as string | null) ?? null;
+}
+
+export function useDefaultUrbanArea() {
+  const { data: myProfile } = useMyProfile() as { data: any };
+  const [urbanAreaId, setUrbanAreaIdState] = useState<string>("all");
+  const [source, setSource] = useState<UrbanAreaSource>("fallback");
+  const [resolving, setResolving] = useState(true);
+
+  const persist = useCallback((id: string) => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, id);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const setUrbanAreaId = useCallback(
+    (id: string, src: UrbanAreaSource = "manual") => {
+      setUrbanAreaIdState(id);
+      setSource(src);
+      persist(id);
+    },
+    [persist]
+  );
+
+  const refreshFromGeo = useCallback(async () => {
+    setResolving(true);
+    const id = await resolveFromGeo();
+    if (id) {
+      setUrbanAreaIdState(id);
+      setSource("geo");
+      persist(id);
+    }
+    setResolving(false);
+    return id;
+  }, [persist]);
+
+  // Initial resolution: geo → storage → profile → fallback
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      // 1) Try cached first to show instantly
+      let cached: string | null = null;
+      try {
+        cached = window.localStorage.getItem(STORAGE_KEY);
+      } catch {
+        /* ignore */
+      }
+      if (cached && !cancelled) {
+        setUrbanAreaIdState(cached);
+        setSource(cached === "all" ? "fallback" : "storage");
+      }
+
+      // 2) Try geo in background (overrides cache if successful)
+      const geoId = await resolveFromGeo();
+      if (cancelled) return;
+      if (geoId) {
+        setUrbanAreaIdState(geoId);
+        setSource("geo");
+        persist(geoId);
+        setResolving(false);
+        return;
+      }
+
+      // 3) If still no cache, try profile
+      if (!cached && myProfile?.urban_area_id) {
+        setUrbanAreaIdState(myProfile.urban_area_id);
+        setSource("profile");
+        persist(myProfile.urban_area_id);
+      }
+      setResolving(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [myProfile?.urban_area_id]);
+
+  return { urbanAreaId, setUrbanAreaId, source, resolving, refreshFromGeo };
+}
