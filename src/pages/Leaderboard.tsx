@@ -26,7 +26,7 @@ const Leaderboard = () => {
   const { t } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { urbanAreaId: selectedUrbanArea, setUrbanAreaId, source, refreshFromGeo } = useDefaultUrbanArea();
+  const { urbanAreaId: selectedUrbanArea, setUrbanAreaId, source, resolving, refreshFromGeo } = useDefaultUrbanArea();
   const [searchOpen, setSearchOpen] = useState(false);
   const { data: entries = [], isLoading, isError, refetch, isRefetching } = useLeaderboard(selectedUrbanArea);
   const { data: urbanAreas = [] } = useUrbanAreas();
@@ -35,9 +35,10 @@ const Leaderboard = () => {
   const { data: myMonthlyPoints = 0 } = useMyMonthlyPoints();
 
   const currentUrbanAreaName = useMemo(() => {
-    if (selectedUrbanArea === "all") return "Tutte le Urban Area";
+    if (resolving && selectedUrbanArea === "all") return "Rilevamento posizione…";
+    if (selectedUrbanArea === "all") return "Scegli la tua Urban Area";
     return urbanAreas.find((ua) => ua.id === selectedUrbanArea)?.name ?? "Urban Area";
-  }, [selectedUrbanArea, urbanAreas]);
+  }, [selectedUrbanArea, urbanAreas, resolving]);
 
   const myRankInList = user ? entries.findIndex((e) => e.user_id === user.id) + 1 : 0;
   const myRank = myRankInList > 0 ? myRankInList : (myGlobalRank ?? 0);
