@@ -9,7 +9,7 @@ import {
 import { useI18n } from "@/i18n/I18nContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMemo, useState } from "react";
-import { Trophy, Crown, Medal, Star, MapPin, Info, AlertCircle, Search, Globe, Navigation } from "lucide-react";
+import { Trophy, Crown, Medal, Star, MapPin, AlertCircle, Search, Globe, Navigation, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useDefaultUrbanArea } from "@/hooks/useDefaultUrbanArea";
@@ -66,12 +66,18 @@ const Leaderboard = () => {
           <p className="text-sm my-[10px]" dangerouslySetInnerHTML={{ __html: t("leaderboard.subtitle") }} />
         </div>
 
-        {/* Points info badge */}
-        <div className="rounded-xl border border-border bg-secondary/30 p-3 mb-6 flex items-start gap-2">
-          <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            {t("leaderboard.points_info")}
-          </p>
+        {/* How leaderboard works link */}
+        <div className="mb-6 flex justify-center">
+          <button
+            type="button"
+            onClick={() =>
+              navigate("/", { state: { scrollToSection: "faq", openFaq: "faq-8" } })
+            }
+            className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+            {t("leaderboard.how_link")}
+          </button>
         </div>
 
         {/* My rank card */}
