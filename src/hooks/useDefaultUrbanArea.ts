@@ -93,6 +93,10 @@ export function useDefaultUrbanArea() {
       if (cached && !cancelled) {
         setUrbanAreaIdState(cached);
         setSource(cached === "all" ? "fallback" : "storage");
+      } else if (myProfile?.urban_area_id && !cancelled) {
+        // No cache yet — show profile UA immediately as best-effort default
+        setUrbanAreaIdState(myProfile.urban_area_id);
+        setSource("profile");
       }
 
       // 2) Try geo in background (overrides cache if successful)

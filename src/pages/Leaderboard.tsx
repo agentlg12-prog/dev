@@ -113,21 +113,17 @@ const Leaderboard = () => {
         )}
 
         {/* Urban Area selector */}
-        <div className="flex items-center gap-2 mb-4">
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            className="flex-1 min-w-0 flex items-center gap-2 rounded-full border border-border bg-secondary/40 hover:bg-secondary px-4 py-2 transition-colors text-left"
-          >
+        <div className="flex items-center gap-2 mb-4 flex-wrap">
+          <div className="flex-1 min-w-0 inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary px-4 py-2">
             {selectedUrbanArea === "all" ? (
-              <Globe className="w-4 h-4 text-muted-foreground shrink-0" />
+              <Globe className="w-4 h-4 shrink-0" />
             ) : source === "geo" ? (
-              <Navigation className="w-4 h-4 text-primary shrink-0" />
+              <Navigation className="w-4 h-4 shrink-0" />
             ) : (
-              <MapPin className="w-4 h-4 text-primary shrink-0" />
+              <MapPin className="w-4 h-4 shrink-0" />
             )}
-            <span className="text-sm font-semibold text-foreground truncate">{currentUrbanAreaName}</span>
-          </button>
+            <span className="text-sm font-semibold truncate">{currentUrbanAreaName}</span>
+          </div>
           <Button
             size="sm"
             variant="outline"
@@ -135,7 +131,7 @@ const Leaderboard = () => {
             onClick={() => setSearchOpen(true)}
           >
             <Search className="w-4 h-4" />
-            Cambia
+            Cambia Urban Area
           </Button>
         </div>
 
