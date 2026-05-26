@@ -146,7 +146,8 @@ const Index = () => {
       window.scrollTo({ top: 0, behavior: "auto" });
     }
     requestAnimationFrame(() => {
-      scrollToSectionWithRetry(target, { behavior: "smooth", offset: 20 });
+      const behavior: ScrollBehavior = target === "token-banner" ? "smooth" : "auto";
+      scrollToSectionWithRetry(target, { behavior, offset: 20 });
       window.history.replaceState({}, document.title);
     });
   }, [location.state]);
