@@ -38,7 +38,7 @@ const Header = () => {
     if (window.location.pathname !== "/") {
       navigate("/", { state: { scrollToSection: "faq" } });
     } else {
-      scrollToSection("faq", { offset: 20 });
+      scrollToSection("faq", { offset: 20, behavior: "auto" });
     }
   };
 
