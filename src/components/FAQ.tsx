@@ -1,5 +1,7 @@
 import { Leaf } from "lucide-react";
 import { useI18n } from "@/i18n/I18nContext";
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import {
   Accordion,
   AccordionContent,
@@ -9,6 +11,8 @@ import {
 
 const FAQ = () => {
   const { t } = useI18n();
+  const location = useLocation();
+  const [openItem, setOpenItem] = useState<string | undefined>(undefined);
 
   const faqs = [
     { q: "faq.q1", a: "faq.a1" },
@@ -19,7 +23,13 @@ const FAQ = () => {
     { q: "faq.q6", a: "faq.a6" },
     { q: "faq.q7", a: "faq.a7" },
     { q: "faq.q8", a: "faq.a8" },
+    { q: "faq.q9", a: "faq.a9" },
   ];
+
+  useEffect(() => {
+    const target = (location.state as any)?.openFaq as string | undefined;
+    if (target) setOpenItem(target);
+  }, [location.state]);
 
   return (
     <section id="faq" data-section="faq" className="py-12 sm:py-16 px-4 bg-background">
@@ -37,7 +47,7 @@ const FAQ = () => {
           {t("faq.subtitle")}
         </p>
 
-        <Accordion type="single" collapsible className="w-full">
+        <Accordion type="single" collapsible className="w-full" value={openItem} onValueChange={setOpenItem}>
           {faqs.map((faq, i) => (
             <AccordionItem key={i} value={`faq-${i}`}>
               <AccordionTrigger className="text-left text-foreground">
