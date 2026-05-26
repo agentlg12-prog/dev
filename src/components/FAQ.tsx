@@ -53,7 +53,7 @@ const FAQ = () => {
               <AccordionTrigger className="text-left text-foreground">
                 {t(faq.q)}
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
+              <AccordionContent className="text-muted-foreground whitespace-pre-line">
                 {t(faq.a)}
               </AccordionContent>
             </AccordionItem>
