@@ -139,11 +139,14 @@ const Index = () => {
   };
 
   useEffect(() => {
-    if (location.state?.scrollToSection !== "token-banner") return;
+    const target = location.state?.scrollToSection;
+    if (!target) return;
 
-    window.scrollTo({ top: 0, behavior: "auto" });
+    if (target === "token-banner") {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
     requestAnimationFrame(() => {
-      scrollToSectionWithRetry("token-banner", { behavior: "smooth", offset: 20 });
+      scrollToSectionWithRetry(target, { behavior: "smooth", offset: 20 });
       window.history.replaceState({}, document.title);
     });
   }, [location.state]);

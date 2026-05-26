@@ -33,6 +33,15 @@ const Header = () => {
     }
   };
 
+  const handleFaq = () => {
+    setMenuOpen(false);
+    if (window.location.pathname !== "/") {
+      navigate("/", { state: { scrollToSection: "faq" } });
+    } else {
+      scrollToSection("faq", { offset: 20 });
+    }
+  };
+
   const handleActivePickups = () => {
     setMenuOpen(false);
     if (!activeClaims || activeClaims.length === 0) {
@@ -97,10 +106,10 @@ const Header = () => {
               {t("nav.my_items")}
             </button>
           )}
-          <a href="#faq" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5 whitespace-nowrap">
+          <button onClick={handleFaq} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5 whitespace-nowrap">
             <HelpCircle className="w-4 h-4" />
             {t("nav.faq")}
-          </a>
+          </button>
           {isAdmin && (
             <Link to="/admin" className="text-primary hover:opacity-80 font-medium flex items-center gap-1.5 whitespace-nowrap">
               <ShieldCheck className="w-4 h-4" />
@@ -162,10 +171,10 @@ const Header = () => {
               {t("nav.my_items")}
             </button>
           )}
-          <a href="#faq" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
+          <button onClick={handleFaq} className="text-left text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
             <HelpCircle className="w-4 h-4" />
             {t("nav.faq")}
-          </a>
+          </button>
           {isAdmin && (
             <Link to="/admin" onClick={() => setMenuOpen(false)} className="text-primary hover:opacity-80 font-medium flex items-center gap-2 py-2">
               <ShieldCheck className="w-4 h-4" />
