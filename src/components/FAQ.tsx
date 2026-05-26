@@ -22,7 +22,7 @@ const FAQ = () => {
   ];
 
   return (
-    <section id="faq" className="py-12 sm:py-16 px-4 bg-background">
+    <section id="faq" data-section="faq" className="py-12 sm:py-16 px-4 bg-background">
       <div className="max-w-3xl mx-auto">
         <div className="flex items-center justify-center gap-2 mb-2">
           <Leaf className="w-5 h-5 text-primary" />
