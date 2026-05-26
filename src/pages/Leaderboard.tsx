@@ -112,9 +112,14 @@ const Leaderboard = () => {
           </div>
         )}
 
-        {/* Urban Area selector */}
-        <div className="flex items-center gap-2 mb-4 flex-wrap">
-          <div className="flex-1 min-w-0 inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary px-4 py-2">
+        {/* Urban Area selector — single clickable badge */}
+        <div className="mb-4">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="w-full inline-flex items-center gap-2 rounded-full bg-primary/10 hover:bg-primary/15 active:bg-primary/20 text-primary px-4 py-2.5 transition-colors"
+            aria-label="Cambia Urban Area"
+          >
             {selectedUrbanArea === "all" ? (
               <Globe className="w-4 h-4 shrink-0" />
             ) : source === "geo" ? (
@@ -122,17 +127,12 @@ const Leaderboard = () => {
             ) : (
               <MapPin className="w-4 h-4 shrink-0" />
             )}
-            <span className="text-sm font-semibold truncate">{currentUrbanAreaName}</span>
-          </div>
-          <Button
-            size="sm"
-            variant="outline"
-            className="rounded-full shrink-0 gap-1.5"
-            onClick={() => setSearchOpen(true)}
-          >
-            <Search className="w-4 h-4" />
-            Cambia Urban Area
-          </Button>
+            <span className="text-sm font-semibold truncate flex-1 text-left">{currentUrbanAreaName}</span>
+            <span className="text-xs opacity-80 shrink-0 inline-flex items-center gap-1">
+              <Search className="w-3.5 h-3.5" />
+              Cambia
+            </span>
+          </button>
         </div>
 
         <UrbanAreaSearchDialog
