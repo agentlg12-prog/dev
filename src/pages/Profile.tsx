@@ -579,7 +579,7 @@ const Profile = () => {
           {/* PICKUPS TAB */}
           <TabsContent value="pickups" className="space-y-6">
             <h1 className="sm:hidden text-xl font-bold text-foreground">{t("profile.active_pickups_title")}</h1>
-            {activeClaims.length === 0 && claimsOnMyItems.length === 0 && pastClaims.length === 0 && (
+            {activeClaims.length === 0 && pastClaims.length === 0 && (
               <div className="text-center py-12">
                 <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
                 <p className="text-muted-foreground">{t("profile.active_pickups_title")}</p>
@@ -610,35 +610,6 @@ const Profile = () => {
                         <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
                           {t("item.status.in_negotiation")}
                         </span>
-                      </div>
-                      <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0 hidden sm:block" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {claimsOnMyItems.length > 0 && (
-              <div className="space-y-3">
-                <h2 className="font-semibold text-foreground flex items-center gap-2">
-                  <Package className="w-4 h-4 text-primary" />
-                  {t("profile.claims_on_my_items")}
-                </h2>
-                <div className="space-y-3">
-                  {claimsOnMyItems.map((c) => (
-                    <div
-                      key={c.id}
-                      className="flex flex-wrap gap-3 items-center rounded-xl border border-border p-3 cursor-pointer hover:bg-secondary/50"
-                      onClick={() => navigate(`/item/${c.item_id}`)}
-                    >
-                      <img
-                        src={c.item_image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=100&h=100&fit=crop"}
-                        alt={c.item_title || ""}
-                        className="w-16 h-16 rounded-lg object-cover shrink-0"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-foreground truncate">{c.item_title || c.item_id}</p>
-                        {c.item_address && <p className="text-xs text-muted-foreground truncate">{c.item_address}</p>}
                       </div>
                       <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0 hidden sm:block" />
                     </div>
