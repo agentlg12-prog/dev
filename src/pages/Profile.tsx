@@ -262,7 +262,7 @@ const Profile = () => {
       <Header />
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="w-full grid grid-cols-3 mb-6">
+          <TabsList className="w-full grid grid-cols-4 mb-6">
             <TabsTrigger value="profile" className="gap-1.5 text-xs sm:text-sm">
               <User className="w-4 h-4" />
               {t("profile.tab_profile")}
@@ -270,6 +270,10 @@ const Profile = () => {
             <TabsTrigger value="items" className="gap-1.5 text-xs sm:text-sm">
               <Package className="w-4 h-4" />
               {t("profile.tab_items")}
+            </TabsTrigger>
+            <TabsTrigger value="pickups" className="gap-1.5 text-xs sm:text-sm">
+              <Clock className="w-4 h-4" />
+              {t("profile.active_pickups_title")}
             </TabsTrigger>
             <TabsTrigger value="favorites" className="gap-1.5 text-xs sm:text-sm">
               <Heart className="w-4 h-4" />
