@@ -172,7 +172,13 @@ const Index = () => {
                 <LocationFilter
                   radius={radius}
                   onRadiusChange={setRadius}
-                  onLocateMe={handleLocateMe}
+                  onLocateMe={() => {
+                    if (userPos) {
+                      setManualOpen(true);
+                    } else {
+                      handleLocateMe();
+                    }
+                  }}
                   locationLabel={locationLabel}
                   hasPosition={!!userPos}
                 />
@@ -264,6 +270,20 @@ const Index = () => {
             <p className="text-xs text-muted-foreground">
               {t("loc.dialog_hint")}
             </p>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="w-full justify-start gap-2 text-primary"
+              onClick={() => {
+                setManualOpen(false);
+                setManualSelected(null);
+                handleLocateMe();
+              }}
+            >
+              <MapPin className="w-4 h-4" />
+              {t("loc.use_my_location")}
+            </Button>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setManualOpen(false)}>
