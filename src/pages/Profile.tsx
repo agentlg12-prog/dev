@@ -283,6 +283,7 @@ const Profile = () => {
 
           {/* PROFILE TAB */}
           <TabsContent value="profile" className="space-y-6">
+            <h1 className="sm:hidden text-xl font-bold text-foreground">{t("profile.tab_profile")}</h1>
             {/* Account info */}
             <div className="rounded-xl border border-border p-4">
               <h2 className="font-semibold text-foreground mb-3">{t("profile.account")}</h2>
@@ -577,6 +578,7 @@ const Profile = () => {
 
           {/* PICKUPS TAB */}
           <TabsContent value="pickups" className="space-y-6">
+            <h1 className="sm:hidden text-xl font-bold text-foreground">{t("profile.active_pickups_title")}</h1>
             {activeClaims.length === 0 && claimsOnMyItems.length === 0 && pastClaims.length === 0 && (
               <div className="text-center py-12">
                 <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
@@ -678,6 +680,7 @@ const Profile = () => {
 
           {/* MY ITEMS TAB */}
           <TabsContent value="items" className="space-y-4">
+            <h1 className="sm:hidden text-xl font-bold text-foreground">{t("profile.tab_items")}</h1>
             {myItems.length === 0 && (
               <div className="text-center py-12">
                 <Package className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
@@ -768,6 +771,7 @@ const Profile = () => {
 
           {/* FAVORITES TAB */}
           <TabsContent value="favorites" className="space-y-4">
+            <h1 className="sm:hidden text-xl font-bold text-foreground">{t("profile.tab_favorites")}</h1>
             {favorites.length === 0 && (
               <div className="text-center py-12">
                 <Heart className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
