@@ -262,7 +262,7 @@ const Profile = () => {
       <Header />
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="w-full grid grid-cols-3 mb-6">
+          <TabsList className="w-full grid grid-cols-4 mb-6">
             <TabsTrigger value="profile" className="gap-1.5 text-xs sm:text-sm">
               <User className="w-4 h-4" />
               {t("profile.tab_profile")}
@@ -270,6 +270,10 @@ const Profile = () => {
             <TabsTrigger value="items" className="gap-1.5 text-xs sm:text-sm">
               <Package className="w-4 h-4" />
               {t("profile.tab_items")}
+            </TabsTrigger>
+            <TabsTrigger value="pickups" className="gap-1.5 text-xs sm:text-sm">
+              <Clock className="w-4 h-4" />
+              {t("profile.active_pickups_title")}
             </TabsTrigger>
             <TabsTrigger value="favorites" className="gap-1.5 text-xs sm:text-sm">
               <Heart className="w-4 h-4" />
@@ -495,10 +499,7 @@ const Profile = () => {
               </div>
               <div
                 className="rounded-xl border border-border p-3 text-center cursor-pointer hover:bg-secondary/50 transition-colors"
-                onClick={() => {
-                  const el = document.getElementById("active-pickups-section");
-                  if (el) el.scrollIntoView({ behavior: "smooth" });
-                }}
+                onClick={() => setActiveTab("pickups")}
               >
                 <p className="text-2xl font-bold text-foreground">{activeClaims.length}</p>
                 <p className="text-xs text-muted-foreground">{t("profile.active_pickups")}</p>
@@ -506,6 +507,7 @@ const Profile = () => {
               <div
                 className="rounded-xl border border-border p-3 text-center cursor-pointer hover:bg-secondary/50 transition-colors"
                 onClick={() => {
+                  setActiveTab("pickups");
                   const el = document.getElementById("past-pickups-section");
                   if (el) el.scrollIntoView({ behavior: "smooth" });
                 }}
@@ -514,84 +516,6 @@ const Profile = () => {
                 <p className="text-xs text-muted-foreground">{t("profile.past_pickups")}</p>
               </div>
             </div>
-
-            {/* Active pickups */}
-            {activeClaims.length > 0 && (
-              <div id="active-pickups-section" className="space-y-3">
-                <h2 className="font-semibold text-foreground flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-primary" />
-                  {t("profile.active_pickups_title")}
-                </h2>
-                <div className="space-y-3">
-                  {activeClaims.map((c) => (
-                    <div
-                      key={c.id}
-                      className="flex flex-wrap gap-3 items-center rounded-xl border border-border p-3 cursor-pointer hover:bg-secondary/50"
-                      onClick={() => navigate(`/item/${c.item_id}`)}
-                    >
-                      <img
-                        src={c.item_image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=100&h=100&fit=crop"}
-                        alt={c.item_title || ""}
-                        className="w-16 h-16 rounded-lg object-cover shrink-0"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-foreground truncate">{c.item_title || c.item_id}</p>
-                        {c.item_address && <p className="text-xs text-muted-foreground truncate">{c.item_address}</p>}
-                        <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
-                          {t("item.status.in_negotiation")}
-                        </span>
-                      </div>
-                      <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0 hidden sm:block" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Claims on my items (as owner) */}
-            {claimsOnMyItems.length > 0 && (
-              <div className="rounded-xl border border-border p-4">
-                <h2 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-                  <Package className="w-4 h-4 text-primary" />
-                  {t("profile.claims_on_my_items")}
-                </h2>
-                <div className="space-y-2">
-                  {claimsOnMyItems.map((c) => (
-                    <div
-                      key={c.id}
-                      className="flex items-center justify-between bg-secondary rounded-lg px-3 py-2 cursor-pointer hover:bg-secondary/80"
-                      onClick={() => navigate(`/item/${c.item_id}`)}
-                    >
-                      <span className="text-sm text-foreground truncate">{c.item_title || c.item_id}</span>
-                      <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Past pickups */}
-            {pastClaims.length > 0 && (
-              <div id="past-pickups-section" className="rounded-xl border border-border p-4">
-                <h2 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-muted-foreground" />
-                  {t("profile.past_pickups_title")}
-                </h2>
-                <div className="space-y-2">
-                  {pastClaims.map((c) => (
-                    <div
-                      key={c.id}
-                      className="flex items-center justify-between bg-secondary rounded-lg px-3 py-2"
-                    >
-                      <span className="text-sm text-foreground truncate">{c.item_title || c.item_id}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {c.status === "completed" ? "✓" : "✗"}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
 
             {/* Withdrawn / failed items */}
             <div className="rounded-xl border border-border p-4">
@@ -649,6 +573,107 @@ const Profile = () => {
                 {t("profile.delete_account")}
               </Button>
             </div>
+          </TabsContent>
+
+          {/* PICKUPS TAB */}
+          <TabsContent value="pickups" className="space-y-6">
+            {activeClaims.length === 0 && claimsOnMyItems.length === 0 && pastClaims.length === 0 && (
+              <div className="text-center py-12">
+                <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+                <p className="text-muted-foreground">{t("profile.active_pickups_title")}</p>
+              </div>
+            )}
+
+            {activeClaims.length > 0 && (
+              <div className="space-y-3">
+                <h2 className="font-semibold text-foreground flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-primary" />
+                  {t("profile.active_pickups_title")}
+                </h2>
+                <div className="space-y-3">
+                  {activeClaims.map((c) => (
+                    <div
+                      key={c.id}
+                      className="flex flex-wrap gap-3 items-center rounded-xl border border-border p-3 cursor-pointer hover:bg-secondary/50"
+                      onClick={() => navigate(`/item/${c.item_id}`)}
+                    >
+                      <img
+                        src={c.item_image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=100&h=100&fit=crop"}
+                        alt={c.item_title || ""}
+                        className="w-16 h-16 rounded-lg object-cover shrink-0"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-foreground truncate">{c.item_title || c.item_id}</p>
+                        {c.item_address && <p className="text-xs text-muted-foreground truncate">{c.item_address}</p>}
+                        <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                          {t("item.status.in_negotiation")}
+                        </span>
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0 hidden sm:block" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {claimsOnMyItems.length > 0 && (
+              <div className="space-y-3">
+                <h2 className="font-semibold text-foreground flex items-center gap-2">
+                  <Package className="w-4 h-4 text-primary" />
+                  {t("profile.claims_on_my_items")}
+                </h2>
+                <div className="space-y-3">
+                  {claimsOnMyItems.map((c) => (
+                    <div
+                      key={c.id}
+                      className="flex flex-wrap gap-3 items-center rounded-xl border border-border p-3 cursor-pointer hover:bg-secondary/50"
+                      onClick={() => navigate(`/item/${c.item_id}`)}
+                    >
+                      <img
+                        src={c.item_image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=100&h=100&fit=crop"}
+                        alt={c.item_title || ""}
+                        className="w-16 h-16 rounded-lg object-cover shrink-0"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-foreground truncate">{c.item_title || c.item_id}</p>
+                        {c.item_address && <p className="text-xs text-muted-foreground truncate">{c.item_address}</p>}
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0 hidden sm:block" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {pastClaims.length > 0 && (
+              <div id="past-pickups-section" className="space-y-3">
+                <h2 className="font-semibold text-foreground flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-muted-foreground" />
+                  {t("profile.past_pickups_title")}
+                </h2>
+                <div className="space-y-3">
+                  {pastClaims.map((c) => (
+                    <div
+                      key={c.id}
+                      className="flex flex-wrap gap-3 items-center rounded-xl border border-border p-3"
+                    >
+                      <img
+                        src={c.item_image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=100&h=100&fit=crop"}
+                        alt={c.item_title || ""}
+                        className="w-16 h-16 rounded-lg object-cover shrink-0"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-foreground truncate">{c.item_title || c.item_id}</p>
+                        {c.item_address && <p className="text-xs text-muted-foreground truncate">{c.item_address}</p>}
+                      </div>
+                      <span className="text-xs text-muted-foreground shrink-0">
+                        {c.status === "completed" ? "✓" : "✗"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </TabsContent>
 
           {/* MY ITEMS TAB */}

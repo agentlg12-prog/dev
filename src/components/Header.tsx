@@ -48,7 +48,7 @@ const Header = () => {
       toast.info("Non hai ritiri in corso al momento.");
       return;
     }
-    navigate("/profile", { state: { scrollToSection: "active-pickups-section" } });
+    navigate("/profile", { state: { tab: "pickups" } });
   };
 
   const handleMyItems = () => {
