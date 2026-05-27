@@ -28,7 +28,7 @@ async function resolveFromGeo(): Promise<string | null> {
     navigator.geolocation.getCurrentPosition(
       (p) => resolve(p),
       () => resolve(null),
-      { timeout: 8000, maximumAge: 10 * 60 * 1000 }
+      { timeout: 4000, maximumAge: 30 * 60 * 1000 }
     );
   });
   if (!pos) return null;
@@ -99,7 +99,13 @@ export function useDefaultUrbanArea() {
         setSource("profile");
       }
 
-      // 2) Try geo in background (overrides cache if successful)
+      // If we already have a valid cached/profile UA, skip slow geo lookup.
+      if ((cached && cached !== "all") || myProfile?.urban_area_id) {
+        setResolving(false);
+        return;
+      }
+
+      // 2) Try geo in background (only when no cache/profile available)
       const geoId = await resolveFromGeo();
       if (cancelled) return;
       if (geoId) {
