@@ -255,9 +255,9 @@ const Index = () => {
       <Dialog open={manualOpen} onOpenChange={setManualOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("loc.dialog_title")}</DialogTitle>
+            <DialogTitle>{userPos ? t("loc.change_title") : t("loc.dialog_title")}</DialogTitle>
             <DialogDescription>
-              {t("loc.dialog_desc")}
+              {userPos ? t("loc.change_desc") : t("loc.dialog_desc")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
