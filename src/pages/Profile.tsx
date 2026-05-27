@@ -283,6 +283,7 @@ const Profile = () => {
 
           {/* PROFILE TAB */}
           <TabsContent value="profile" className="space-y-6">
+            <h1 className="sm:hidden text-xl font-bold text-foreground">{t("profile.tab_profile")}</h1>
             {/* Account info */}
             <div className="rounded-xl border border-border p-4">
               <h2 className="font-semibold text-foreground mb-3">{t("profile.account")}</h2>
