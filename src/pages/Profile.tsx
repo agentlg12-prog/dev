@@ -263,21 +263,21 @@ const Profile = () => {
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="w-full grid grid-cols-4 mb-6">
-            <TabsTrigger value="profile" className="gap-1.5 text-xs sm:text-sm">
-              <User className="w-4 h-4" />
-              {t("profile.tab_profile")}
+            <TabsTrigger value="profile" className="gap-1.5 text-xs sm:text-sm px-1 sm:px-3">
+              <User className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline truncate">{t("profile.tab_profile")}</span>
             </TabsTrigger>
-            <TabsTrigger value="items" className="gap-1.5 text-xs sm:text-sm">
-              <Package className="w-4 h-4" />
-              {t("profile.tab_items")}
+            <TabsTrigger value="items" className="gap-1.5 text-xs sm:text-sm px-1 sm:px-3">
+              <Package className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline truncate">{t("profile.tab_items")}</span>
             </TabsTrigger>
-            <TabsTrigger value="pickups" className="gap-1.5 text-xs sm:text-sm">
-              <Clock className="w-4 h-4" />
-              {t("profile.active_pickups_title")}
+            <TabsTrigger value="pickups" className="gap-1.5 text-xs sm:text-sm px-1 sm:px-3">
+              <Clock className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline truncate">{t("profile.active_pickups_title")}</span>
             </TabsTrigger>
-            <TabsTrigger value="favorites" className="gap-1.5 text-xs sm:text-sm">
-              <Heart className="w-4 h-4" />
-              {t("profile.tab_favorites")}
+            <TabsTrigger value="favorites" className="gap-1.5 text-xs sm:text-sm px-1 sm:px-3">
+              <Heart className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline truncate">{t("profile.tab_favorites")}</span>
             </TabsTrigger>
           </TabsList>
 
