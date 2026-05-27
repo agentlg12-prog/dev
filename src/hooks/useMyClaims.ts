@@ -10,6 +10,8 @@ interface ClaimWithTitle {
   expires_at: string;
   created_at: string;
   item_title?: string;
+  item_image_url?: string | null;
+  item_address?: string | null;
 }
 
 export const useMyClaims = () => {
@@ -22,13 +24,15 @@ export const useMyClaims = () => {
       if (!user) return [];
       const { data, error } = await supabase
         .from("claims")
-        .select("*, items(title)")
+        .select("*, items(title, image_url, address)")
         .eq("claimer_id", user.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data || []).map((c: any) => ({
         ...c,
         item_title: c.items?.title,
+        item_image_url: c.items?.image_url,
+        item_address: c.items?.address,
       })) as ClaimWithTitle[];
     },
     enabled: !!user,
@@ -42,12 +46,12 @@ export const useMyClaims = () => {
       // Get my item IDs first
       const { data: items, error: itemsErr } = await supabase
         .from("items")
-        .select("id, title")
+        .select("id, title, image_url, address")
         .eq("user_id", user.id);
       if (itemsErr) throw itemsErr;
       if (!items?.length) return [];
 
-      const itemMap = Object.fromEntries(items.map((i) => [i.id, i.title]));
+      const itemMap = Object.fromEntries(items.map((i) => [i.id, i]));
       const { data, error } = await supabase
         .from("claims")
         .select("*")
@@ -57,7 +61,9 @@ export const useMyClaims = () => {
       if (error) throw error;
       return (data || []).map((c: any) => ({
         ...c,
-        item_title: itemMap[c.item_id],
+        item_title: itemMap[c.item_id]?.title,
+        item_image_url: itemMap[c.item_id]?.image_url,
+        item_address: itemMap[c.item_id]?.address,
       })) as ClaimWithTitle[];
     },
     enabled: !!user,
