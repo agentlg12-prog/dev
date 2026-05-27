@@ -10,7 +10,7 @@ import { useItems } from "@/hooks/useItems";
 import { useI18n } from "@/i18n/I18nContext";
 import { useState, useCallback, useMemo, useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { List, Map as MapIcon } from "lucide-react";
+import { List, Map as MapIcon, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -172,7 +172,13 @@ const Index = () => {
                 <LocationFilter
                   radius={radius}
                   onRadiusChange={setRadius}
-                  onLocateMe={handleLocateMe}
+                  onLocateMe={() => {
+                    if (userPos) {
+                      setManualOpen(true);
+                    } else {
+                      handleLocateMe();
+                    }
+                  }}
                   locationLabel={locationLabel}
                   hasPosition={!!userPos}
                 />
@@ -264,6 +270,20 @@ const Index = () => {
             <p className="text-xs text-muted-foreground">
               {t("loc.dialog_hint")}
             </p>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="w-full justify-start gap-2 text-primary"
+              onClick={() => {
+                setManualOpen(false);
+                setManualSelected(null);
+                handleLocateMe();
+              }}
+            >
+              <MapPin className="w-4 h-4" />
+              {t("loc.use_my_location")}
+            </Button>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setManualOpen(false)}>
