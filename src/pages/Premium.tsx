@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/useSubscription";
+import { usePremiumDailyUnlock } from "@/hooks/usePremiumDailyUnlock";
 import { StripeEmbeddedCheckout } from "@/components/StripeEmbeddedCheckout";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import Header from "@/components/Header";
@@ -14,6 +15,7 @@ import { toast } from "@/hooks/use-toast";
 export default function Premium() {
   const { user, loading } = useAuth();
   const { subscription, isPremium } = useSubscription();
+  const { usedToday } = usePremiumDailyUnlock();
   const navigate = useNavigate();
   const location = useLocation();
   const [showCheckout, setShowCheckout] = useState(false);
@@ -54,7 +56,7 @@ export default function Premium() {
           </div>
           <h1 className="text-3xl font-bold text-foreground mb-2">Premium</h1>
           <p className="text-muted-foreground">
-            Sblocchi illimitati senza spendere Token
+            1 sblocco gratis al giorno senza spendere Token
           </p>
         </div>
 
@@ -65,7 +67,9 @@ export default function Premium() {
               Premium attivo
             </div>
             <p className="text-foreground">
-              Hai accesso illimitato agli sblocchi.
+              {usedToday
+                ? "Hai già usato il tuo sblocco gratuito di oggi. Si ricarica a mezzanotte."
+                : "Hai 1 sblocco gratuito disponibile oggi."}
             </p>
             {subscription?.current_period_end && (
               <p className="text-sm text-muted-foreground">
@@ -103,7 +107,7 @@ export default function Premium() {
             <ul className="space-y-3">
               <li className="flex items-start gap-3">
                 <Check className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                <span className="text-foreground">Sblocchi illimitati: nessun Token da spendere</span>
+                <span className="text-foreground">1 sblocco gratis al giorno: nessun Token da spendere</span>
               </li>
               <li className="flex items-start gap-3">
                 <Check className="w-5 h-5 text-primary shrink-0 mt-0.5" />
