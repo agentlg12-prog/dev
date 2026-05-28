@@ -787,6 +787,7 @@ export type Database = {
           display_name: string | null
           id: string
           points: number
+          premium_last_unlock_at: string | null
           updated_at: string
           urban_area_id: string | null
           user_id: string
@@ -801,6 +802,7 @@ export type Database = {
           display_name?: string | null
           id?: string
           points?: number
+          premium_last_unlock_at?: string | null
           updated_at?: string
           urban_area_id?: string | null
           user_id: string
@@ -815,6 +817,7 @@ export type Database = {
           display_name?: string | null
           id?: string
           points?: number
+          premium_last_unlock_at?: string | null
           updated_at?: string
           urban_area_id?: string | null
           user_id?: string

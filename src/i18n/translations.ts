@@ -292,9 +292,9 @@ export const translations: Record<Locale, Record<string, string>> = {
     "item.your_item": "Tuo oggetto",
     "item.new_badge": "Appena aggiunto",
     // Premium banner (TokenShop)
-    "premium.unlimited": "Sblocchi illimitati",
+    "premium.unlimited": "1 sblocco gratis al giorno",
     "premium.active": "Premium attivo",
-    "premium.active_desc": "Sblocchi illimitati senza spendere Token",
+    "premium.active_desc": "1 sblocco gratis al giorno senza spendere Token",
     "premium.price_monthly": "€4,99/mese",
     "premium.manage": "Gestisci",
     "premium.badge": "Premium",
