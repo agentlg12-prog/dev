@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUserTokens } from "@/hooks/useUserTokens";
 import { useSubscription } from "@/hooks/useSubscription";
+import { usePremiumDailyUnlock } from "@/hooks/usePremiumDailyUnlock";
 import { toast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 
@@ -19,6 +20,7 @@ export const useItemClaim = (itemId: string) => {
   const { user } = useAuth();
   const { balance } = useUserTokens();
   const { isPremium } = useSubscription();
+  const { usedToday: premiumUsedToday, refresh: refreshPremiumDaily } = usePremiumDailyUnlock();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -91,6 +93,14 @@ export const useItemClaim = (itemId: string) => {
   const createClaim = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error("Not authenticated");
+      if (isPremium && premiumUsedToday) {
+        toast({
+          title: "Sblocco giornaliero esaurito",
+          description: "Hai già usato il tuo sblocco Premium di oggi. Torna domani.",
+          variant: "destructive",
+        });
+        throw new Error("premium_daily_limit_reached");
+      }
       if (!isPremium && balance < 1) {
         toast({ title: "Token insufficienti", description: "Acquista Token per sbloccare questo oggetto.", variant: "destructive" });
         navigate("/tokens");
@@ -125,11 +135,25 @@ export const useItemClaim = (itemId: string) => {
       queryClient.invalidateQueries({ queryKey: ["user-claim", itemId, user?.id] });
       queryClient.invalidateQueries({ queryKey: ["user-tokens"] });
       queryClient.invalidateQueries({ queryKey: ["item", itemId] });
+      if (isPremium) {
+        refreshPremiumDaily();
+        toast({
+          title: "Sblocco usato",
+          description: "Hai usato il tuo sblocco Premium giornaliero.",
+        });
+      }
     },
     onError: (error: any) => {
-      if (error?.message === "redirect") return;
+      if (error?.message === "redirect" || error?.message === "premium_daily_limit_reached") return;
       if (error?.message?.includes("insufficient_tokens")) {
         navigate("/tokens");
+      } else if (error?.message?.includes("premium_daily_limit_reached")) {
+        refreshPremiumDaily();
+        toast({
+          title: "Sblocco giornaliero esaurito",
+          description: "Hai già usato il tuo sblocco Premium di oggi. Torna domani.",
+          variant: "destructive",
+        });
       } else if (error?.message?.includes("item_already_claimed") || error?.message?.includes("item_not_available")) {
         queryClient.invalidateQueries({ queryKey: ["item", itemId] });
       } else if (error?.message?.includes("item_not_found")) {
