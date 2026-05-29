@@ -8,6 +8,7 @@ import { useItemClaim } from "@/hooks/useItemClaim";
 import { useItemQuestions, useMyRecentQuestions } from "@/hooks/useItemQuestions";
 import { useClaimChat } from "@/hooks/useClaimChat";
 import { useSubscription } from "@/hooks/useSubscription";
+import { usePremiumDailyUnlock } from "@/hooks/usePremiumDailyUnlock";
 
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
