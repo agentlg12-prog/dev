@@ -76,6 +76,7 @@ const ItemDetail = () => {
   const { likesCount, isLiked, toggleLike } = useItemLikes(id!);
   const { activeClaim, userClaim, isInNegotiation, isUserClaimer, isUserQueued, queuePosition, queueSize, createClaim, isCreating, cancelClaim, isCancelling, confirmPickup, isConfirming } = useItemClaim(id!);
   const { isPremium } = useSubscription();
+  const { usedToday } = usePremiumDailyUnlock();
   const { questions, askQuestion, answerQuestion } = useItemQuestions(id!);
   const { data: myRecentQuestions = [] } = useMyRecentQuestions();
   const isOwner = user?.id === item?.user_id;
