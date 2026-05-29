@@ -6,7 +6,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { I18nProvider } from "@/i18n/I18nContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
-import { CallProvider } from "@/contexts/CallContext";
 import ScrollToTop from "@/components/ScrollToTop";
 import Index from "./pages/Index.tsx";
 import Login from "./pages/Login.tsx";
@@ -39,7 +38,6 @@ const App = () => (
           <Toaster />
           <Sonner />
           <AppealDialog />
-          <CallProvider>
           <BrowserRouter>
             <ScrollToTop />
             <Routes>
@@ -66,7 +64,6 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
-          </CallProvider>
         </TooltipProvider>
       </AuthProvider>
     </I18nProvider>
