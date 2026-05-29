@@ -8,6 +8,7 @@ import { useItemClaim } from "@/hooks/useItemClaim";
 import { useItemQuestions, useMyRecentQuestions } from "@/hooks/useItemQuestions";
 import { useClaimChat } from "@/hooks/useClaimChat";
 import { useSubscription } from "@/hooks/useSubscription";
+import { usePremiumDailyUnlock } from "@/hooks/usePremiumDailyUnlock";
 
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
@@ -75,6 +76,7 @@ const ItemDetail = () => {
   const { likesCount, isLiked, toggleLike } = useItemLikes(id!);
   const { activeClaim, userClaim, isInNegotiation, isUserClaimer, isUserQueued, queuePosition, queueSize, createClaim, isCreating, cancelClaim, isCancelling, confirmPickup, isConfirming } = useItemClaim(id!);
   const { isPremium } = useSubscription();
+  const { usedToday } = usePremiumDailyUnlock();
   const { questions, askQuestion, answerQuestion } = useItemQuestions(id!);
   const { data: myRecentQuestions = [] } = useMyRecentQuestions();
   const isOwner = user?.id === item?.user_id;
@@ -803,6 +805,12 @@ const ItemDetail = () => {
             </div>
             <AlertDialogTitle className="text-center">{t("item.confirm_title")}</AlertDialogTitle>
             <div className="space-y-3 pt-2 text-left">
+              {isPremium && !usedToday && (
+                <div className="flex gap-2.5 items-start">
+                  <Crown className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                  <p className="text-sm text-primary font-medium text-left">{t("item.confirm_premium_unlock")}</p>
+                </div>
+              )}
               <div className="flex gap-2.5 items-start">
                 <Info className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                 <p className="text-sm text-muted-foreground text-left">{t("item.confirm_step1")}</p>
