@@ -8,13 +8,12 @@ import { useItemClaim } from "@/hooks/useItemClaim";
 import { useItemQuestions, useMyRecentQuestions } from "@/hooks/useItemQuestions";
 import { useClaimChat } from "@/hooks/useClaimChat";
 import { useSubscription } from "@/hooks/useSubscription";
-import { useCall, useCallBlocks } from "@/contexts/CallContext";
 
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import OwnerBadge from "@/components/OwnerBadge";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, type CarouselApi } from "@/components/ui/carousel";
-import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown, Users, Phone, PhoneOff, Mic, MicOff, MoreVertical, ShieldOff, Shield } from "lucide-react";
+import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown, Users } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,7 +24,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "@/hooks/use-toast";
 import { toast as sonner } from "sonner";
 import { containsContactInfo } from "@/lib/contactFilter";
@@ -108,31 +106,6 @@ const ItemDetail = () => {
   const ownerChat = useClaimChat(ownerClaimId);
 
   const activeChat = isOwner ? ownerChat : { messages, sendMessage, isSending };
-
-  // Voice call setup
-  const callClaimId = isOwner ? ownerClaimId : (isUserClaimer ? userClaim?.id ?? null : null);
-  const callPeerId = isOwner
-    ? (activeClaim?.claimer_id ?? null)
-    : (item?.user_id ?? null);
-  const globalCall = useCall();
-  const { blockedByMe, blockedByPeer, blockPeer, unblockPeer } = useCallBlocks(callClaimId, callPeerId);
-  // Local view of call state: only show in-call/calling UI for THIS claim
-  const isThisClaimCall = globalCall.activeClaimId === callClaimId && callClaimId != null;
-  const callState = isThisClaimCall ? globalCall.state : "idle";
-  const canCall = !!callClaimId && !!callPeerId && !!user && !blockedByMe && !blockedByPeer;
-  const call = {
-    canCall,
-    state: callState,
-    muted: globalCall.muted,
-    blockedByMe,
-    blockedByPeer,
-    peerDisplayName: globalCall.peerDisplayName,
-    startCall: () => callClaimId && callPeerId && globalCall.requestStartCall(callClaimId, callPeerId),
-    hangup: globalCall.hangup,
-    toggleMute: globalCall.toggleMute,
-    blockPeer,
-    unblockPeer,
-  };
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -639,86 +612,6 @@ const ItemDetail = () => {
                 <Lock className="w-4 h-4" />
                 {t("item.private_chat")}
               </h3>
-              <div className="flex items-center gap-1.5">
-              {call.canCall && (
-                <>
-                  {call.state === "idle" && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-8 gap-1.5 rounded-lg"
-                      onClick={call.startCall}
-                      title={t("call.start")}
-                    >
-                      <Phone className="w-4 h-4 text-primary" />
-                      <span className="hidden sm:inline">{t("call.start")}</span>
-                    </Button>
-                  )}
-                  {call.state === "calling" && (
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      className="h-8 gap-1.5 rounded-lg animate-pulse"
-                      onClick={call.hangup}
-                    >
-                      <PhoneOff className="w-4 h-4" />
-                      <span className="hidden sm:inline">{t("call.calling")}</span>
-                    </Button>
-                  )}
-                  {call.state === "in-call" && (
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs text-primary font-medium hidden sm:inline">{t("call.in_call")}</span>
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        className="h-8 w-8 rounded-lg"
-                        onClick={call.toggleMute}
-                        title={call.muted ? t("call.unmute") : t("call.mute")}
-                      >
-                        {call.muted ? <MicOff className="w-4 h-4 text-destructive" /> : <Mic className="w-4 h-4" />}
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="destructive"
-                        className="h-8 w-8 rounded-lg"
-                        onClick={call.hangup}
-                        title={t("call.hangup")}
-                      >
-                        <PhoneOff className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  )}
-                </>
-              )}
-              {(callClaimId && callPeerId) && call.state === "idle" && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg" title="Menu">
-                      <MoreVertical className="w-4 h-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    {call.blockedByMe ? (
-                      <DropdownMenuItem onClick={async () => {
-                        const ok = await call.unblockPeer();
-                        if (ok) toast({ description: t("call.unblocked_toast") });
-                      }}>
-                        <Shield className="w-4 h-4 mr-2" />
-                        {t("call.unblock_peer")}
-                      </DropdownMenuItem>
-                    ) : (
-                      <DropdownMenuItem onClick={async () => {
-                        const ok = await call.blockPeer();
-                        if (ok) toast({ description: t("call.blocked_toast") });
-                      }} className="text-destructive focus:text-destructive">
-                        <ShieldOff className="w-4 h-4 mr-2" />
-                        {t("call.block_peer")}
-                      </DropdownMenuItem>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
-              </div>
             </div>
             <div className="h-32 sm:h-48 overflow-y-auto p-3 space-y-2">
               {activeChat.messages.length === 0 && (
