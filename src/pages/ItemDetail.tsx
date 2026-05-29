@@ -14,7 +14,7 @@ import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import OwnerBadge from "@/components/OwnerBadge";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, type CarouselApi } from "@/components/ui/carousel";
-import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown, Users, Phone, PhoneOff, Mic, MicOff, MoreVertical, ShieldOff, Shield } from "lucide-react";
+import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown, Users } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
