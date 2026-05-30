@@ -385,7 +385,7 @@ const Profile = () => {
                     <span className="text-primary text-lg">👑</span>
                   </div>
                   <div className="min-w-0">
-                    <p className="font-semibold text-foreground flex items-center gap-2">
+                    <p className="font-semibold text-foreground flex items-center gap-2 flex-wrap">
                       Premium attivo
                       <span className="px-2 py-0.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-wide">Premium</span>
                     </p>
