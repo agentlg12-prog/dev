@@ -396,7 +396,7 @@ const Profile = () => {
                     )}
                   </div>
                 </div>
-                <Button variant="outline" size="sm" className="rounded-lg shrink-0" onClick={() => navigate("/premium")}>
+                <Button variant="outline" size="sm" className="rounded-lg shrink-0 self-start sm:self-auto" onClick={() => navigate("/premium")}>
                   Gestisci
                 </Button>
               </div>
