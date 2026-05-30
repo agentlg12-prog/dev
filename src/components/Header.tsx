@@ -119,7 +119,7 @@ const Header = () => {
           <LanguageSwitcher />
           {user && <NotificationBell />}
           {user ? (
-            <Link to="/profile" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5 whitespace-nowrap">
+            <Link to="/profile" state={{ tab: "profile" }} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5 whitespace-nowrap">
               <UserAvatar
                 seed={displayName}
                 src={myProfile?.avatar_url}
@@ -182,7 +182,7 @@ const Header = () => {
             </Link>
           )}
           {user && (
-            <Link to="/profile" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
+            <Link to="/profile" state={{ tab: "profile" }} onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
               <UserAvatar
                 seed={displayName}
                 src={myProfile?.avatar_url}
