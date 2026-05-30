@@ -819,10 +819,12 @@ const ItemDetail = () => {
                 <Clock className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                 <p className="text-sm text-muted-foreground text-left">{t("item.confirm_step2")}</p>
               </div>
-              <div className="flex gap-2.5 items-start">
-                <AlertTriangle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
-                <p className="text-sm text-muted-foreground text-left">{t("item.confirm_step3")}</p>
-              </div>
+              {!(isPremium && !usedToday) && (
+                <div className="flex gap-2.5 items-start">
+                  <AlertTriangle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
+                  <p className="text-sm text-muted-foreground text-left">{t("item.confirm_step3")}</p>
+                </div>
+              )}
               <div className="flex gap-2.5 items-start">
                 <CheckCircle className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                 <p className="text-sm text-muted-foreground text-left">{t("item.confirm_step4")}</p>
