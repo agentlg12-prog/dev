@@ -59,8 +59,8 @@ const ItemCard = ({ id, title, distance, imageUrl, userId, createdAt }: ItemCard
   }, [showNewBadge, id]);
 
   return (
-    <div className="group cursor-pointer" onClick={() => navigate(`/item/${id}`)}>
-      <div className="aspect-[4/3] rounded-xl overflow-hidden mb-4 bg-secondary relative">
+    <div className="item-card-bump" onClick={() => navigate(`/item/${id}`)}>
+      <div className="item-card-image aspect-[4/3] mb-3 bg-secondary relative">
         <img
           src={imageUrl}
           alt={title}
@@ -90,7 +90,7 @@ const ItemCard = ({ id, title, distance, imageUrl, userId, createdAt }: ItemCard
           </button>
         )}
       </div>
-      <div className="flex justify-between items-start gap-3">
+      <div className="flex justify-between items-start gap-3 px-1">
         <div>
           <h3 className="text-base sm:text-lg font-semibold text-foreground">{title}</h3>
           <p className="text-muted-foreground text-sm flex items-center gap-1">
