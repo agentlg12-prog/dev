@@ -52,6 +52,7 @@ const ItemDetail = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t } = useI18n();
+  const safeId = id || "";
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -73,11 +74,11 @@ const ItemDetail = () => {
   });
 
   const [pickupCompleted, setPickupCompleted] = useState(false);
-  const { likesCount, isLiked, toggleLike } = useItemLikes(id!);
-  const { activeClaim, userClaim, isInNegotiation, isUserClaimer, isUserQueued, queuePosition, queueSize, createClaim, isCreating, cancelClaim, isCancelling, confirmPickup, isConfirming } = useItemClaim(id!);
+  const { likesCount, isLiked, toggleLike } = useItemLikes(safeId);
+  const { activeClaim, userClaim, isInNegotiation, isUserClaimer, isUserQueued, queuePosition, queueSize, createClaim, isCreating, cancelClaim, isCancelling, confirmPickup, isConfirming } = useItemClaim(safeId);
   const { isPremium } = useSubscription();
   const { usedToday } = usePremiumDailyUnlock();
-  const { questions, askQuestion, answerQuestion } = useItemQuestions(id!);
+  const { questions, askQuestion, answerQuestion } = useItemQuestions(safeId);
   const { data: myRecentQuestions = [] } = useMyRecentQuestions();
   const isOwner = user?.id === item?.user_id;
   const currentClaimId = activeClaim?.id ?? userClaim?.id ?? null;
@@ -85,6 +86,18 @@ const ItemDetail = () => {
 
   const [chatInput, setChatInput] = useState("");
   const [notifyEnabled, setNotifyEnabled] = useState(false);
+  const [notifyToggling, setNotifyToggling] = useState(false);
+
+  useEffect(() => {
+    if (!user || !id) return;
+    supabase
+      .from("item_watchers")
+      .select("id")
+      .eq("item_id", id)
+      .eq("user_id", user.id)
+      .maybeSingle()
+      .then(({ data }) => { if (data) setNotifyEnabled(true); });
+  }, [user, id]);
   const [questionInput, setQuestionInput] = useState("");
   const [answerInputs, setAnswerInputs] = useState<Record<string, string>>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -93,6 +106,7 @@ const ItemDetail = () => {
   const [cancelType, setCancelType] = useState<"owner" | "claimer">("owner");
   const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [countdownNow, setCountdownNow] = useState(() => Date.now());
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -112,6 +126,12 @@ const ItemDetail = () => {
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [activeChat.messages]);
+
+  useEffect(() => {
+    if (!activeClaim?.expires_at) return;
+    const interval = setInterval(() => setCountdownNow(Date.now()), 60_000);
+    return () => clearInterval(interval);
+  }, [activeClaim?.expires_at]);
 
   // Logs a blocked message to the backend and shows a toast with an "Appeal" action.
   const notifyBlocked = async (input: {
@@ -241,7 +261,7 @@ const ItemDetail = () => {
 
   const handleClaim = () => {
     if (!user) {
-      navigate("/tokens");
+      navigate("/login", { state: { from: `/item/${id}`, reason: "claim" } });
       return;
     }
     setConfirmOpen(true);
@@ -332,20 +352,16 @@ const ItemDetail = () => {
     if (claimId) cancelClaim(claimId);
   };
 
-  // Countdown helper
-  const getCountdown = () => {
+  const countdown = (() => {
     if (!activeClaim?.expires_at) return null;
-    const now = new Date().getTime();
     const expires = new Date(activeClaim.expires_at).getTime();
-    const diff = expires - now;
+    const diff = expires - countdownNow;
     if (diff <= 0) return { expired: true, days: 0, hours: 0, mins: 0 };
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
     const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
     return { expired: false, days, hours, mins };
-  };
-
-  const countdown = getCountdown();
+  })();
 
   // Owner has responded if there is at least one chat message from the item owner
   const ownerResponded = !!item?.user_id && (activeChat?.messages ?? []).some(
@@ -682,7 +698,33 @@ const ItemDetail = () => {
                 <Button
                   variant="outline"
                   className="w-full gap-2 rounded-lg"
-                  onClick={() => setNotifyEnabled(!notifyEnabled)}
+                  disabled={notifyToggling}
+                  onClick={async () => {
+                    if (!user) {
+                      navigate("/login", { state: { from: `/item/${id}`, reason: "notify" } });
+                      return;
+                    }
+                    setNotifyToggling(true);
+                    try {
+                      if (notifyEnabled) {
+                        await supabase
+                          .from("item_watchers")
+                          .delete()
+                          .eq("item_id", id!)
+                          .eq("user_id", user.id);
+                        setNotifyEnabled(false);
+                      } else {
+                        await supabase
+                          .from("item_watchers")
+                          .upsert({ item_id: id!, user_id: user.id }, { onConflict: "item_id,user_id" });
+                        setNotifyEnabled(true);
+                      }
+                    } catch {
+                      // silent
+                    } finally {
+                      setNotifyToggling(false);
+                    }
+                  }}
                 >
                   {notifyEnabled ? <BellOff className="w-4 h-4" /> : <Bell className="w-4 h-4" />}
                   {notifyEnabled ? t("item.notify_enabled") : t("item.notify_available")}

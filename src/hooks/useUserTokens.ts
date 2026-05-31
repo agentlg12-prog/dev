@@ -24,26 +24,11 @@ export function useUserTokens() {
   const purchaseTokens = useMutation({
     mutationFn: async (amount: number) => {
       if (!user) throw new Error("Not authenticated");
-
-      // Check if row exists
-      const { data: existing } = await supabase
-        .from("user_tokens")
-        .select("balance")
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      if (existing) {
-        const { error } = await supabase
-          .from("user_tokens")
-          .update({ balance: existing.balance + amount })
-          .eq("user_id", user.id);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase
-          .from("user_tokens")
-          .insert({ user_id: user.id, balance: amount });
-        if (error) throw error;
-      }
+      const { error } = await supabase.rpc("add_user_tokens", {
+        p_user_id: user.id,
+        p_amount: amount,
+      });
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-tokens", user?.id] });
