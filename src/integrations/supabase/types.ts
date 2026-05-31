@@ -293,6 +293,27 @@ export type Database = {
           },
         ]
       }
+      item_watchers: {
+        Row: {
+          created_at: string
+          id: string
+          item_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          item_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       items: {
         Row: {
           address: string | null
@@ -882,6 +903,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_user_tokens: {
+        Args: { p_amount: number; p_user_id: string }
+        Returns: undefined
+      }
       admin_set_user_ban: {
         Args: { p_ban: boolean; p_reason?: string; p_user_id: string }
         Returns: undefined
