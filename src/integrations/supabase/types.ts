@@ -1029,20 +1029,6 @@ export type Database = {
         }[]
       }
       recompute_urban_area_autonomy: { Args: never; Returns: undefined }
-      recompute_clusters: { Args: never; Returns: number }
-      geo_cell: { Args: { p_lat: number; p_lng: number }; Returns: string }
-      geo_cell_lat: { Args: { p_cell: string }; Returns: number }
-      geo_cell_lng: { Args: { p_cell: string }; Returns: number }
-      km_distance: {
-        Args: {
-          p_lat1: number
-          p_lng1: number
-          p_lat2: number
-          p_lng2: number
-        }
-        Returns: number
-      }
-      reliability_mult: { Args: { p_user_id: string }; Returns: number }
       republish_item: { Args: { p_item_id: string }; Returns: undefined }
       resolve_urban_area: {
         Args: {
