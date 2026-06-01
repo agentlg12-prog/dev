@@ -3,16 +3,16 @@ import { ShoppingCart, Check, Crown, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
-import { useUserTokens } from "@/hooks/useUserTokens";
+import { useUserKeys } from "@/hooks/useUserKeys";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
 import { getLocalCurrency } from "@/lib/currency";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import Header from "@/components/Header";
-import logoImg from "@/assets/logo.png";
+import logoImg from "@/assets/logo.svg";
 
-const TOKEN_PACKAGES = [
+const KEY_PACKAGES = [
   { amount: 1, discount: 0 },
   { amount: 5, discount: 10 },
   { amount: 10, discount: 15 },
@@ -35,9 +35,9 @@ function getBasePrice(symbol: string): number {
   return 0.99;
 }
 
-const TokenShop = () => {
+const KeyShop = () => {
   const { user } = useAuth();
-  const { balance } = useUserTokens();
+  const { balance } = useUserKeys();
   const { isPremium } = useSubscription();
 
   useEffect(() => {
@@ -50,7 +50,7 @@ const TokenShop = () => {
 
   const handlePurchase = (amount: number) => {
     if (!user) {
-      navigate("/login", { state: { from: `/checkout?pkg=${amount}`, reason: "tokens" } });
+      navigate("/login", { state: { from: `/checkout?pkg=${amount}`, reason: "keys" } });
       return;
     }
     navigate(`/checkout?pkg=${amount}`);
@@ -72,7 +72,7 @@ const TokenShop = () => {
           <Card className="mb-3 lg:mb-3 border-primary/20 bg-accent/30">
             <CardContent className="flex items-center justify-between py-2 px-4">
               <div className="flex items-center gap-2">
-                <img src={logoImg} alt="Token" className="w-6 h-6" />
+                <img src={logoImg} alt="Key" className="w-6 h-6" />
                 <div className="leading-tight">
                   <p className="text-xs text-muted-foreground">{t("shop.your_balance")}</p>
                   <p className="text-lg font-bold text-foreground">{balance}</p>
@@ -123,7 +123,7 @@ const TokenShop = () => {
 
         {/* Packages */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 lg:gap-4">
-          {TOKEN_PACKAGES.map((pkg) => {
+          {KEY_PACKAGES.map((pkg) => {
             const price = getPrice(pkg.amount, pkg.discount, basePrice);
             const originalPrice = pkg.amount * basePrice;
             const isBest = pkg.amount === 20;
@@ -147,7 +147,7 @@ const TokenShop = () => {
                 )}
                 <CardHeader className="pb-1 pt-3 lg:pt-2">
                   <div className="flex justify-center mb-1">
-                    <img src={logoImg} alt="Token" className="w-10 h-10 lg:w-9 lg:h-9 opacity-80" />
+                    <img src={logoImg} alt="Key" className="w-10 h-10 lg:w-9 lg:h-9 opacity-80" />
                   </div>
                   <CardTitle className="text-center text-xl lg:text-2xl font-bold">{pkg.amount}</CardTitle>
                   <p className="text-center text-xs text-muted-foreground">{t("shop.tokens")}</p>
@@ -189,4 +189,4 @@ const TokenShop = () => {
   );
 };
 
-export default TokenShop;
+export default KeyShop;

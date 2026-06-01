@@ -14,7 +14,7 @@ import { openAppeal } from "@/lib/appeal";
 import Header from "@/components/Header";
 import AddressAutocomplete, { type AddressSuggestion } from "@/components/AddressAutocomplete";
 import { usePublisherProgress } from "@/hooks/usePublisherProgress";
-import tokenIcon from "@/assets/logo.png";
+import keyIcon from "@/assets/logo.svg";
 
 const CATEGORIES = ["arredamento", "elettronica", "vestiti", "libri", "sport", "cucina", "altro"] as const;
 
@@ -464,7 +464,7 @@ const PublishItem = () => {
                 boxShadow: "inset 0 1px 0 hsl(43 74% 75% / 0.35), 0 2px 6px hsl(43 74% 25% / 0.4)",
               }}
             >
-              <img src={tokenIcon} alt="" className="w-5 h-5" style={{ imageRendering: "pixelated" }} />
+              <img src={keyIcon} alt="" className="w-5 h-5" style={{ imageRendering: "pixelated" }} />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[13px] font-semibold text-foreground leading-snug">

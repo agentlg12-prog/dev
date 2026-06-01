@@ -80,7 +80,7 @@ export default {
             height: "0",
           },
         },
-        "token-pulse": {
+        "key-pulse": {
           "0%, 100%": {
             transform: "scale(1)",
             opacity: "0.35",
@@ -90,7 +90,7 @@ export default {
             opacity: "0.85",
           },
         },
-        "token-radar": {
+        "key-radar": {
           "0%": {
             transform: "scale(1)",
             opacity: "0.7",
@@ -107,8 +107,8 @@ export default {
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "token-pulse": "token-pulse 1.4s ease-in-out infinite",
-        "token-radar": "token-radar 2.64s ease-out infinite",
+        "key-pulse": "key-pulse 1.4s ease-in-out infinite",
+        "key-radar": "key-radar 2.64s ease-out infinite",
       },
     },
   },

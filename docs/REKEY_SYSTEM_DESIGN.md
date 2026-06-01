@@ -1,4 +1,4 @@
-# ReToken — Audit di sistema + Riprogettazione Urban Clustering & Leaderboard
+# ReKey — Audit di sistema + Riprogettazione Urban Clustering & Leaderboard
 
 > Documento di architettura. Copre: (1) audit del sistema attuale, (2) nuovo Urban Clustering,
 > (3) nuova Leaderboard economico-sociale, (4) integrazione tra i due, (5) rischi e trade-off.
@@ -8,41 +8,41 @@
 
 ## 0. Modello mentale del sistema
 
-ReToken è un marketplace di oggetti gratuiti con tre economie intrecciate:
+ReKey è un marketplace di oggetti gratuiti con tre economie intrecciate:
 
-1. **Economia dei Token** (valuta hard, acquistata in € — `TokenShop.tsx`): si spende **1 token per sbloccare**
-   un oggetto (`claim_item`), rimborsato se lo scambio non si conclude.
+1. **Economia delle Chiavi** (valuta hard, acquistata in € — `TokenShop.tsx`): si spende **1 chiave per sbloccare**
+   un oggetto (`claim_item`), rimborsata se lo scambio non si conclude.
 2. **Economia dei Punti** (reputazione soft, mensile — `point_events`): generata completando scambi,
    alimenta la classifica.
 3. **Geografia** (`urban_areas`): dovrebbe partizionare la competizione in aree locali.
 
 Il vincolo di design richiesto è che queste tre economie siano **un sistema unico**: i punti nascono
-dagli scambi, gli scambi bruciano token, e i premi della classifica restituiscono token — ma **meno**
-di quanti ne vengano bruciati (sistema deflazionario).
+dagli scambi, gli scambi bruciano chiavi, e i premi della classifica restituiscono chiavi — ma **meno**
+di quante ne vengano bruciate (sistema deflazionario).
 
 ---
 
 ## 1. AUDIT DEL SISTEMA ESISTENTE
 
-### 1.1 Flusso oggetti / token (così com'è)
+### 1.1 Flusso oggetti / chiavi (così com'è)
 
-| Fase | Funzione | Effetto token | Effetto stato |
+| Fase | Funzione | Effetto chiavi | Effetto stato |
 |------|----------|---------------|---------------|
-| Sblocco | `claim_item` (`20260528182042`) | −1 token (non-premium); premium = gratis, max 1/giorno | item → `in_negotiation`, claim `pending` (72h) |
+| Sblocco | `claim_item` (`20260528182042`) | −1 chiave (non-premium); premium = gratis, max 1/giorno | item → `in_negotiation`, claim `pending` (72h) |
 | In coda | `claim_item` (solo premium) | 0 | claim `queued` |
 | Annulla | `cancel_claim` (`20260515173047`) | +1 rimborso (non-premium) | promuove la coda o item → `available` |
 | Scaduto | `expire_pending_claims` (cron 5 min) | +1 rimborso | item → `pickup_failed`, reason `owner_no_response` |
-| Completato | `confirm_pickup` (`20260427205927`) | token **bruciato** (nessun rimborso) | item → `claimed` |
+| Completato | `confirm_pickup` (`20260427205927`) | chiave **bruciata** (nessun rimborso) | item → `claimed` |
 | Promozione coda | `promote_next_claim` | −1 al prossimo (non-premium) | prossimo → `pending` |
 
-**Osservazione economica chiave:** l'unico **sink reale** di token è il *completamento* dello scambio
+**Osservazione economica chiave:** l'unico **sink reale** di chiavi è il *completamento* dello scambio
 (`confirm_pickup`). Ogni annullamento o scadenza rimborsa. Quindi:
 
 ```
-token bruciati nel mese ≈ numero di pickup completati da claimer non-premium
+chiavi bruciate nel mese ≈ numero di pickup completati da claimer non-premium
 ```
 
-I premium non bruciano token (abbonamento € + 1 sblocco/giorno gratis).
+I premium non bruciano chiavi (abbonamento € + 1 sblocco/giorno gratis).
 
 ### 1.2 Scoring attuale della leaderboard (`20260525142608`)
 
@@ -54,7 +54,7 @@ I premium non bruciano token (abbonamento € + 1 sblocco/giorno gratis).
 - Anti-farming in `award_points`: **max 3 eventi positivi/giorno**, **cooldown 7 giorni** per coppia.
 - Classifica = `get_monthly_leaderboard`: somma `point_events` del mese (esclusi `suspicious`),
   esclude bannati, filtra per `urban_area_id`, ordina per punti DESC, tie-break `created_at ASC`.
-- Premi: `finalize_monthly_winners` → top 3 per area = **20/10/5 token**.
+- Premi: `finalize_monthly_winners` → top 3 per area = **20/10/5 chiavi**.
 - Autonomia area: `recompute_urban_area_autonomy` → `is_autonomous = (utenti_attivi_30g ≥ 50)`.
 
 ### 1.3 INCOERENZE E BUG CRITICI TROVATI
@@ -111,8 +111,8 @@ di 3 eventi/giorno = **~90 eventi/mese** del tutto leciti. Nessun costo se gli a
 **EXP-3 — La reputazione esiste ma non conta.** `get_user_reliability` (`20260427205927:184`) calcola già
 completati/falliti per publisher e claimer, ma **non entra nello scoring**. L'affidabilità non è premiata.
 
-**EXP-4 — Inflazione potenziale dei reward.** Lo schema 20/10/5 token per area è **fisso** e scollegato dal
-volume reale: un'area con 3 scambi completati totali emetterebbe comunque 35 token a fronte di ~3 token
+**EXP-4 — Inflazione potenziale dei reward.** Lo schema 20/10/5 chiavi per area è **fisso** e scollegato dal
+volume reale: un'area con 3 scambi completati totali emetterebbe comunque 35 chiavi a fronte di ~3 chiavi
 bruciati → fortemente **inflazionario**. Va invertito (vincolo richiesto dall'utente).
 
 ---
@@ -235,7 +235,7 @@ determinare il proprio rank.
 1. **Valore, non volume.** Punti solo da scambi *completati*; volume grezzo soggetto a rendimenti decrescenti.
 2. **Qualità e affidabilità** entrano nel punteggio (riuso di `get_user_reliability`).
 3. **Anti-collusion** strutturale (diversità di controparti).
-4. **Reward deflazionario** ancorato ai token realmente bruciati.
+4. **Reward deflazionario** ancorato alle chiavi realmente bruciate.
 5. **Equità nuovi/storici** nel tie-break e nella distribuzione.
 
 ### 3.2 Formula di scoring (per evento, accumulata nel mese)
@@ -275,7 +275,7 @@ hard contro i bot.
 Definizione del **sink reale** per area e mese:
 
 ```
-NetBurned(area, mese) = Σ token bruciati = numero di pickup completati da claimer NON-premium nell'area
+NetBurned(area, mese) = Σ chiavi bruciate = numero di pickup completati da claimer NON-premium nell'area
 ```
 
 Pool distribuito:
@@ -286,9 +286,9 @@ Pool(area) = max(  floor(β · NetBurned(area)),   BaseFloor(area)  )
 ```
 
 - **Componente proporzionale `β·NetBurned`**: per costruzione **< NetBurned** (β<1) ⇒ in ogni area attiva i
-  token rilasciati sono **strettamente meno** di quelli spesi per entrarci. ✅ vincolo deflazionario.
+  chiavi rilasciate sono **strettamente meno** di quelle spese per entrarci. ✅ vincolo deflazionario.
 - **`BaseFloor`** = unica eccezione ammessa: i **top 5** ricevono un minimo garantito (es. `[3,2,1,1,1] = 8`
-  token) anche in aree con pochissimi scambi, per **incentivare la partecipazione** nelle aree nascenti.
+  chiavi) anche in aree con pochissimi scambi, per **incentivare la partecipazione** nelle aree nascenti.
   Essendo piccolo e attivo solo quando `β·NetBurned < BaseFloor` (aree quasi inattive), l'iniezione
   inflazionaria è limitata e controllata.
 
@@ -299,21 +299,21 @@ Pool(area) = max(  floor(β · NetBurned(area)),   BaseFloor(area)  )
 pool = max(floor(0.5 * net_burned), base_floor_total)
 winners = top_K_by_score(area)
 for w in winners:
-    w.tokens = max( round(pool * w.score / Σscore(winners)),  base_floor[w.rank] )
-# clamp finale: se Σ tokens > net_burned (può capitare solo via base_floor in aree morte) → ok, è l'eccezione
+    w.keys = max( round(pool * w.score / Σscore(winners)),  base_floor[w.rank] )
+# clamp finale: se Σ keys > net_burned (può capitare solo via base_floor in aree morte) → ok, è l'eccezione
 ```
 
 **Verifica dell'invariante (globale):**
-`Σ_area Pool ≤ Σ_area β·NetBurned + Σ_area BaseFloor_attivo`. Il primo termine è `≤ 0.5 · TokenBruciatiTotali`;
-il secondo è limitato dal numero di aree quasi-inattive × 8 token. Finché le aree attive dominano, il sistema
+`Σ_area Pool ≤ Σ_area β·NetBurned + Σ_area BaseFloor_attivo`. Il primo termine è `≤ 0.5 · ChiaviBruciateTotali`;
+il secondo è limitato dal numero di aree quasi-inattive × 8 chiavi. Finché le aree attive dominano, il sistema
 è nettamente deflazionario. Si può monitorare e, se necessario, ridurre `BaseFloor` o subordinarlo a un
 minimo di scambi (es. ≥1 scambio completato nell'area) per blindare l'invariante.
 
 ### 3.5 Trattamento del Premium
 
-I premium non bruciano token ⇒ non alimentano `NetBurned`. Scelta conservativa raccomandata: le loro
-completazioni **danno score** (possono vincere) ma **non gonfiano il Pool** (che resta ancorato ai soli token
-reali). Vantaggio: l'invariante deflazionario in **token reali** è garantito anche in aree premium-heavy.
+I premium non bruciano chiavi ⇒ non alimentano `NetBurned`. Scelta conservativa raccomandata: le loro
+completazioni **danno score** (possono vincere) ma **non gonfiano il Pool** (che resta ancorato alle sole chiavi
+reali). Vantaggio: l'invariante deflazionario in **chiavi reali** è garantito anche in aree premium-heavy.
 Mitigazione del free-riding: limite 1 sblocco/giorno (già presente) + decay controparti + reliability.
 
 ---
@@ -323,7 +323,7 @@ Mitigazione del free-riding: limite 1 sblocco/giorno (già presente) + decay con
 ### 4.1 Ciclo di vita unificato (dati che fluiscono tra i moduli)
 
 ```
-sblocco (claim_item)  ── brucia/blocca token ──►  [se completato] confirm_pickup
+sblocco (claim_item)  ── brucia/blocca chiave ──►  [se completato] confirm_pickup
         │                                                  │
         │                                                  ├─► point_events (score qualità §3.2)
         │                                                  ├─► zones: ++completed, ++edge, set cella utente
@@ -332,7 +332,7 @@ sblocco (claim_item)  ── brucia/blocca token ──►  [se completato] conf
 clustering job (giornaliero) ── legge contatori zone ──► forma/divide/fonde urban_areas (§2.4)
         │
         ▼
-finalize mensile ── per ogni area autonoma ──► Pool = f(NetBurned) ──► distribuisce token ai top-K
+finalize mensile ── per ogni area autonoma ──► Pool = f(NetBurned) ──► distribuisce chiavi ai top-K
 ```
 
 Le Urban Area **non sono solo geografia**: sono il **perimetro di calcolo** sia della classifica sia del pool
@@ -359,7 +359,7 @@ Per non lasciare nessuno senza classifica (fix INC-3):
 5. **Appartenenza area server-side** (fix BUG-1 + EXP-1): popolare `user_profiles.urban_area_id` dal job,
    non dal client.
 
-Il flusso token/scambio (claim → negotiation → pickup/cancel/expire, rimborsi, coda premium) **non viene
+Il flusso chiave/scambio (claim → negotiation → pickup/cancel/expire, rimborsi, coda premium) **non viene
 toccato** nella sua meccanica: cambiano solo gli *effetti collaterali* (cosa registriamo al completamento).
 
 ---
@@ -369,16 +369,16 @@ toccato** nella sua meccanica: cambiano solo gli *effetti collaterali* (cosa reg
 | Rischio | Descrizione | Mitigazione |
 |--------|-------------|-------------|
 | Collusion residua | Reti di account che completano scambi reali tra loro | `counterpart_decay` + `freshness_bonus` + cap velocità + `interaction_score` basato su coppie distinte; flag `suspicious` su pattern (stesso device/IP, reciprocità perfetta) |
-| Premium free-riding sullo score | Premium guadagna punti senza bruciare token | 1 sblocco/giorno, decay, reliability; pool comunque ancorato ai token reali (non si gonfia) |
+| Premium free-riding sullo score | Premium guadagna punti senza bruciare chiavi | 1 sblocco/giorno, decay, reliability; pool comunque ancorato alle chiavi reali (non si gonfia) |
 | Stabilità del clustering | Confini che oscillano mese su mese | Isteresi `T_auto`/`T_dormant`, job giornaliero ma promozioni/split valutati su finestra 30g |
 | Bootstrap aree nuove | Aree con pochi utenti = competizione povera | Board country-level + `BaseFloor` per top 5 |
 | Costo computazionale clustering | Min-cut/partizioni su grafo zone | Solo su celle attive, contatori pre-aggregati; H3 rende la contiguità O(1) |
-| Eccezione inflazionaria `BaseFloor` | In molte aree morte la somma dei floor potrebbe crescere | Subordinare `BaseFloor` a ≥1 scambio completato; monitorare `Σtokens_emessi / Σtokens_bruciati` come KPI < 1 |
+| Eccezione inflazionaria `BaseFloor` | In molte aree morte la somma dei floor potrebbe crescere | Subordinare `BaseFloor` a ≥1 scambio completato; monitorare `Σkeys_emesse / Σkeys_bruciate` come KPI < 1 |
 | Tuning dei parametri | β, T_*, pesi sono euristici | Esporli come config DB, partire conservativi (β=0.5), iterare su dati reali |
 | Privacy geolocalizzazione | Cella H3 del ritiro è dato sensibile | Risoluzione H3 grossolana (~km), mai esporre la cella esatta in UI |
 
 ### KPI di salute del sistema da monitorare
-- **Indice deflazionario** = token_reward_emessi / token_bruciati  → deve restare **< 1**.
+- **Indice deflazionario** = key_reward_emesse / chiavi_bruciate  → deve restare **< 1**.
 - % utenti con `urban_area_id` valorizzato (deve tendere al 100% degli attivi).
 - Distribuzione score per controparte (rilevazione collusion: code anomale).
 - Numero di aree `autonomous` vs `nascent` (crescita organica della copertura).

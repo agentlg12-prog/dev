@@ -1,5 +1,5 @@
 // Height of the sticky/fixed site header, so scrolled-to sections land fully
-// below it instead of being hidden behind it (e.g. the Token banner on mobile).
+// below it instead of being hidden behind it (e.g. the Key banner on mobile).
 const getStickyHeaderHeight = (): number => {
   const header = document.querySelector("header");
   if (!header) return 0;

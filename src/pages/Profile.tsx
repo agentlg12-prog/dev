@@ -1,7 +1,7 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useI18n } from "@/i18n/I18nContext";
-import { useUserTokens } from "@/hooks/useUserTokens";
+import { useUserKeys } from "@/hooks/useUserKeys";
 import { useMyItems } from "@/hooks/useMyItems";
 import { useMyFavorites } from "@/hooks/useMyFavorites";
 import { useMyClaims } from "@/hooks/useMyClaims";
@@ -22,7 +22,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import tokenIcon from "@/assets/logo.png";
+import keyIcon from "@/assets/logo.svg";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -41,7 +41,7 @@ const Profile = () => {
   const { user, loading, signOut } = useAuth();
   const { t } = useI18n();
   const { theme, toggleTheme } = useTheme();
-  const { balance } = useUserTokens();
+  const { balance } = useUserKeys();
   const { data: myItems = [] } = useMyItems();
   const { data: favorites = [] } = useMyFavorites();
   const { activeClaims, pastClaims, claimsOnMyItems } = useMyClaims();
@@ -366,13 +366,13 @@ const Profile = () => {
             {/* Token balance */}
             <div className="ui-card rounded-xl border border-border p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <img src={tokenIcon} alt="" className="w-8 h-8" />
+                <img src={keyIcon} alt="" className="w-8 h-8" />
                 <div>
                   <p className="text-sm text-muted-foreground">{t("profile.balance")}</p>
                   <p className="text-2xl font-bold text-foreground">{balance}</p>
                 </div>
               </div>
-              <Button variant="outline" size="sm" className="rounded-lg" onClick={() => navigate("/tokens")}>
+              <Button variant="outline" size="sm" className="rounded-lg" onClick={() => navigate("/keys")}>
                 {t("profile.buy_tokens")}
               </Button>
             </div>

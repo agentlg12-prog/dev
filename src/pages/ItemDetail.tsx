@@ -31,7 +31,7 @@ import { containsContactInfo } from "@/lib/contactFilter";
 import { containsInappropriateContent } from "@/lib/inappropriateFilter";
 import { detectSpam } from "@/lib/spamFilter";
 import { openAppeal } from "@/lib/appeal";
-import tokenIcon from "@/assets/logo.png";
+import keyIcon from "@/assets/logo.svg";
 import { useState, useRef, useEffect } from "react";
 import type { Item } from "@/hooks/useItems";
 
@@ -553,7 +553,7 @@ const ItemDetail = () => {
               onClick={handleClaim}
               disabled={isCreating}
             >
-              <img src={tokenIcon} alt="" width={20} height={20} className="w-5 h-5" />
+              <img src={keyIcon} alt="" width={20} height={20} className="w-5 h-5" />
               {t("item.exchange_and_chat")}
             </Button>
           )}
@@ -842,7 +842,7 @@ const ItemDetail = () => {
           <AlertDialogHeader>
             <div className="flex justify-center mb-2">
               <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                <img src={tokenIcon} alt="" className="w-7 h-7" />
+                <img src={keyIcon} alt="" className="w-7 h-7" />
               </div>
             </div>
             <AlertDialogTitle className="text-center">{t("item.confirm_title")}</AlertDialogTitle>

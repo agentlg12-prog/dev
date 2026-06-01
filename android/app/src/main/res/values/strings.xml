@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">RE-TOKEN</string>
-    <string name="title_activity_main">RE-TOKEN</string>
-    <string name="package_name">app.re_token.exchange</string>
-    <string name="custom_url_scheme">app.re_token.exchange</string>
+    <string name="app_name">RE-KEY</string>
+    <string name="title_activity_main">RE-KEY</string>
+    <string name="package_name">app.re_key.exchange</string>
+    <string name="custom_url_scheme">app.re_key.exchange</string>
 </resources>

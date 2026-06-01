@@ -17,7 +17,7 @@ export default function CheckoutReturn() {
 
   useEffect(() => {
     if (sessionId && user) {
-      queryClient.invalidateQueries({ queryKey: ["user-tokens", user.id] });
+      queryClient.invalidateQueries({ queryKey: ["user-keys", user.id] });
     }
   }, [sessionId, user, queryClient]);
 
@@ -33,14 +33,14 @@ export default function CheckoutReturn() {
             <h1 className="text-2xl font-bold text-foreground">{t("checkout.success_title")}</h1>
             <p className="text-muted-foreground">{t("checkout.success_desc")}</p>
             <div className="flex gap-3 justify-center">
-              <Button onClick={() => navigate("/tokens")}>{t("checkout.back_shop")}</Button>
+              <Button onClick={() => navigate("/keys")}>{t("checkout.back_shop")}</Button>
               <Button variant="outline" onClick={() => navigate("/")}>{t("checkout.explore")}</Button>
             </div>
           </div>
         ) : (
           <div className="space-y-4">
             <h1 className="text-2xl font-bold text-foreground">{t("checkout.no_session")}</h1>
-            <Button onClick={() => navigate("/tokens")}>{t("checkout.back_shop")}</Button>
+            <Button onClick={() => navigate("/keys")}>{t("checkout.back_shop")}</Button>
           </div>
         )}
       </main>

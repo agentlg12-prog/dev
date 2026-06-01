@@ -7,7 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
 import OwnerBadge from "@/components/OwnerBadge";
-import tokenIcon from "@/assets/logo.png";
+import keyIcon from "@/assets/logo.svg";
 import { useEffect, useState } from "react";
 
 interface ItemCardProps {
@@ -117,7 +117,7 @@ const ItemCard = ({ id, title, distance, imageUrl, userId, createdAt }: ItemCard
                 navigate(`/item/${id}`);
               }}
             >
-              <img src={tokenIcon} alt="" width={14} height={14} className="w-3.5 h-3.5" />
+              <img src={keyIcon} alt="" width={14} height={14} className="w-3.5 h-3.5" />
               {t("item.unlock")}
             </Button>
           )}

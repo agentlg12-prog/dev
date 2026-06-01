@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
-import { useUserTokens } from "@/hooks/useUserTokens";
+import { useUserKeys } from "@/hooks/useUserKeys";
 import { useSubscription } from "@/hooks/useSubscription";
 import { usePremiumDailyUnlock } from "@/hooks/usePremiumDailyUnlock";
 import { toast } from "@/hooks/use-toast";
@@ -18,7 +18,7 @@ export interface Claim {
 
 export const useItemClaim = (itemId: string) => {
   const { user } = useAuth();
-  const { balance } = useUserTokens();
+  const { balance } = useUserKeys();
   const { isPremium } = useSubscription();
   const { usedToday: premiumUsedToday, refresh: refreshPremiumDaily } = usePremiumDailyUnlock();
   const navigate = useNavigate();
@@ -102,8 +102,8 @@ export const useItemClaim = (itemId: string) => {
         throw new Error("premium_daily_limit_reached");
       }
       if (!isPremium && balance < 1) {
-        toast({ title: "Token insufficienti", description: "Acquista Token per sbloccare questo oggetto.", variant: "destructive" });
-        navigate("/tokens");
+        toast({ title: "Chiavi insufficienti", description: "Acquista Chiavi per sbloccare questo oggetto.", variant: "destructive" });
+        navigate("/keys");
         throw new Error("redirect");
       }
       const { data, error } = await supabase.rpc("claim_item", {
@@ -133,7 +133,7 @@ export const useItemClaim = (itemId: string) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["item-active-claim", itemId] });
       queryClient.invalidateQueries({ queryKey: ["user-claim", itemId, user?.id] });
-      queryClient.invalidateQueries({ queryKey: ["user-tokens"] });
+      queryClient.invalidateQueries({ queryKey: ["user-keys"] });
       queryClient.invalidateQueries({ queryKey: ["item", itemId] });
       if (isPremium) {
         refreshPremiumDaily();
@@ -146,7 +146,7 @@ export const useItemClaim = (itemId: string) => {
     onError: (error: any) => {
       if (error?.message === "redirect" || error?.message === "premium_daily_limit_reached") return;
       if (error?.message?.includes("insufficient_tokens")) {
-        navigate("/tokens");
+        navigate("/keys");
       } else if (error?.message?.includes("premium_daily_limit_reached")) {
         refreshPremiumDaily();
         toast({
@@ -199,9 +199,9 @@ export const useItemClaim = (itemId: string) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["item-active-claim", itemId] });
       queryClient.invalidateQueries({ queryKey: ["user-claim", itemId, user?.id] });
-      queryClient.invalidateQueries({ queryKey: ["user-tokens"] });
+      queryClient.invalidateQueries({ queryKey: ["user-keys"] });
       queryClient.invalidateQueries({ queryKey: ["item", itemId] });
-      toast({ title: "Claim annullato", description: "Il Token è stato rimborsato e l'oggetto è tornato disponibile." });
+      toast({ title: "Claim annullato", description: "La Chiave è stata rimborsata e l'oggetto è tornato disponibile." });
     },
     onError: (error: any) => {
       toast({ title: "Errore", description: error.message, variant: "destructive" });

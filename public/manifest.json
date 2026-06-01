@@ -1,7 +1,7 @@
 {
-  "name": "RE-TOKEN — Zero Waste Marketplace",
-  "short_name": "RE-TOKEN",
-  "description": "Scambia oggetti inutilizzati con token. Zero waste, massimo valore.",
+  "name": "RE-KEY — Zero Waste Marketplace",
+  "short_name": "RE-KEY",
+  "description": "Scambia oggetti inutilizzati con chiavi. Zero waste, massimo valore.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0F172A",

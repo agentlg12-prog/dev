@@ -900,9 +900,49 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      user_keys: {
+        Row: {
+          balance: number | null
+          created_at: string | null
+          id: string | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          balance?: number | null
+          created_at?: string | null
+          id?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          balance?: number | null
+          created_at?: string | null
+          id?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      monthly_winners_keys: {
+        Row: {
+          created_at: string | null
+          id: string | null
+          keys_awarded: number | null
+          month_key: string | null
+          points: number | null
+          rank: number | null
+          urban_area_id: string | null
+          user_id: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      add_user_keys: {
+        Args: { p_amount: number; p_user_id: string }
+        Returns: undefined
+      }
       add_user_tokens: {
         Args: { p_amount: number; p_user_id: string }
         Returns: undefined

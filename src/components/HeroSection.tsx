@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Trophy } from "lucide-react";
-import tokenIcon from "@/assets/logo.png";
+import keyIcon from "@/assets/logo.svg";
 import heroBg from "@/assets/hero-pixel-city.png";
 import { useI18n } from "@/i18n/I18nContext";
 import { useNavigate } from "react-router-dom";
@@ -41,7 +41,7 @@ const HeroSection = () => {
       </p>
 
       <div className="relative flex flex-col sm:flex-row gap-4 justify-center">
-        <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5 shadow-lg backdrop-blur-sm bg-primary/85 hover:bg-primary/95" onClick={() => scrollToSection("token-banner", { offset: 20 })}>
+        <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5 shadow-lg backdrop-blur-sm bg-primary/85 hover:bg-primary/95" onClick={() => scrollToSection("key-banner", { offset: 20 })}>
           {t("hero.cta1")}
         </Button>
         <Button variant="hero-outline" size="lg" className="rounded-lg px-8 py-3.5 gap-2 bg-background/80 backdrop-blur-sm shadow-lg" onClick={() => navigate("/publish")}>
@@ -54,26 +54,26 @@ const HeroSection = () => {
         </Button>
       </div>
 
-      {/* Token info banner */}
+      {/* Key info banner */}
       <div
-        data-section="token-banner"
+        data-section="key-banner"
         className="relative w-fit max-w-full mx-auto mt-8 scroll-mt-24 rounded-xl border border-primary/30 bg-card shadow-lg px-3 py-2 sm:p-4 flex flex-row items-center gap-3 sm:gap-4 text-left"
       >
         <div className="relative w-7 h-7 sm:w-10 sm:h-10 shrink-0">
-          {/* Radar waves expanding from the token */}
+          {/* Radar waves expanding from the key */}
           <span
             aria-hidden
-            className="absolute inset-0 rounded-full bg-primary/60 animate-token-radar"
+            className="absolute inset-0 rounded-full bg-primary/60 animate-key-radar"
           />
           <span
             aria-hidden
-            className="absolute inset-0 rounded-full bg-primary/60 animate-token-radar"
+            className="absolute inset-0 rounded-full bg-primary/60 animate-key-radar"
             style={{ animationDelay: "1.32s" }}
           />
           <div className="relative w-full h-full rounded-full bg-primary/20 flex items-center justify-center">
             <img
-              src={tokenIcon}
-              alt="Token"
+              src={keyIcon}
+              alt="Key"
               width={20}
               height={20}
               className="w-3.5 h-3.5 sm:w-5 sm:h-5"
@@ -87,7 +87,7 @@ const HeroSection = () => {
           variant="hero"
           size="sm"
           className="rounded-lg shrink-0 h-7 sm:h-8 px-2.5 sm:px-3 text-xs shadow-md"
-          onClick={() => navigate("/tokens")}
+          onClick={() => navigate("/keys")}
         >
           {t("hero.buy_now")}
         </Button>

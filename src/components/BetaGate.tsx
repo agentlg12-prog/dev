@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import tokenIcon from "@/assets/logo.png";
+import keyIcon from "@/assets/logo.svg";
 
-const STORAGE_KEY = "retoken_beta_auth";
+const STORAGE_KEY = "rekey_beta_auth";
 const PASSWORD = import.meta.env.VITE_BETA_PASSWORD as string | undefined;
 
 export default function BetaGate({ children }: { children: React.ReactNode }) {
@@ -70,7 +70,7 @@ export default function BetaGate({ children }: { children: React.ReactNode }) {
                 "0 4px 12px hsl(43 74% 30% / 0.5)",
             }}
           >
-            <img src={tokenIcon} alt="RE-TOKEN" className="w-8 h-8" style={{ imageRendering: "pixelated" }} />
+            <img src={keyIcon} alt="RE-KEY" className="w-8 h-8" style={{ imageRendering: "pixelated" }} />
           </div>
           <div className="text-center">
             <p
@@ -86,7 +86,7 @@ export default function BetaGate({ children }: { children: React.ReactNode }) {
                 color: "hsl(0 0% 95%)",
               }}
             >
-              RE-TOKEN
+              RE-KEY
             </h1>
           </div>
         </div>

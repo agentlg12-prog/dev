@@ -142,11 +142,11 @@ const Index = () => {
     const target = location.state?.scrollToSection;
     if (!target) return;
 
-    if (target === "token-banner") {
+    if (target === "key-banner") {
       window.scrollTo({ top: 0, behavior: "auto" });
     }
     requestAnimationFrame(() => {
-      const behavior: ScrollBehavior = target === "token-banner" ? "smooth" : "auto";
+      const behavior: ScrollBehavior = target === "key-banner" ? "smooth" : "auto";
       scrollToSectionWithRetry(target, { behavior, offset: 20 });
       window.history.replaceState({}, document.title);
     });
