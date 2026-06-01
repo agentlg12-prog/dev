@@ -82,40 +82,40 @@ const Leaderboard = () => {
 
         {/* My rank card */}
         {user && myProfile && (
-          <div className="rounded-xl border border-border bg-secondary/50 p-4 mb-6 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                <Star className="w-5 h-5 text-primary" />
+          <div className="rounded-xl border border-border bg-secondary/50 p-4 mb-6">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+                  <Star className="w-5 h-5 text-primary" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-semibold text-foreground text-sm truncate">
+                    {myProfile.display_name || "—"}
+                  </p>
+                  <p className="text-xs text-muted-foreground flex items-center gap-1">
+                    <MapPin className="w-3 h-3 shrink-0" />
+                    <span className="truncate">{myProfile.country || "—"}{myRank > 0 && ` · #${myRank}`}</span>
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="font-semibold text-foreground text-sm">
-                  {myProfile.display_name || "—"}
-                </p>
-                <p className="text-xs text-muted-foreground flex items-center gap-1">
-                  <MapPin className="w-3 h-3" />
-                  {myProfile.country || "—"}
-                  {myRank > 0 && ` · #${myRank}`}
-                </p>
-              </div>
-            </div>
-            <div className="text-right">
-              {hasNoMonthlyPoints ? (
-                <p className="text-xs text-muted-foreground max-w-[140px]">
-                  Completa il tuo primo scambio per entrare in classifica
-                </p>
-              ) : (
-                <>
+              {!hasNoMonthlyPoints && (
+                <div className="text-right shrink-0">
                   <p className="text-2xl font-bold text-foreground">{myMonthlyPoints}</p>
                   <p className="text-xs text-muted-foreground">punti / mese</p>
                   {distanceFromPodium > 0 && (
                     <p className="text-[10px] text-primary mt-0.5">−{distanceFromPodium} dal podio</p>
                   )}
-                </>
+                </div>
               )}
+              <Button size="sm" variant="ghost" className="shrink-0" onClick={() => navigate("/profile")}>
+                {t("leaderboard.edit_profile")}
+              </Button>
             </div>
-            <Button size="sm" variant="ghost" onClick={() => navigate("/profile")}>
-              {t("leaderboard.edit_profile")}
-            </Button>
+            {hasNoMonthlyPoints && (
+              <p className="text-xs text-muted-foreground text-center mt-3 pt-3 border-t border-border/50">
+                Completa il tuo primo scambio per entrare in classifica
+              </p>
+            )}
           </div>
         )}
 
