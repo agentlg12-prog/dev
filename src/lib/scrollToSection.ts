@@ -1,3 +1,16 @@
+// Height of the sticky/fixed site header, so scrolled-to sections land fully
+// below it instead of being hidden behind it (e.g. the Token banner on mobile).
+const getStickyHeaderHeight = (): number => {
+  const header = document.querySelector("header");
+  if (!header) return 0;
+  const position = window.getComputedStyle(header).position;
+  if (position !== "sticky" && position !== "fixed") return 0;
+  // Use the top bar only: on mobile an expanded nav menu adds extra height
+  // that should not count toward the scroll offset.
+  const bar = (header.firstElementChild as HTMLElement | null) ?? header;
+  return bar.getBoundingClientRect().height;
+};
+
 export const scrollToSection = (
   section: string,
   options: { behavior?: ScrollBehavior; offset?: number } = {},
@@ -7,7 +20,11 @@ export const scrollToSection = (
 
   if (!element) return false;
 
-  const top = Math.max(0, window.scrollY + element.getBoundingClientRect().top - offset);
+  const headerHeight = getStickyHeaderHeight();
+  const top = Math.max(
+    0,
+    window.scrollY + element.getBoundingClientRect().top - offset - headerHeight,
+  );
   window.scrollTo({ top, behavior });
   return true;
 };
