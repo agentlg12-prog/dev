@@ -46,3 +46,18 @@ jobs:
         with:
           name: re-token-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  trigger-codemagic-ios:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Trigger Codemagic iOS build
+        run: |
+          curl -X POST "https://api.codemagic.io/builds" \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer ${{ secrets.CODEMAGIC_API_TOKEN }}" \
+            -d '{
+              "appId": "${{ secrets.CODEMAGIC_APP_ID }}",
+              "workflowId": "ios-capacitor",
+              "branch": "main"
+            }'
