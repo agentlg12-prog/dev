@@ -110,14 +110,19 @@ const Leaderboard = () => {
           <p className="text-sm my-[10px]" dangerouslySetInnerHTML={{ __html: t("leaderboard.subtitle") }} />
         </div>
 
+        {/* Monthly reward note */}
+        <p className="text-center text-xs font-medium text-primary/80 mb-4">
+          {t("leaderboard.reward_note")}
+        </p>
+
         {/* How leaderboard works link */}
         <div className="mb-6 flex justify-center">
           <button
             type="button"
             onClick={() =>
-              navigate("/", { state: { scrollToSection: "faq", openFaq: "faq-8" } })
+              navigate("/", { state: { scrollToSection: "faq", openFaq: "faq-5" } })
             }
-            className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary hover:underline transition-colors"
           >
             <HelpCircle className="w-3.5 h-3.5" />
             {t("leaderboard.how_link")}
