@@ -13,6 +13,8 @@ import { toast } from "sonner";
 import { openAppeal } from "@/lib/appeal";
 import Header from "@/components/Header";
 import AddressAutocomplete, { type AddressSuggestion } from "@/components/AddressAutocomplete";
+import { usePublisherProgress } from "@/hooks/usePublisherProgress";
+import tokenIcon from "@/assets/logo.png";
 
 const CATEGORIES = ["arredamento", "elettronica", "vestiti", "libri", "sport", "cucina", "altro"] as const;
 
@@ -216,6 +218,8 @@ const PublishItem = () => {
     }, 500);
     return () => clearTimeout(handle);
   }, [title, description, category, address, coords, addressSelected, imageFiles, draftKey, draftRestored, editId]);
+
+  const { data: pubProgress } = usePublisherProgress();
 
   if (!user || loadingItem) {
     return null;
@@ -449,6 +453,45 @@ const PublishItem = () => {
             {editId ? t("publish.edit_title") : t("publish.title")}
           </h1>
         </div>
+
+        {/* Publisher reward milestone */}
+        {!editId && pubProgress && (
+          <div className="ui-card rounded-xl border border-primary/20 px-4 py-3 flex items-center gap-3 mb-5">
+            <div
+              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+              style={{
+                background: "radial-gradient(circle at 35% 30%, hsl(43 90% 68%), hsl(43 74% 38%))",
+                boxShadow: "inset 0 1px 0 hsl(43 74% 75% / 0.35), 0 2px 6px hsl(43 74% 25% / 0.4)",
+              }}
+            >
+              <img src={tokenIcon} alt="" className="w-5 h-5" style={{ imageRendering: "pixelated" }} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[13px] font-semibold text-foreground leading-snug">
+                {t("publish.reward_title")}
+              </p>
+              <div className="flex items-center gap-1.5 mt-1.5">
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className="w-[7px] h-[7px] rounded-full transition-colors"
+                    style={{
+                      background: i < pubProgress.progress
+                        ? "hsl(43 74% 49%)"
+                        : "hsl(var(--border))",
+                      boxShadow: i < pubProgress.progress
+                        ? "0 0 4px hsl(43 74% 49% / 0.5)"
+                        : "none",
+                    }}
+                  />
+                ))}
+                <span className="text-[11px] text-muted-foreground ml-0.5 tabular-nums">
+                  {pubProgress.progress}/3
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="ui-card rounded-2xl border border-border p-5 sm:p-6 space-y-5">
           {/* Photo */}
