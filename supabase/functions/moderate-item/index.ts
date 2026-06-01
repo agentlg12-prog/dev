@@ -97,6 +97,12 @@ Deno.serve(async (req) => {
     } catch (_) {
       // ignore — userId stays null
     }
+    if (!userId) {
+      return new Response(
+        JSON.stringify({ error: "unauthorized" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
     const adminClient = createClient(supabaseUrl, supabaseService, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
