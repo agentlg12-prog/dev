@@ -1,4 +1,3 @@
-import { Leaf } from "lucide-react";
 import { useI18n } from "@/i18n/I18nContext";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
@@ -22,8 +21,6 @@ const FAQ = () => {
     { q: "faq.q5", a: "faq.a5" },
     { q: "faq.q6", a: "faq.a6" },
     { q: "faq.q7", a: "faq.a7" },
-    { q: "faq.q8", a: "faq.a8" },
-    { q: "faq.q9", a: "faq.a9" },
   ];
 
   useEffect(() => {
@@ -33,27 +30,31 @@ const FAQ = () => {
 
   return (
     <section id="faq" data-section="faq" className="py-12 sm:py-16 px-4 bg-background">
-      <div className="max-w-3xl mx-auto">
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <Leaf className="w-5 h-5 text-primary" />
-          <span className="text-sm font-medium text-primary uppercase tracking-wider">
-            {t("faq.eco_badge")}
-          </span>
-        </div>
-        <h3 className="text-2xl sm:text-3xl font-bold text-foreground text-center mb-3">
+      <div className="max-w-2xl mx-auto">
+        <h3 className="text-2xl sm:text-3xl font-bold text-foreground text-center mb-1.5 tracking-tight">
           {t("faq.title")}
         </h3>
-        <p className="text-muted-foreground text-center mb-10 max-w-xl mx-auto">
+        <p className="text-sm text-muted-foreground text-center mb-10">
           {t("faq.subtitle")}
         </p>
 
-        <Accordion type="single" collapsible className="w-full" value={openItem} onValueChange={setOpenItem}>
+        <Accordion
+          type="single"
+          collapsible
+          className="flex flex-col gap-2.5"
+          value={openItem}
+          onValueChange={setOpenItem}
+        >
           {faqs.map((faq, i) => (
-            <AccordionItem key={i} value={`faq-${i}`}>
-              <AccordionTrigger className="text-left text-foreground">
+            <AccordionItem
+              key={i}
+              value={`faq-${i}`}
+              className="ui-card rounded-xl border-none px-5 py-0.5 data-[state=open]:ring-1 data-[state=open]:ring-primary/25 transition-shadow"
+            >
+              <AccordionTrigger className="text-left text-foreground text-[15px] font-medium hover:no-underline py-4 gap-4">
                 {t(faq.q)}
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground whitespace-pre-line">
+              <AccordionContent className="text-muted-foreground text-[14px] leading-relaxed pb-4 whitespace-pre-line">
                 {t(faq.a)}
               </AccordionContent>
             </AccordionItem>
