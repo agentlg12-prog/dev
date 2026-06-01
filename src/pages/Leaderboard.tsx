@@ -9,7 +9,7 @@ import {
 import { useI18n } from "@/i18n/I18nContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMemo, useState } from "react";
-import { Trophy, Crown, Medal, Star, MapPin, AlertCircle, Search, Globe, Navigation, HelpCircle } from "lucide-react";
+import { Trophy, Crown, Medal, MapPin, AlertCircle, Search, Globe, Navigation, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useDefaultUrbanArea } from "@/hooks/useDefaultUrbanArea";
@@ -17,7 +17,7 @@ import UrbanAreaSearchDialog from "@/components/UrbanAreaSearchDialog";
 
 const getRankMedal = (index: number) => {
   const base =
-    "inline-flex h-7 w-7 items-center justify-center rounded-full ring-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]";
+    "inline-flex h-8 w-8 items-center justify-center rounded-full ring-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]";
   if (index === 0)
     return (
       <span className={`${base} bg-gradient-to-b from-primary to-amber-600 ring-amber-700/40`}>
@@ -32,23 +32,26 @@ const getRankMedal = (index: number) => {
     );
   if (index === 2)
     return (
-      <span className={`${base} bg-gradient-to-b from-amber-500 to-amber-700 ring-amber-800/50`}>
+      <span className={`${base} bg-gradient-to-b from-amber-400 to-amber-700 ring-amber-800/50`}>
         <Medal className="w-4 h-4 text-white" />
       </span>
     );
   return null;
 };
 
-// Per-rank row accent for the top 3 (gold / silver / bronze)
+const getPodiumAccent = (index: number) => {
+  if (index === 0) return "bg-gradient-to-b from-primary to-amber-600";
+  if (index === 1) return "bg-gradient-to-b from-slate-300 to-slate-500";
+  return "bg-gradient-to-b from-amber-400 to-amber-800";
+};
+
 const getRankRowClass = (index: number, isMe: boolean) => {
-  if (isMe) return "border-primary bg-primary/5 ui-card";
-  if (index === 0)
-    return "border-primary/50 bg-gradient-to-r from-primary/10 to-transparent ui-card";
-  if (index === 1)
-    return "border-slate-300/70 dark:border-slate-500/40 bg-gradient-to-r from-slate-300/25 to-transparent ui-card";
-  if (index === 2)
-    return "border-amber-700/30 bg-gradient-to-r from-amber-500/10 to-transparent ui-card";
-  return "border-border hover:bg-secondary/50 hover:-translate-y-0.5 transition-transform";
+  const base = "transition-all ui-card hover:-translate-y-0.5";
+  if (isMe) return `${base} border-primary bg-primary/5`;
+  if (index === 0) return `${base} border-border bg-gradient-to-r from-primary/[0.08] to-transparent`;
+  if (index === 1) return `${base} border-border bg-gradient-to-r from-slate-400/10 to-transparent dark:from-slate-600/15`;
+  if (index === 2) return `${base} border-border bg-gradient-to-r from-amber-500/[0.08] to-transparent`;
+  return `${base} border-border bg-card`;
 };
 
 const Leaderboard = () => {
@@ -74,6 +77,13 @@ const Leaderboard = () => {
   const isOutsideTop = !!user && myRankInList === 0 && (myGlobalRank ?? 0) > 0;
   const hasNoMonthlyPoints = !!myProfile && myMonthlyPoints === 0;
 
+  const monthLabel = new Date().toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+  const initials = (myProfile?.display_name || "")
+    .split(" ")
+    .slice(0, 2)
+    .map((w: string) => w[0]?.toUpperCase() ?? "")
+    .join("") || "?";
+
   // Distance from podium = points needed to reach 3rd place
   const podiumPoints = entries[2]?.points ?? 0;
   const distanceFromPodium =
@@ -85,9 +95,14 @@ const Leaderboard = () => {
       <main className="max-w-2xl mx-auto px-4 sm:px-6 py-6">
         {/* Title */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-1.5 rounded-full text-sm font-semibold mb-3">
-            <Trophy className="w-4 h-4" />
-            {t("leaderboard.badge")}
+          <div className="inline-flex flex-col items-center gap-1 mb-3">
+            <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-1.5 rounded-full text-sm font-semibold ui-card">
+              <Trophy className="w-4 h-4" />
+              {t("leaderboard.badge")}
+            </div>
+            <span className="text-[11px] uppercase tracking-widest font-semibold text-muted-foreground/50 capitalize">
+              {monthLabel}
+            </span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold text-foreground">
             {t("leaderboard.title")}
@@ -111,40 +126,43 @@ const Leaderboard = () => {
 
         {/* My rank card */}
         {user && myProfile && (
-          <div className="rounded-xl border border-border bg-secondary/50 p-4 mb-6 flex items-center justify-between">
+          <div className="rounded-xl border border-border bg-card p-4 mb-6 ui-card">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                <Star className="w-5 h-5 text-primary" />
+              <div className="w-10 h-10 rounded-full bg-gradient-to-b from-primary to-amber-600 flex items-center justify-center ring-1 ring-amber-700/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] shrink-0">
+                <span className="text-sm font-bold text-primary-foreground">{initials}</span>
               </div>
-              <div>
-                <p className="font-semibold text-foreground text-sm">
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-foreground text-sm truncate">
                   {myProfile.display_name || "—"}
                 </p>
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
-                  <MapPin className="w-3 h-3" />
+                  <MapPin className="w-3 h-3 shrink-0" />
                   {myProfile.country || "—"}
-                  {myRank > 0 && ` · #${myRank}`}
+                  {myRank > 0 && <span className="font-semibold text-foreground/70"> · #{myRank}</span>}
                 </p>
               </div>
+              <div className="text-right shrink-0">
+                {hasNoMonthlyPoints ? (
+                  <p className="text-xs text-muted-foreground max-w-[120px] text-right">
+                    Completa il tuo primo scambio per entrare in classifica
+                  </p>
+                ) : (
+                  <>
+                    <div className="flex items-baseline justify-end gap-0.5">
+                      <span className="text-2xl font-black text-foreground tabular-nums">{myMonthlyPoints}</span>
+                      <span className="text-[10px] font-semibold text-primary/70 uppercase tracking-wide ml-0.5">pt</span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">/ mese</p>
+                    {distanceFromPodium > 0 && (
+                      <p className="text-[10px] text-primary mt-0.5">−{distanceFromPodium} dal podio</p>
+                    )}
+                  </>
+                )}
+              </div>
+              <Button size="sm" variant="ghost" className="shrink-0 ml-1" onClick={() => navigate("/profile")}>
+                {t("leaderboard.edit_profile")}
+              </Button>
             </div>
-            <div className="text-right">
-              {hasNoMonthlyPoints ? (
-                <p className="text-xs text-muted-foreground max-w-[140px]">
-                  Completa il tuo primo scambio per entrare in classifica
-                </p>
-              ) : (
-                <>
-                  <p className="text-2xl font-bold text-foreground">{myMonthlyPoints}</p>
-                  <p className="text-xs text-muted-foreground">punti / mese</p>
-                  {distanceFromPodium > 0 && (
-                    <p className="text-[10px] text-primary mt-0.5">−{distanceFromPodium} dal podio</p>
-                  )}
-                </>
-              )}
-            </div>
-            <Button size="sm" variant="ghost" onClick={() => navigate("/profile")}>
-              {t("leaderboard.edit_profile")}
-            </Button>
           </div>
         )}
 
@@ -197,51 +215,109 @@ const Leaderboard = () => {
           </div>
         ) : (
           <>
-          <div className="space-y-2">
-            {entries.map((entry, i) => {
-              const isMe = user?.id === entry.user_id;
-              return (
-                <div
-                  key={entry.user_id}
-                  className={`flex items-center gap-3 rounded-xl border p-3 ${getRankRowClass(i, isMe)}`}
-                >
-                  <div className="w-8 flex items-center justify-center shrink-0">
-                    {i < 3 ? getRankMedal(i) : (
-                      <span className="text-sm font-bold text-muted-foreground">{i + 1}</span>
+            {/* Podium — top 3 */}
+            <div className="space-y-2">
+              {entries.slice(0, 3).map((entry, i) => {
+                const isMe = user?.id === entry.user_id;
+                return (
+                  <div
+                    key={entry.user_id}
+                    className={`relative overflow-hidden flex items-center gap-3 rounded-xl border p-4 ${getRankRowClass(i, isMe)}`}
+                  >
+                    {!isMe && (
+                      <div className={`absolute inset-y-0 left-0 w-[3px] rounded-l-xl ${getPodiumAccent(i)}`} />
                     )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-foreground text-sm truncate">
-                      {entry.display_name || t("leaderboard.anonymous")}
-                      {isMe && <span className="text-primary ml-1">({t("leaderboard.you")})</span>}
-                    </p>
-                    {entry.country && (
-                      <p className="text-xs text-muted-foreground flex items-center gap-1">
-                        <MapPin className="w-3 h-3" />
-                        {entry.country}
+                    <div className="pl-1 w-8 flex items-center justify-center shrink-0">
+                      {getRankMedal(i)}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-[15px] text-foreground truncate leading-tight">
+                        {entry.display_name || t("leaderboard.anonymous")}
+                        {isMe && <span className="text-primary ml-1.5 font-medium text-xs">({t("leaderboard.you")})</span>}
                       </p>
-                    )}
+                      {entry.country && (
+                        <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
+                          <MapPin className="w-3 h-3 shrink-0" />
+                          {entry.country}
+                        </p>
+                      )}
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="flex items-baseline justify-end gap-0.5">
+                        <span className="text-xl font-black text-foreground tabular-nums">{entry.points}</span>
+                        <span className="text-[10px] font-semibold text-primary/70 uppercase tracking-wide ml-0.5">pt</span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <p className="font-bold text-foreground">{entry.points}</p>
-                    <p className="text-[10px] text-muted-foreground">{t("leaderboard.points")}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          {isOutsideTop && (
-            <div className="mt-4 rounded-xl border border-dashed border-border p-3 flex items-center justify-between bg-secondary/30">
-              <div className="flex items-center gap-3">
-                <span className="text-sm font-bold text-muted-foreground w-8 text-center">#{myGlobalRank}</span>
-                <p className="text-sm font-medium text-foreground">
-                  {myProfile?.display_name || t("leaderboard.anonymous")}{" "}
-                  <span className="text-primary">({t("leaderboard.you")})</span>
-                </p>
-              </div>
-              <p className="font-bold text-foreground">{myProfile?.points ?? 0}</p>
+                );
+              })}
             </div>
-          )}
+
+            {/* Divider + rest of leaderboard */}
+            {entries.length > 3 && (
+              <>
+                <div className="relative flex items-center gap-3 my-3">
+                  <div className="flex-1 h-px bg-border" />
+                  <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/50 px-1">classifica</span>
+                  <div className="flex-1 h-px bg-border" />
+                </div>
+                <div className="space-y-1.5">
+                  {entries.slice(3).map((entry, j) => {
+                    const i = j + 3;
+                    const isMe = user?.id === entry.user_id;
+                    return (
+                      <div
+                        key={entry.user_id}
+                        className={`relative overflow-hidden flex items-center gap-3 rounded-xl border p-3 ${getRankRowClass(i, isMe)}`}
+                      >
+                        <div className="w-8 flex items-center justify-center shrink-0">
+                          <span className="w-6 h-6 rounded-full bg-secondary border border-border flex items-center justify-center text-[11px] font-bold text-muted-foreground">
+                            {i + 1}
+                          </span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-foreground text-sm truncate">
+                            {entry.display_name || t("leaderboard.anonymous")}
+                            {isMe && <span className="text-primary ml-1.5 font-medium text-xs">({t("leaderboard.you")})</span>}
+                          </p>
+                          {entry.country && (
+                            <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
+                              <MapPin className="w-3 h-3 shrink-0" />
+                              {entry.country}
+                            </p>
+                          )}
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="flex items-baseline justify-end gap-0.5">
+                            <span className="font-bold text-foreground tabular-nums">{entry.points}</span>
+                            <span className="text-[10px] font-semibold text-primary/70 uppercase tracking-wide ml-0.5">pt</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+
+            {/* User outside the visible top */}
+            {isOutsideTop && (
+              <div className="mt-4 rounded-xl border border-dashed border-border p-3 flex items-center justify-between ui-card bg-secondary/20">
+                <div className="flex items-center gap-3">
+                  <span className="w-6 h-6 rounded-full bg-secondary border border-border flex items-center justify-center text-[11px] font-bold text-muted-foreground shrink-0">
+                    {myGlobalRank}
+                  </span>
+                  <p className="text-sm font-medium text-foreground">
+                    {myProfile?.display_name || t("leaderboard.anonymous")}{" "}
+                    <span className="text-primary text-xs">({t("leaderboard.you")})</span>
+                  </p>
+                </div>
+                <div className="flex items-baseline gap-0.5">
+                  <span className="font-bold text-foreground tabular-nums">{myMonthlyPoints}</span>
+                  <span className="text-[10px] font-semibold text-primary/70 uppercase tracking-wide ml-0.5">pt</span>
+                </div>
+              </div>
+            )}
           </>
         )}
       </main>
