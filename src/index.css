@@ -99,3 +99,214 @@
 .hero-bg-scroll {
   animation: hero-bg-scroll 80s linear infinite;
 }
+
+/* ── 3D Bump card ─────────────────────────────────────────── */
+.item-card-bump {
+  background: hsl(var(--card));
+  border-radius: 1rem;
+  padding: 0.625rem 0.625rem 0.875rem;
+  position: relative;
+  cursor: pointer;
+  transition:
+    transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 180ms ease;
+
+  /* Light from top-left:
+     1. top-left bright highlight (white edge)
+     2. bottom-right dark drop shadow (depth)
+     3. outer ambient soft shadow            */
+  box-shadow:
+    /* highlight rim – top & left */
+    -1px -1px 0px 0px rgba(255,255,255,0.85),
+    1px  1px  0px 0px rgba(0,0,0,0.04),
+    /* main elevation shadow */
+    0 4px 8px -2px rgba(0,0,0,0.10),
+    0 8px 20px -4px rgba(0,0,0,0.10),
+    /* deep bottom shadow simulating thickness */
+    0 2px 0px 0px hsl(var(--border)),
+    inset 0 1px 0 0 rgba(255,255,255,0.6);
+}
+
+.item-card-bump:hover {
+  transform: translateY(-4px) scale(1.012);
+  box-shadow:
+    -1px -1px 0px 0px rgba(255,255,255,0.9),
+    1px  1px  0px 0px rgba(0,0,0,0.05),
+    0 8px 16px -2px rgba(0,0,0,0.13),
+    0 16px 36px -6px rgba(0,0,0,0.12),
+    0 3px 0px 0px hsl(var(--border)),
+    inset 0 1px 0 0 rgba(255,255,255,0.7);
+}
+
+.item-card-bump:active {
+  transform: translateY(1px) scale(0.995);
+  box-shadow:
+    -1px -1px 0px 0px rgba(255,255,255,0.6),
+    1px  1px  0px 0px rgba(0,0,0,0.08),
+    0 1px 4px -1px rgba(0,0,0,0.10),
+    0 2px 8px -2px rgba(0,0,0,0.08),
+    0 1px 0px 0px hsl(var(--border)),
+    inset 0 1px 3px 0 rgba(0,0,0,0.06);
+}
+
+/* Dark mode adjustments */
+.dark .item-card-bump {
+  box-shadow:
+    -1px -1px 0px 0px rgba(255,255,255,0.06),
+    1px  1px  0px 0px rgba(0,0,0,0.4),
+    0 4px 8px -2px rgba(0,0,0,0.35),
+    0 8px 20px -4px rgba(0,0,0,0.30),
+    0 2px 0px 0px rgba(0,0,0,0.5),
+    inset 0 1px 0 0 rgba(255,255,255,0.04);
+}
+
+.dark .item-card-bump:hover {
+  box-shadow:
+    -1px -1px 0px 0px rgba(255,255,255,0.08),
+    1px  1px  0px 0px rgba(0,0,0,0.5),
+    0 8px 16px -2px rgba(0,0,0,0.45),
+    0 16px 36px -6px rgba(0,0,0,0.35),
+    0 3px 0px 0px rgba(0,0,0,0.6),
+    inset 0 1px 0 0 rgba(255,255,255,0.05);
+}
+
+.dark .item-card-bump:active {
+  box-shadow:
+    0 1px 4px -1px rgba(0,0,0,0.35),
+    0 1px 0px 0px rgba(0,0,0,0.5),
+    inset 0 1px 3px 0 rgba(0,0,0,0.3);
+}
+
+/* Image area: slight inset to feel "set into" the card */
+.item-card-bump .item-card-image {
+  border-radius: 0.625rem;
+  overflow: hidden;
+  box-shadow: inset 0 1px 4px rgba(0,0,0,0.12);
+}
+
+/* Zoom the image on card hover (the <img> uses group-hover but the card is the group) */
+.item-card-bump:hover .item-card-image img {
+  transform: scale(1.05);
+}
+.item-card-bump .item-card-image img {
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Hide scrollbar (used by horizontal pill/strip rows) ──────
+   Plain (unlayered) so it always wins over the themed-scrollbar
+   rule below, regardless of Tailwind layer ordering.            */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Themed thin scrollbar (desktop only) ─────────────────────
+   Gives every scroll surface a subtle, on-brand track instead of
+   the default chunky OS bar.                                     */
+@media (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--border));
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground) / 0.45);
+  }
+}
+
+/* Selection accent (in-page scrolling keeps its explicit per-call behavior,
+   so we deliberately do NOT set a global scroll-behavior). */
+::selection {
+  background: hsl(var(--primary) / 0.22);
+  color: hsl(var(--foreground));
+}
+
+/* ── Crafted surfaces ─────────────────────────────────────────
+   A lighter sibling of .item-card-bump for general panels: a soft
+   layered elevation plus a 1px top highlight so cards read as
+   physical objects rather than flat rectangles.                 */
+.ui-card {
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.03),
+    0 4px 12px -5px rgba(0, 0, 0, 0.10),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.65);
+  transition: box-shadow 200ms ease, transform 200ms ease, border-color 200ms ease;
+}
+.dark .ui-card {
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 4px 14px -5px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.045);
+}
+
+/* Subtle dotted texture for full-width section bands */
+.section-dots {
+  background-image: radial-gradient(hsl(var(--foreground) / 0.045) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: center;
+}
+
+/* ── Tactile buttons ──────────────────────────────────────────
+   Applied to the solid button variants. Gives a top inner
+   highlight, a soft drop shadow, a hover lift and a real press —
+   the same physical language as the 3D item cards.              */
+.btn-tactile {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    0 1px 2px 0 rgba(0, 0, 0, 0.12),
+    0 2px 6px -2px rgba(0, 0, 0, 0.18);
+  transition:
+    transform 130ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.btn-tactile:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    0 2px 4px 0 rgba(0, 0, 0, 0.14),
+    0 6px 14px -3px rgba(0, 0, 0, 0.22);
+}
+.btn-tactile:active {
+  transform: translateY(0.5px) scale(0.985);
+  box-shadow:
+    inset 0 1px 2px 0 rgba(0, 0, 0, 0.18),
+    0 1px 2px 0 rgba(0, 0, 0, 0.12);
+}
+.btn-tactile:disabled,
+.btn-tactile[disabled] {
+  transform: none;
+  box-shadow: none;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .item-card-bump,
+  .btn-tactile,
+  .ui-card {
+    transition: none;
+  }
+  .item-card-bump:hover,
+  .btn-tactile:hover {
+    transform: none;
+  }
+  .hero-bg-scroll {
+    animation: none;
+  }
+}

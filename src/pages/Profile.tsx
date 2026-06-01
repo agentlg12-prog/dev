@@ -285,7 +285,7 @@ const Profile = () => {
           <TabsContent value="profile" className="space-y-6">
             <h1 className="sm:hidden text-xl font-bold text-foreground">{t("profile.tab_profile")}</h1>
             {/* Account info */}
-            <div className="rounded-xl border border-border p-4">
+            <div className="ui-card rounded-xl border border-border p-4">
               <h2 className="font-semibold text-foreground mb-3">{t("profile.account")}</h2>
               <div className="flex items-center gap-3 mb-3">
                 <UserAvatar
@@ -352,7 +352,7 @@ const Profile = () => {
             </div>
 
             {/* Theme toggle */}
-            <div className="rounded-xl border border-border p-4 flex items-center justify-between">
+            <div className="ui-card rounded-xl border border-border p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 {theme === "dark" ? <Moon className="w-5 h-5 text-muted-foreground" /> : <Sun className="w-5 h-5 text-muted-foreground" />}
                 <p className="font-medium text-foreground">{theme === "dark" ? "Dark mode" : "Light mode"}</p>
@@ -364,7 +364,7 @@ const Profile = () => {
             </div>
 
             {/* Token balance */}
-            <div className="rounded-xl border border-border p-4 flex items-center justify-between">
+            <div className="ui-card rounded-xl border border-border p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <img src={tokenIcon} alt="" className="w-8 h-8" />
                 <div>
@@ -379,7 +379,7 @@ const Profile = () => {
 
             {/* Premium badge / CTA */}
             {isPremium ? (
-              <div className="rounded-xl border border-primary/40 bg-primary/5 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="ui-card rounded-xl border border-primary/40 bg-primary/5 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                     <span className="text-primary text-lg">👑</span>
@@ -401,7 +401,7 @@ const Profile = () => {
                 </Button>
               </div>
             ) : (
-              <div className="rounded-xl border border-border p-4 flex items-center justify-between gap-3">
+              <div className="ui-card rounded-xl border border-border p-4 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                     <span className="text-primary text-lg">✨</span>
@@ -420,7 +420,7 @@ const Profile = () => {
             {/* Appeals shortcut */}
             <button
               onClick={() => navigate("/appeals")}
-              className="w-full rounded-xl border border-border p-4 flex items-center justify-between gap-3 text-left hover:bg-accent/40 transition-colors"
+              className="w-full ui-card rounded-xl border border-border p-4 flex items-center justify-between gap-3 text-left hover:bg-accent/40 transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
@@ -435,7 +435,7 @@ const Profile = () => {
             </button>
 
             {/* Leaderboard profile */}
-            <div className="rounded-xl border border-border p-4 space-y-3">
+            <div className="ui-card rounded-xl border border-border p-4 space-y-3">
               <h2 className="font-semibold text-foreground flex items-center gap-2">
                 <Trophy className="w-4 h-4 text-primary" />
                 {t("profile.leaderboard_section")}
@@ -491,21 +491,21 @@ const Profile = () => {
             {/* Stats */}
             <div className="grid grid-cols-3 gap-3">
               <div
-                className="rounded-xl border border-border p-3 text-center cursor-pointer hover:bg-secondary/50 transition-colors"
+                className="ui-card rounded-xl border border-border p-3 text-center cursor-pointer hover:-translate-y-0.5"
                 onClick={() => setActiveTab("items")}
               >
                 <p className="text-2xl font-bold text-foreground">{myItems.length}</p>
                 <p className="text-xs text-muted-foreground">{t("profile.published")}</p>
               </div>
               <div
-                className="rounded-xl border border-border p-3 text-center cursor-pointer hover:bg-secondary/50 transition-colors"
+                className="ui-card rounded-xl border border-border p-3 text-center cursor-pointer hover:-translate-y-0.5"
                 onClick={() => setActiveTab("pickups")}
               >
                 <p className="text-2xl font-bold text-foreground">{activeClaims.length}</p>
                 <p className="text-xs text-muted-foreground">{t("profile.active_pickups")}</p>
               </div>
               <div
-                className="rounded-xl border border-border p-3 text-center cursor-pointer hover:bg-secondary/50 transition-colors"
+                className="ui-card rounded-xl border border-border p-3 text-center cursor-pointer hover:-translate-y-0.5"
                 onClick={() => {
                   setActiveTab("pickups");
                   const el = document.getElementById("past-pickups-section");
@@ -518,9 +518,9 @@ const Profile = () => {
             </div>
 
             {/* Withdrawn / failed items */}
-            <div className="rounded-xl border border-border p-4">
+            <div className="ui-card rounded-xl border border-border p-4">
               <h2 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-warning" />
+                <AlertTriangle className="w-4 h-4 text-amber-500" />
                 {t("profile.withdrawn_title")}
               </h2>
               {withdrawnItems.length === 0 ? (
@@ -608,6 +608,38 @@ const Profile = () => {
                         {c.item_address && <p className="text-xs text-muted-foreground truncate">{c.item_address}</p>}
                         <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
                           {t("item.status.in_negotiation")}
+                        </span>
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0 hidden sm:block" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {claimsOnMyItems.length > 0 && (
+              <div className="space-y-3">
+                <h2 className="font-semibold text-foreground flex items-center gap-2">
+                  <Package className="w-4 h-4 text-primary" />
+                  {t("profile.claims_on_my_items") || "Richieste sui miei oggetti"}
+                </h2>
+                <div className="space-y-3">
+                  {claimsOnMyItems.map((c) => (
+                    <div
+                      key={c.id}
+                      className="flex flex-wrap gap-3 items-center rounded-xl border border-primary/30 p-3 cursor-pointer hover:bg-secondary/50"
+                      onClick={() => navigate(`/item/${c.item_id}`)}
+                    >
+                      <img
+                        src={c.item_image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=100&h=100&fit=crop"}
+                        alt={c.item_title || ""}
+                        className="w-16 h-16 rounded-lg object-cover shrink-0"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-foreground truncate">{c.item_title || c.item_id}</p>
+                        {c.item_address && <p className="text-xs text-muted-foreground truncate">{c.item_address}</p>}
+                        <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-primary/10 text-primary">
+                          {t("profile.someone_claimed") || "Qualcuno ha sbloccato"}
                         </span>
                       </div>
                       <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0 hidden sm:block" />

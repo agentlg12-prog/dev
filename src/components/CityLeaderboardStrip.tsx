@@ -4,9 +4,15 @@ import { useNavigate } from "react-router-dom";
 import { Trophy, Crown, Medal, AlertCircle } from "lucide-react";
 
 const rankIcons = [
-  <Crown className="w-4 h-4 text-primary" />,
-  <Medal className="w-4 h-4 text-muted-foreground" />,
-  <Medal className="w-4 h-4 text-accent-foreground" />,
+  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-b from-primary to-amber-600 ring-1 ring-amber-700/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]">
+    <Crown className="w-3.5 h-3.5 text-primary-foreground" />
+  </span>,
+  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-b from-slate-200 to-slate-400 ring-1 ring-slate-400/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]">
+    <Medal className="w-3.5 h-3.5 text-slate-700" />
+  </span>,
+  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-b from-amber-400 to-amber-700 ring-1 ring-amber-800/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
+    <Medal className="w-3.5 h-3.5 text-white" />
+  </span>,
 ];
 
 const CityLeaderboardStrip = () => {
@@ -56,21 +62,30 @@ const CityLeaderboardStrip = () => {
         {top5.map((entry, i) => (
           <div
             key={entry.user_id}
-            className="flex-shrink-0 snap-start rounded-xl border border-border bg-card p-4 min-w-[160px] w-[160px] flex flex-col items-center gap-2 animate-fade-in"
+            className="flex-shrink-0 snap-start item-card-bump min-w-[156px] w-[156px] flex flex-col gap-2.5 animate-fade-in cursor-default"
             style={{ animationDelay: `${i * 80}ms` }}
           >
-            <div className="flex items-center gap-1.5">
-              {i < 3 ? rankIcons[i] : <span className="text-xs font-bold text-muted-foreground">#{i + 1}</span>}
-              <span className="text-2xl font-black text-foreground">{entry.points}</span>
+            <div className="flex items-center justify-between">
+              {i < 3 ? rankIcons[i] : (
+                <span className="w-7 h-7 rounded-full bg-secondary border border-border flex items-center justify-center text-[11px] font-bold text-muted-foreground">
+                  {i + 1}
+                </span>
+              )}
+              <div className="flex items-baseline gap-0.5">
+                <span className="text-xl font-black text-foreground tabular-nums">{entry.points}</span>
+                <span className="text-[9px] font-semibold text-primary/70 uppercase tracking-wide">pt</span>
+              </div>
             </div>
-            <span className="text-sm font-semibold text-foreground truncate max-w-full">
-              {entry.display_name || t("leaderboard.anonymous")}
-            </span>
-            {entry.country && (
-              <span className="text-xs text-muted-foreground truncate max-w-full">
-                {entry.country}
+            <div>
+              <span className="text-sm font-semibold text-foreground truncate max-w-full block leading-snug">
+                {entry.display_name || t("leaderboard.anonymous")}
               </span>
-            )}
+              {entry.country && (
+                <span className="text-xs text-muted-foreground truncate max-w-full block mt-0.5">
+                  {entry.country}
+                </span>
+              )}
+            </div>
           </div>
         ))}
       </div>

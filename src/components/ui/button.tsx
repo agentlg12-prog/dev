@@ -9,15 +9,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+        default: "btn-tactile bg-primary text-primary-foreground hover:bg-primary/90",
+        destructive: "btn-tactile bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        outline:
+          "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground hover:border-primary/40 active:translate-y-px transition-[transform,box-shadow,background-color,border-color]",
+        secondary: "btn-tactile bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        ghost: "hover:bg-accent hover:text-accent-foreground active:scale-[0.97] transition-transform",
         link: "text-primary underline-offset-4 hover:underline",
-        hero: "bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg",
-        "hero-outline": "border-2 border-border text-foreground hover:bg-secondary font-bold text-lg",
-        claim: "bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-sm",
+        hero: "btn-tactile bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg",
+        "hero-outline":
+          "border-2 border-border bg-background/60 text-foreground shadow-sm hover:bg-secondary hover:border-primary/50 active:translate-y-px font-bold text-lg transition-[transform,box-shadow,background-color,border-color]",
+        claim: "btn-tactile bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-sm",
       },
       size: {
         default: "h-10 px-4 py-2",

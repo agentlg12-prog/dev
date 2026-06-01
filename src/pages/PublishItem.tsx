@@ -441,11 +441,16 @@ const PublishItem = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="max-w-lg mx-auto px-4 py-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-6 leading-tight text-center">
-          {editId ? t("publish.edit_title") : t("publish.title")}
-        </h1>
+        <div className="text-center mb-6">
+          <div className="inline-flex w-12 h-12 rounded-2xl bg-accent items-center justify-center mb-3 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.5)]">
+            <Trophy className="w-6 h-6 text-primary" />
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground leading-tight">
+            {editId ? t("publish.edit_title") : t("publish.title")}
+          </h1>
+        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="ui-card rounded-2xl border border-border p-5 sm:p-6 space-y-5">
           {/* Photo */}
           <div>
             <Label className="mb-2 block">{t("publish.photo")}</Label>

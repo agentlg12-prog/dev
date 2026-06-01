@@ -18,12 +18,12 @@ import AddressAutocomplete, { type AddressSuggestion } from "@/components/Addres
 import { scrollToSectionWithRetry } from "@/lib/scrollToSection";
 
 const FALLBACK_ITEMS = [
-  { id: "1", title: "Sedia in legno", address: "2,3 km", image_url: "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop", category: "arredamento", latitude: 41.9028, longitude: 12.4964 },
-  { id: "2", title: "Lampada da terra", address: "1,1 km", image_url: "https://images.unsplash.com/photo-1507473885765-e6ed057ab6fe?w=600&h=450&fit=crop", category: "arredamento", latitude: 41.9050, longitude: 12.4900 },
-  { id: "3", title: "Tavolo da cucina", address: "4,7 km", image_url: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&h=450&fit=crop", category: "cucina", latitude: 41.8980, longitude: 12.5050 },
-  { id: "4", title: "Scaffale vintage", address: "0,8 km", image_url: "https://images.unsplash.com/photo-1594620302200-9a762244a156?w=600&h=450&fit=crop", category: "arredamento", latitude: 41.9100, longitude: 12.4880 },
-  { id: "5", title: "Set di piatti", address: "3,2 km", image_url: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=600&h=450&fit=crop", category: "cucina", latitude: 41.8950, longitude: 12.4920 },
-  { id: "6", title: "Bicicletta da città", address: "5,1 km", image_url: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=600&h=450&fit=crop", category: "sport", latitude: 41.9150, longitude: 12.5000 },
+  { id: "00000000-0000-0000-0000-000000000001", title: "Sedia in legno", address: "2,3 km", image_url: "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop", category: "arredamento", latitude: 41.9028, longitude: 12.4964 },
+  { id: "00000000-0000-0000-0000-000000000002", title: "Lampada da terra", address: "1,1 km", image_url: "https://images.unsplash.com/photo-1507473885765-e6ed057ab6fe?w=600&h=450&fit=crop", category: "arredamento", latitude: 41.9050, longitude: 12.4900 },
+  { id: "00000000-0000-0000-0000-000000000003", title: "Tavolo da cucina", address: "4,7 km", image_url: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&h=450&fit=crop", category: "cucina", latitude: 41.8980, longitude: 12.5050 },
+  { id: "00000000-0000-0000-0000-000000000004", title: "Scaffale vintage", address: "0,8 km", image_url: "https://images.unsplash.com/photo-1594620302200-9a762244a156?w=600&h=450&fit=crop", category: "arredamento", latitude: 41.9100, longitude: 12.4880 },
+  { id: "00000000-0000-0000-0000-000000000005", title: "Set di piatti", address: "3,2 km", image_url: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=600&h=450&fit=crop", category: "cucina", latitude: 41.8950, longitude: 12.4920 },
+  { id: "00000000-0000-0000-0000-000000000006", title: "Bicicletta da città", address: "5,1 km", image_url: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=600&h=450&fit=crop", category: "sport", latitude: 41.9150, longitude: 12.5000 },
 ];
 
 // Haversine distance in km
