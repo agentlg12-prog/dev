@@ -40,7 +40,9 @@ const Header = () => {
     if (window.location.pathname !== "/") {
       navigate("/", { state: { scrollToSection: "token-banner" } });
     } else {
-      scrollToSection("token-banner", { offset: 20 });
+      // Defer until the (mobile) menu has collapsed and the layout reflowed,
+      // otherwise the open menu's height throws off the scroll target.
+      requestAnimationFrame(() => scrollToSection("token-banner", { offset: 20 }));
     }
   };
 
@@ -49,7 +51,7 @@ const Header = () => {
     if (window.location.pathname !== "/") {
       navigate("/", { state: { scrollToSection: "faq" } });
     } else {
-      scrollToSection("faq", { offset: 20, behavior: "auto" });
+      requestAnimationFrame(() => scrollToSection("faq", { offset: 20, behavior: "auto" }));
     }
   };
 
