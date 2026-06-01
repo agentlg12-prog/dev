@@ -455,7 +455,7 @@ const PublishItem = () => {
         </div>
 
         {/* Publisher reward milestone */}
-        {!editId && pubProgress && (
+        {!editId && (
           <div className="ui-card rounded-xl border border-primary/20 px-4 py-3 flex items-center gap-3 mb-5">
             <div
               className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
@@ -470,25 +470,31 @@ const PublishItem = () => {
               <p className="text-[13px] font-semibold text-foreground leading-snug">
                 {t("publish.reward_title")}
               </p>
-              <div className="flex items-center gap-1.5 mt-1.5">
-                {[0, 1, 2].map((i) => (
-                  <div
-                    key={i}
-                    className="w-[7px] h-[7px] rounded-full transition-colors"
-                    style={{
-                      background: i < pubProgress.progress
-                        ? "hsl(43 74% 49%)"
-                        : "hsl(var(--border))",
-                      boxShadow: i < pubProgress.progress
-                        ? "0 0 4px hsl(43 74% 49% / 0.5)"
-                        : "none",
-                    }}
-                  />
-                ))}
-                <span className="text-[11px] text-muted-foreground ml-0.5 tabular-nums">
-                  {pubProgress.progress}/3
-                </span>
-              </div>
+              {pubProgress ? (
+                <div className="flex items-center gap-1.5 mt-1.5">
+                  {[0, 1, 2].map((i) => (
+                    <div
+                      key={i}
+                      className="w-[7px] h-[7px] rounded-full transition-colors"
+                      style={{
+                        background: i < pubProgress.progress
+                          ? "hsl(43 74% 49%)"
+                          : "hsl(var(--border))",
+                        boxShadow: i < pubProgress.progress
+                          ? "0 0 4px hsl(43 74% 49% / 0.5)"
+                          : "none",
+                      }}
+                    />
+                  ))}
+                  <span className="text-[11px] text-muted-foreground ml-0.5 tabular-nums">
+                    {pubProgress.progress}/3
+                  </span>
+                </div>
+              ) : (
+                <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
+                  {t("publish.reward_sub")}
+                </p>
+              )}
             </div>
           </div>
         )}
