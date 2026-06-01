@@ -141,28 +141,27 @@ const Leaderboard = () => {
                   {myRank > 0 && <span className="font-semibold text-foreground/70"> · #{myRank}</span>}
                 </p>
               </div>
-              <div className="text-right shrink-0">
-                {hasNoMonthlyPoints ? (
-                  <p className="text-xs text-muted-foreground max-w-[120px] text-right">
-                    Completa il tuo primo scambio per entrare in classifica
-                  </p>
-                ) : (
-                  <>
-                    <div className="flex items-baseline justify-end gap-0.5">
-                      <span className="text-2xl font-black text-foreground tabular-nums">{myMonthlyPoints}</span>
-                      <span className="text-[10px] font-semibold text-primary/70 uppercase tracking-wide ml-0.5">pt</span>
-                    </div>
-                    <p className="text-[10px] text-muted-foreground">/ mese</p>
-                    {distanceFromPodium > 0 && (
-                      <p className="text-[10px] text-primary mt-0.5">−{distanceFromPodium} dal podio</p>
-                    )}
-                  </>
-                )}
-              </div>
+              {!hasNoMonthlyPoints && (
+                <div className="text-right shrink-0">
+                  <div className="flex items-baseline justify-end gap-0.5">
+                    <span className="text-2xl font-black text-foreground tabular-nums">{myMonthlyPoints}</span>
+                    <span className="text-[10px] font-semibold text-primary/70 uppercase tracking-wide ml-0.5">pt</span>
+                  </div>
+                  <p className="text-[10px] text-muted-foreground">/ mese</p>
+                  {distanceFromPodium > 0 && (
+                    <p className="text-[10px] text-primary mt-0.5">−{distanceFromPodium} dal podio</p>
+                  )}
+                </div>
+              )}
               <Button size="sm" variant="ghost" className="shrink-0 ml-1" onClick={() => navigate("/profile")}>
                 {t("leaderboard.edit_profile")}
               </Button>
             </div>
+            {hasNoMonthlyPoints && (
+              <p className="text-xs text-muted-foreground text-center mt-3 pt-3 border-t border-border/50">
+                Completa il tuo primo scambio per entrare in classifica
+              </p>
+            )}
           </div>
         )}
 

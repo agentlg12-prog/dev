@@ -56,12 +56,16 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { user_id, content, link, type } = await req.json();
-    if (!user_id || !content) {
+    const { user_id, content, link, type, notification_id } = await req.json();
+    if (!user_id || !content || !notification_id) {
       return new Response(JSON.stringify({ error: "missing fields" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    // Validate link is an internal app path only (no external phishing redirects).
+    const safeLink =
+      typeof link === "string" && link.startsWith("/") && !link.startsWith("//") ? link : "";
 
     const saRaw = Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON");
     if (!saRaw) {
@@ -75,6 +79,23 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
+
+    // Authenticate the request by verifying the notification row exists and
+    // matches the supplied user_id + content. This prevents arbitrary callers
+    // from spoofing push notifications: only notifications actually written
+    // to the database (by SECURITY DEFINER triggers / service role) can be
+    // dispatched. The `notifications` table cannot be INSERTed by anon or
+    // authenticated, so this acts as a proof-of-trigger check.
+    const { data: notif, error: notifErr } = await supabase
+      .from("notifications")
+      .select("id, user_id, content, link")
+      .eq("id", notification_id)
+      .maybeSingle();
+    if (notifErr || !notif || notif.user_id !== user_id || notif.content !== content) {
+      return new Response(JSON.stringify({ error: "invalid notification" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const { data: tokens, error } = await supabase
       .from("device_tokens")
@@ -103,7 +124,7 @@ Deno.serve(async (req) => {
             message: {
               token: t.token,
               notification: { title, body: content },
-              data: { link: link ?? "", type: type ?? "" },
+              data: { link: safeLink, type: type ?? "" },
               apns: { payload: { aps: { sound: "default" } } },
               android: { priority: "HIGH", notification: { sound: "default" } },
             },
