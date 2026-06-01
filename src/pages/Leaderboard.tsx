@@ -15,11 +15,40 @@ import { useNavigate } from "react-router-dom";
 import { useDefaultUrbanArea } from "@/hooks/useDefaultUrbanArea";
 import UrbanAreaSearchDialog from "@/components/UrbanAreaSearchDialog";
 
-const getRankIcon = (index: number) => {
-  if (index === 0) return <Crown className="w-6 h-6 text-primary" />;
-  if (index === 1) return <Medal className="w-5 h-5 text-muted-foreground" />;
-  if (index === 2) return <Medal className="w-5 h-5 text-accent-foreground" />;
+const getRankMedal = (index: number) => {
+  const base =
+    "inline-flex h-7 w-7 items-center justify-center rounded-full ring-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]";
+  if (index === 0)
+    return (
+      <span className={`${base} bg-gradient-to-b from-primary to-amber-600 ring-amber-700/40`}>
+        <Crown className="w-4 h-4 text-primary-foreground" />
+      </span>
+    );
+  if (index === 1)
+    return (
+      <span className={`${base} bg-gradient-to-b from-slate-200 to-slate-400 ring-slate-400/60`}>
+        <Medal className="w-4 h-4 text-slate-700" />
+      </span>
+    );
+  if (index === 2)
+    return (
+      <span className={`${base} bg-gradient-to-b from-amber-500 to-amber-700 ring-amber-800/50`}>
+        <Medal className="w-4 h-4 text-white" />
+      </span>
+    );
   return null;
+};
+
+// Per-rank row accent for the top 3 (gold / silver / bronze)
+const getRankRowClass = (index: number, isMe: boolean) => {
+  if (isMe) return "border-primary bg-primary/5 ui-card";
+  if (index === 0)
+    return "border-primary/50 bg-gradient-to-r from-primary/10 to-transparent ui-card";
+  if (index === 1)
+    return "border-slate-300/70 dark:border-slate-500/40 bg-gradient-to-r from-slate-300/25 to-transparent ui-card";
+  if (index === 2)
+    return "border-amber-700/30 bg-gradient-to-r from-amber-500/10 to-transparent ui-card";
+  return "border-border hover:bg-secondary/50 hover:-translate-y-0.5 transition-transform";
 };
 
 const Leaderboard = () => {
@@ -174,12 +203,10 @@ const Leaderboard = () => {
               return (
                 <div
                   key={entry.user_id}
-                  className={`flex items-center gap-3 rounded-xl border p-3 transition-colors ${
-                    isMe ? "border-primary bg-primary/5" : "border-border hover:bg-secondary/50"
-                  }`}
+                  className={`flex items-center gap-3 rounded-xl border p-3 ${getRankRowClass(i, isMe)}`}
                 >
-                  <div className="w-8 text-center shrink-0">
-                    {i < 3 ? getRankIcon(i) : (
+                  <div className="w-8 flex items-center justify-center shrink-0">
+                    {i < 3 ? getRankMedal(i) : (
                       <span className="text-sm font-bold text-muted-foreground">{i + 1}</span>
                     )}
                   </div>

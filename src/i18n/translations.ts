@@ -103,6 +103,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     "how.step3.desc": "Sblocca oggetti con un Token e organizza il ritiro con il proprietario",
     // Footer
     "footer.copy": "© 2026 RE-TOKEN. Scopri tesori nella tua città!",
+    // 404
+    "notfound.title": "Tesoro non trovato",
+    "notfound.desc": "La pagina che cerchi non esiste o è stata spostata. Ma in giro ci sono ancora un sacco di oggetti da scoprire.",
+    "notfound.cta": "Torna alla home",
     // Categories
     "cat.all": "Tutti",
     "cat.arredamento": "Arredamento",
@@ -444,6 +448,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     "how.step3.title": "Claim",
     "how.step3.desc": "Swap a Token and confirm the handover via private chat within 3 days. Then arrange pickup at your pace!",
     "footer.copy": "© 2026 TOKEN. Give your items a new life.",
+    // 404
+    "notfound.title": "Treasure not found",
+    "notfound.desc": "The page you're looking for doesn't exist or has moved. But there are still plenty of treasures to discover.",
+    "notfound.cta": "Back to home",
     "cat.all": "All",
     "cat.arredamento": "Furniture",
     "cat.elettronica": "Electronics",
@@ -777,6 +785,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     "how.step3.title": "Beanspruchen",
     "how.step3.desc": "Tausche einen Token und bestätige die Übergabe per Chat innerhalb von 3 Tagen. Danach organisiert ihr die Abholung in Ruhe!",
     "footer.copy": "© 2026 TOKEN. Gib deinen Sachen ein neues Leben.",
+    // 404
+    "notfound.title": "Schatz nicht gefunden",
+    "notfound.desc": "Die gesuchte Seite existiert nicht oder wurde verschoben. Aber es gibt noch viele Schätze zu entdecken.",
+    "notfound.cta": "Zurück zur Startseite",
     "cat.all": "Alle",
     "cat.arredamento": "Möbel",
     "cat.elettronica": "Elektronik",
@@ -1110,6 +1122,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     "how.step3.title": "Reclama",
     "how.step3.desc": "Intercambia un Token y confirma la entrega por chat privado en 3 días. ¡Luego organizad la recogida sin prisa!",
     "footer.copy": "© 2026 TOKEN. Da nueva vida a tus objetos.",
+    // 404
+    "notfound.title": "Tesoro no encontrado",
+    "notfound.desc": "La página que buscas no existe o se ha movido. Pero todavía hay muchos tesoros por descubrir.",
+    "notfound.cta": "Volver al inicio",
     "cat.all": "Todos",
     "cat.arredamento": "Muebles",
     "cat.elettronica": "Electrónica",
@@ -1443,6 +1459,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     "how.step3.title": "Réclame",
     "how.step3.desc": "Échange un Token et confirme la cession par chat privé sous 3 jours. Ensuite, organisez le retrait à votre rythme !",
     "footer.copy": "© 2026 TOKEN. Donne une nouvelle vie à tes objets.",
+    // 404
+    "notfound.title": "Trésor introuvable",
+    "notfound.desc": "La page que tu cherches n'existe pas ou a été déplacée. Mais il reste plein de trésors à découvrir.",
+    "notfound.cta": "Retour à l'accueil",
     "cat.all": "Tous",
     "cat.arredamento": "Meubles",
     "cat.elettronica": "Électronique",

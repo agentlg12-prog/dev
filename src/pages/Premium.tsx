@@ -61,7 +61,7 @@ export default function Premium() {
         </div>
 
         {isPremium ? (
-          <div className="rounded-2xl border border-primary/40 bg-primary/5 p-6 text-center space-y-3">
+          <div className="ui-card rounded-2xl border border-primary/40 bg-primary/5 p-6 text-center space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium">
               <Sparkles className="w-4 h-4" />
               Premium attivo
@@ -100,32 +100,43 @@ export default function Premium() {
             returnUrl={`${window.location.origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}`}
           />
         ) : (
-          <div className="rounded-2xl border border-border p-6 space-y-5">
-            <div className="text-center">
-              <p className="text-4xl font-bold text-foreground">€4,99<span className="text-base font-normal text-muted-foreground">/mese</span></p>
+          <div className="ui-card rounded-2xl border border-border overflow-hidden">
+            {/* Gradient header — gold/token accent */}
+            <div className="relative bg-gradient-to-br from-primary/15 to-accent/40 px-6 pt-6 pb-5 text-center border-b border-border">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 mb-3 rounded-full bg-primary text-primary-foreground text-[11px] font-bold uppercase tracking-wide shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
+                <Crown className="w-3.5 h-3.5" />
+                Premium
+              </div>
+              <p className="text-4xl font-bold text-foreground">
+                €4,99<span className="text-base font-normal text-muted-foreground">/mese</span>
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">Disdici quando vuoi, nessun vincolo</p>
             </div>
-            <ul className="space-y-3">
-              <li className="flex items-start gap-3">
-                <Check className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                <span className="text-foreground">1 sblocco gratis al giorno: nessun Token da spendere</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Check className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                <span className="text-foreground">Badge Premium sul profilo</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Check className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                <span className="text-foreground">Cancella in qualsiasi momento</span>
-              </li>
-            </ul>
-            <Button
-              size="lg"
-              className="w-full rounded-xl gap-2"
-              onClick={() => setShowCheckout(true)}
-            >
-              <Sparkles className="w-4 h-4" />
-              Diventa Premium
-            </Button>
+
+            <div className="p-6 space-y-5">
+              <ul className="space-y-3">
+                {[
+                  "1 sblocco gratis al giorno: nessun Token da spendere",
+                  "Priorità in coda sugli oggetti già richiesti",
+                  "Badge Premium sul profilo",
+                ].map((benefit) => (
+                  <li key={benefit} className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
+                      <Check className="h-3.5 w-3.5" />
+                    </span>
+                    <span className="text-foreground text-sm">{benefit}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button
+                size="lg"
+                className="w-full rounded-xl gap-2"
+                onClick={() => setShowCheckout(true)}
+              >
+                <Sparkles className="w-4 h-4" />
+                Diventa Premium
+              </Button>
+            </div>
           </div>
         )}
       </main>
