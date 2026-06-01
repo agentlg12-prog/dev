@@ -55,25 +55,12 @@ async function handleCheckoutCompleted(session: any) {
     return;
   }
 
-  // Add tokens to user balance
-  const { data: existing } = await supabase
-    .from("user_tokens")
-    .select("balance")
-    .eq("user_id", userId)
-    .maybeSingle();
-
-  if (existing) {
-    const { error } = await supabase
-      .from("user_tokens")
-      .update({ balance: existing.balance + tokenAmount })
-      .eq("user_id", userId);
-    if (error) console.error("Error updating token balance:", error);
-  } else {
-    const { error } = await supabase
-      .from("user_tokens")
-      .insert({ user_id: userId, balance: tokenAmount });
-    if (error) console.error("Error inserting token balance:", error);
-  }
+  // Add tokens atomically (upsert with increment)
+  const { error: tokenError } = await supabase.rpc("add_user_tokens", {
+    p_user_id: userId,
+    p_amount: tokenAmount,
+  });
+  if (tokenError) console.error("Error adding tokens:", tokenError);
 
   // Send confirmation email
   const customerEmail = session.customer_details?.email || session.customer_email;

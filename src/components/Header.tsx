@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Plus, Search, Menu, X, LogOut, Coins, HelpCircle, UserCircle, Trophy, Clock, Package, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import NotificationBell from "@/components/NotificationBell";
@@ -18,7 +18,18 @@ const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const { t } = useI18n();
+
+  const isActive = (path: string) => location.pathname === path;
+  const navLink = (active: boolean) =>
+    `font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+      active ? "text-primary" : "text-muted-foreground hover:text-foreground"
+    }`;
+  const navLinkMobile = (active: boolean) =>
+    `font-medium flex items-center gap-2 py-2 transition-colors ${
+      active ? "text-primary" : "text-muted-foreground hover:text-foreground"
+    }`;
   const { data: myProfile } = useMyProfile() as { data: any };
   const { data: isAdmin } = useIsAdmin();
   const { activeClaims } = useMyClaims();
@@ -65,13 +76,19 @@ const Header = () => {
   };
 
   return (
-    <header className="border-b border-border">
+    <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/65 shadow-[0_1px_0_0_hsl(var(--border)),0_8px_24px_-16px_rgba(0,0,0,0.25)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex justify-between items-center">
         <div
-          className="flex items-center gap-2 cursor-pointer"
+          className="group flex items-center gap-2 cursor-pointer"
           onClick={() => navigate("/")}
         >
-          <img src={logoImg} alt="RE-TOKEN logo" width={32} height={32} className="w-8 h-8" />
+          <img
+            src={logoImg}
+            alt="RE-TOKEN logo"
+            width={32}
+            height={32}
+            className="w-8 h-8 transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-105"
+          />
           <h1 className="text-xl sm:text-2xl font-bold text-foreground whitespace-nowrap">
             RE-TOKEN<span className="text-primary">.</span>
           </h1>
@@ -82,15 +99,15 @@ const Header = () => {
             <Search className="w-4 h-4" />
             {t("nav.explore")}
           </button>
-          <Link to="/publish" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5 whitespace-nowrap">
+          <Link to="/publish" className={navLink(isActive("/publish"))}>
             <Plus className="w-4 h-4" />
             {t("nav.publish")}
           </Link>
-          <Link to="/tokens" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5 whitespace-nowrap">
+          <Link to="/tokens" className={navLink(isActive("/tokens"))}>
             <Coins className="w-4 h-4" />
             {t("nav.tokens")}
           </Link>
-          <Link to="/leaderboard" className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-1.5 whitespace-nowrap">
+          <Link to="/leaderboard" className={navLink(isActive("/leaderboard"))}>
             <Trophy className="w-4 h-4" />
             {t("nav.leaderboard")}
           </Link>
@@ -147,15 +164,15 @@ const Header = () => {
             <Search className="w-4 h-4" />
             {t("nav.explore")}
           </button>
-          <Link to="/publish" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
+          <Link to="/publish" onClick={() => setMenuOpen(false)} className={navLinkMobile(isActive("/publish"))}>
             <Plus className="w-4 h-4" />
             {t("nav.publish")}
           </Link>
-          <Link to="/tokens" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
+          <Link to="/tokens" onClick={() => setMenuOpen(false)} className={navLinkMobile(isActive("/tokens"))}>
             <Coins className="w-4 h-4" />
             {t("nav.tokens")}
           </Link>
-          <Link to="/leaderboard" onClick={() => setMenuOpen(false)} className="text-muted-foreground hover:text-foreground font-medium flex items-center gap-2 py-2">
+          <Link to="/leaderboard" onClick={() => setMenuOpen(false)} className={navLinkMobile(isActive("/leaderboard"))}>
             <Trophy className="w-4 h-4" />
             {t("nav.leaderboard")}
           </Link>

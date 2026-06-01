@@ -103,6 +103,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     "how.step3.desc": "Sblocca oggetti con un Token e organizza il ritiro con il proprietario",
     // Footer
     "footer.copy": "© 2026 RE-TOKEN. Scopri tesori nella tua città!",
+    // 404
+    "notfound.title": "Tesoro non trovato",
+    "notfound.desc": "La pagina che cerchi non esiste o è stata spostata. Ma in giro ci sono ancora un sacco di oggetti da scoprire.",
+    "notfound.cta": "Torna alla home",
     // Categories
     "cat.all": "Tutti",
     "cat.arredamento": "Arredamento",
@@ -178,7 +182,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "faq.q8": "Posso acquistare più Token in una volta?",
     "faq.a8": "Sì! Nello shop trovi pacchetti da 1, 5, 10 e 20 Token con sconti progressivi fino al 25%. Più ne acquisti, meno paghi a Token.",
     "faq.q9": "Come funziona la classifica?",
-    "faq.a9": "Classifica mensile, si azzera ogni 1° del mese.\n\nPunti:\n• +10 al proprietario per ogni ritiro completato\n• +15 a chi ritira l'oggetto\n• +10 a entrambi al primo scambio insieme\n• −10 al proprietario se non risponde entro 3 giorni\n\nLimiti anti-farming: max 3 eventi positivi/giorno, niente punti con la stessa persona entro 7 giorni.\n\nPremi: i top 3 di ogni Urban Area vincono 20/10/5 token. Una Urban Area entra in classifica con almeno 50 utenti attivi.",
+    "faq.a9": "Classifica mensile per Urban Area, si azzera ogni 1° del mese.\n\nPunti (solo a scambio completato):\n• base 10 al proprietario, 12 a chi ritira\n• il punteggio è pesato sulla qualità: la tua affidabilità (ritiri portati a termine) può aumentarlo o ridurlo\n• +25% al primo scambio con una nuova persona\n• scambi ripetuti con la stessa persona valgono progressivamente meno (anti-farming)\n• −10 al proprietario se non risponde entro 3 giorni\n\nLa tua Urban Area è determinata da dove scambi davvero, non da dove ti trovi. A parità di punti contano più controparti diverse e l'attività più recente (i nuovi competono alla pari).\n\nPremi: ogni mese ogni Urban Area distribuisce token ai migliori, ma sempre meno di quanti ne siano stati spesi per gli sblocchi (sistema anti-inflazione). I top 5 ricevono comunque un minimo garantito.",
     "checkout.buying": "Stai acquistando",
     "checkout.success_title": "Acquisto completato!",
     "checkout.success_desc": "I Token sono stati aggiunti al tuo saldo. Riceverai una conferma via email.",
@@ -444,6 +448,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     "how.step3.title": "Claim",
     "how.step3.desc": "Swap a Token and confirm the handover via private chat within 3 days. Then arrange pickup at your pace!",
     "footer.copy": "© 2026 TOKEN. Give your items a new life.",
+    // 404
+    "notfound.title": "Treasure not found",
+    "notfound.desc": "The page you're looking for doesn't exist or has moved. But there are still plenty of treasures to discover.",
+    "notfound.cta": "Back to home",
     "cat.all": "All",
     "cat.arredamento": "Furniture",
     "cat.elettronica": "Electronics",
@@ -516,7 +524,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     "faq.q8": "Can I buy multiple Tokens at once?",
     "faq.a8": "Yes! In the shop you'll find bundles of 1, 5, 10 and 20 Tokens with progressive discounts up to 25%. The more you buy, the less you pay per Token.",
     "faq.q9": "How does the leaderboard work?",
-    "faq.a9": "Monthly leaderboard, resets on the 1st of each month.\n\nPoints:\n• +10 to the owner per completed pickup\n• +15 to the person picking up the item\n• +10 to both on your first exchange together\n• −10 to the owner if they don't reply within 3 days\n\nAnti-farming: max 3 positive events/day, no points with the same person within 7 days.\n\nRewards: top 3 in each Urban Area win 20/10/5 tokens. An Urban Area joins the leaderboard once it has at least 50 active users.",
+    "faq.a9": "Monthly leaderboard per Urban Area, resets on the 1st of each month.\n\nPoints (only on a completed exchange):\n• base 10 to the owner, 12 to the person picking up\n• the score is quality-weighted: your reliability (pickups you complete) can raise or lower it\n• +25% on your first exchange with a new person\n• repeated exchanges with the same person are worth progressively less (anti-farming)\n• −10 to the owner if they don't reply within 3 days\n\nYour Urban Area is determined by where you actually trade, not by where you are. On ties, more distinct counterparts and more recent activity win (newcomers compete on equal footing).\n\nRewards: each month every Urban Area hands out tokens to the best players, but always fewer than were spent on unlocks (anti-inflation system). The top 5 still get a guaranteed minimum.",
     "checkout.buying": "You're buying",
     "checkout.success_title": "Purchase complete!",
     "checkout.success_desc": "Tokens have been added to your balance. You'll receive a confirmation email.",
@@ -777,6 +785,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     "how.step3.title": "Beanspruchen",
     "how.step3.desc": "Tausche einen Token und bestätige die Übergabe per Chat innerhalb von 3 Tagen. Danach organisiert ihr die Abholung in Ruhe!",
     "footer.copy": "© 2026 TOKEN. Gib deinen Sachen ein neues Leben.",
+    // 404
+    "notfound.title": "Schatz nicht gefunden",
+    "notfound.desc": "Die gesuchte Seite existiert nicht oder wurde verschoben. Aber es gibt noch viele Schätze zu entdecken.",
+    "notfound.cta": "Zurück zur Startseite",
     "cat.all": "Alle",
     "cat.arredamento": "Möbel",
     "cat.elettronica": "Elektronik",
@@ -1110,6 +1122,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     "how.step3.title": "Reclama",
     "how.step3.desc": "Intercambia un Token y confirma la entrega por chat privado en 3 días. ¡Luego organizad la recogida sin prisa!",
     "footer.copy": "© 2026 TOKEN. Da nueva vida a tus objetos.",
+    // 404
+    "notfound.title": "Tesoro no encontrado",
+    "notfound.desc": "La página que buscas no existe o se ha movido. Pero todavía hay muchos tesoros por descubrir.",
+    "notfound.cta": "Volver al inicio",
     "cat.all": "Todos",
     "cat.arredamento": "Muebles",
     "cat.elettronica": "Electrónica",
@@ -1443,6 +1459,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     "how.step3.title": "Réclame",
     "how.step3.desc": "Échange un Token et confirme la cession par chat privé sous 3 jours. Ensuite, organisez le retrait à votre rythme !",
     "footer.copy": "© 2026 TOKEN. Donne une nouvelle vie à tes objets.",
+    // 404
+    "notfound.title": "Trésor introuvable",
+    "notfound.desc": "La page que tu cherches n'existe pas ou a été déplacée. Mais il reste plein de trésors à découvrir.",
+    "notfound.cta": "Retour à l'accueil",
     "cat.all": "Tous",
     "cat.arredamento": "Meubles",
     "cat.elettronica": "Électronique",
