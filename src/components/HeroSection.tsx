@@ -5,13 +5,44 @@ import heroBg from "@/assets/hero-pixel-city.png";
 import { useI18n } from "@/i18n/I18nContext";
 import { useNavigate } from "react-router-dom";
 import { scrollToSection } from "@/lib/scrollToSection";
+import { useEffect, useRef, useState } from "react";
 
 const HeroSection = () => {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const sectionRef = useRef<HTMLElement>(null);
+  const [minHeight, setMinHeight] = useState<string>();
+
+  // Size the hero to exactly fill the viewport below everything above it
+  // (header + any safe-area inset), measured on the real device rather than a
+  // hardcoded header height. This keeps the scrolling city ending at the fold
+  // on every device/browser, regardless of header height or browser chrome.
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const compute = () => {
+      // Absolute Y of the hero's top = everything stacked above it. Stable
+      // regardless of scroll position, so the math holds at any scrollY.
+      const heroDocTop = el.getBoundingClientRect().top + window.scrollY;
+      setMinHeight(`${Math.max(0, Math.round(window.innerHeight - heroDocTop))}px`);
+    };
+    compute();
+    window.addEventListener("resize", compute);
+    window.addEventListener("orientationchange", compute);
+    // Web font swap can change the header height after first paint.
+    document.fonts?.ready?.then(compute).catch(() => {});
+    return () => {
+      window.removeEventListener("resize", compute);
+      window.removeEventListener("orientationchange", compute);
+    };
+  }, []);
 
   return (
-    <section className="relative overflow-hidden text-center px-4 py-8 flex flex-col items-center justify-center min-h-[calc(100svh-73px)] sm:min-h-[calc(100svh-81px)]">
+    <section
+      ref={sectionRef}
+      style={minHeight ? { minHeight } : undefined}
+      className="relative overflow-hidden text-center px-4 py-8 flex flex-col items-center justify-center min-h-[calc(100svh-73px)] sm:min-h-[calc(100svh-81px)]"
+    >
       {/* Scrolling pixel-art background */}
       <div
         aria-hidden
