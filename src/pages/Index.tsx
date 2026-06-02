@@ -229,7 +229,7 @@ const Index = () => {
             />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {filteredItems.map((item) => (
+              {filteredItems.map((item, idx) => (
                 <ItemCard
                   key={item.id}
                   id={item.id}
@@ -238,6 +238,7 @@ const Index = () => {
                   imageUrl={item.image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop"}
                   userId={(item as any).user_id}
                   createdAt={(item as any).created_at}
+                  index={idx}
                 />
               ))}
             </div>
