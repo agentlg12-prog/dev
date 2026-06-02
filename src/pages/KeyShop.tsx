@@ -136,7 +136,7 @@ const KeyShop = () => {
                 }`}
               >
                 {pkg.discount > 0 && (
-                  <div className="absolute top-2 right-2 bg-primary text-primary-foreground text-xs font-bold px-2 py-0.5 rounded-full">
+                  <div className={`absolute right-2 bg-primary text-primary-foreground text-xs font-bold px-2 py-0.5 rounded-full ${isBest ? "top-8" : "top-2"}`}>
                     -{pkg.discount}%
                   </div>
                 )}
@@ -165,14 +165,8 @@ const KeyShop = () => {
                     </span>
                   </div>
                   <CardTitle className="text-center text-xl lg:text-2xl font-bold">{pkg.amount}</CardTitle>
-                  <p className="text-center text-xs text-muted-foreground">{t("shop.tokens")}</p>
                 </CardHeader>
                 <CardContent className="text-center pb-3 space-y-1.5">
-                  {pkg.discount > 0 && (
-                    <p className="text-xs text-muted-foreground line-through">
-                      {formatPrice(originalPrice, symbol)}
-                    </p>
-                  )}
                   <p className="text-base lg:text-lg font-bold text-foreground">
                     {formatPrice(price, symbol)}
                   </p>
