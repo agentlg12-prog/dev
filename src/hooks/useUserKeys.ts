@@ -11,7 +11,7 @@ export function useUserKeys() {
     queryFn: async () => {
       if (!user) return 0;
       const { data, error } = await supabase
-        .from("user_keys")
+        .from("user_tokens")
         .select("balance")
         .eq("user_id", user.id)
         .maybeSingle();
