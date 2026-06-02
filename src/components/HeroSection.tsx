@@ -78,7 +78,6 @@ const HeroSection = () => {
           {t("hero.cta1")}
         </Button>
         <Button variant="hero-outline" size="lg" className="w-full sm:w-auto justify-center rounded-lg px-8 py-3.5 gap-2 bg-background/80 backdrop-blur-sm shadow-lg" onClick={() => navigate("/publish")}>
-          <Trophy className="w-4 h-4 shrink-0" />
           {t("hero.cta2")}
         </Button>
         <Button variant="ghost" size="sm" className="rounded-lg px-3 py-1.5 h-8 text-xs gap-1.5 bg-background/70 backdrop-blur-sm shadow-md self-center" onClick={() => navigate("/leaderboard")}>
