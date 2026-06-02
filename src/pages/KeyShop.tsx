@@ -131,20 +131,21 @@ const KeyShop = () => {
             return (
               <Card
                 key={pkg.amount}
-                className={`relative overflow-hidden transition-all hover:shadow-lg ${
+                className={`relative overflow-hidden transition-all hover:shadow-lg flex flex-col ${
                   isBest ? "border-primary ring-2 ring-primary/20" : "border-border"
                 }`}
               >
+                {/* Banner — always rendered so all cards share the same top offset */}
+                <div className={`text-xs font-bold text-center py-1 ${isBest ? "bg-primary text-primary-foreground" : "invisible"}`}>
+                  {t("shop.best_value")}
+                </div>
+
                 {pkg.discount > 0 && (
-                  <div className={`absolute right-2 bg-primary text-primary-foreground text-xs font-bold px-2 py-0.5 rounded-full ${isBest ? "top-8" : "top-2"}`}>
+                  <div className="absolute top-8 right-2 bg-primary text-primary-foreground text-xs font-bold px-2 py-0.5 rounded-full">
                     -{pkg.discount}%
                   </div>
                 )}
-                {isBest && (
-                  <div className="bg-primary text-primary-foreground text-xs font-bold text-center py-1">
-                    {t("shop.best_value")}
-                  </div>
-                )}
+
                 <CardHeader className="pb-1 pt-3 lg:pt-2">
                   <div className="flex justify-center mb-1">
                     <span className="relative inline-flex w-10 h-10 lg:w-9 lg:h-9 items-center justify-center">
@@ -166,7 +167,8 @@ const KeyShop = () => {
                   </div>
                   <CardTitle className="text-center text-xl lg:text-2xl font-bold">{pkg.amount}</CardTitle>
                 </CardHeader>
-                <CardContent className="text-center pb-3 space-y-1.5">
+
+                <CardContent className="text-center pb-3 space-y-1.5 flex flex-col flex-1 justify-end">
                   <p className="text-base lg:text-lg font-bold text-foreground">
                     {formatPrice(price, symbol)}
                   </p>
