@@ -102,7 +102,7 @@ export const useItemClaim = (itemId: string) => {
         throw new Error("premium_daily_limit_reached");
       }
       if (!isPremium && balance < 1) {
-        toast({ title: "Chiavi insufficienti", description: "Acquista Chiavi per sbloccare questo oggetto.", variant: "destructive" });
+        toast({ title: "chiavi insufficienti", description: "Acquista chiavi per sbloccare questo oggetto.", variant: "destructive" });
         navigate("/keys");
         throw new Error("redirect");
       }
@@ -201,7 +201,7 @@ export const useItemClaim = (itemId: string) => {
       queryClient.invalidateQueries({ queryKey: ["user-claim", itemId, user?.id] });
       queryClient.invalidateQueries({ queryKey: ["user-keys"] });
       queryClient.invalidateQueries({ queryKey: ["item", itemId] });
-      toast({ title: "Claim annullato", description: "La Chiave è stata rimborsata e l'oggetto è tornato disponibile." });
+      toast({ title: "Claim annullato", description: "La chiave è stata rimborsata e l'oggetto è tornato disponibile." });
     },
     onError: (error: any) => {
       toast({ title: "Errore", description: error.message, variant: "destructive" });
