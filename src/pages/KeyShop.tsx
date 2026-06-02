@@ -147,7 +147,22 @@ const KeyShop = () => {
                 )}
                 <CardHeader className="pb-1 pt-3 lg:pt-2">
                   <div className="flex justify-center mb-1">
-                    <img src={logoImg} alt="Key" className="w-10 h-10 lg:w-9 lg:h-9 opacity-80" />
+                    <span className="relative inline-flex w-10 h-10 lg:w-9 lg:h-9 items-center justify-center">
+                      <span
+                        aria-hidden
+                        className="absolute inset-0 rounded-full bg-primary/60 animate-key-radar"
+                      />
+                      <span
+                        aria-hidden
+                        className="absolute inset-0 rounded-full bg-primary/60 animate-key-radar"
+                        style={{ animationDelay: "1.32s" }}
+                      />
+                      <img
+                        src={logoImg}
+                        alt="Key"
+                        className="relative w-full h-full opacity-80"
+                      />
+                    </span>
                   </div>
                   <CardTitle className="text-center text-xl lg:text-2xl font-bold">{pkg.amount}</CardTitle>
                   <p className="text-center text-xs text-muted-foreground">{t("shop.tokens")}</p>
