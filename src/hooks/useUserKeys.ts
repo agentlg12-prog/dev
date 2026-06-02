@@ -24,7 +24,7 @@ export function useUserKeys() {
   const purchaseKeys = useMutation({
     mutationFn: async (amount: number) => {
       if (!user) throw new Error("Not authenticated");
-      const { error } = await supabase.rpc("add_user_keys", {
+      const { error } = await supabase.rpc("add_user_tokens", {
         p_user_id: user.id,
         p_amount: amount,
       });
