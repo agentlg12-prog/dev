@@ -25,7 +25,6 @@ export default defineConfig(({ mode }) => ({
       jpeg: { quality: 65 },
       webp: { quality: 65 },
       avif: { quality: 50 },
-      svgo: true,
     }),
     VitePWA({
       registerType: "autoUpdate",
