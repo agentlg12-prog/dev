@@ -14,17 +14,19 @@ const HeroSection = () => {
   const [minHeight, setMinHeight] = useState<string>();
 
   // Size the hero to exactly fill the viewport below everything above it
-  // (header + any safe-area inset), measured on the real device rather than a
-  // hardcoded header height. This keeps the scrolling city ending at the fold
-  // on every device/browser, regardless of header height or browser chrome.
+  // (header + any safe-area inset). We subtract the *measured* top offset from
+  // 100svh (the small viewport = URL-bar-visible height). svh is stable: it does
+  // NOT grow when mobile Chrome retracts the address bar, so the city never
+  // overshoots the fold. window.innerHeight would do exactly that, which is why
+  // the previous approach cut off the bottom of the city on some Android phones.
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
     const compute = () => {
-      // Absolute Y of the hero's top = everything stacked above it. Stable
-      // regardless of scroll position, so the math holds at any scrollY.
+      // Absolute Y of the hero's top = everything stacked above it (header +
+      // safe-area). Independent of scroll position and of the address-bar state.
       const heroDocTop = el.getBoundingClientRect().top + window.scrollY;
-      setMinHeight(`${Math.max(0, Math.round(window.innerHeight - heroDocTop))}px`);
+      setMinHeight(`calc(100svh - ${Math.max(0, Math.round(heroDocTop))}px)`);
     };
     compute();
     window.addEventListener("resize", compute);
