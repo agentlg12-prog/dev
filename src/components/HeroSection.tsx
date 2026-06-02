@@ -11,7 +11,7 @@ const HeroSection = () => {
   const navigate = useNavigate();
 
   return (
-    <section className="relative overflow-hidden sm:py-20 text-center px-4 py-[32px]">
+    <section className="relative overflow-hidden text-center px-4 py-8 flex flex-col items-center justify-center min-h-[calc(100svh-73px)] sm:min-h-[calc(100svh-81px)]">
       {/* Scrolling pixel-art background */}
       <div
         aria-hidden
@@ -41,7 +41,7 @@ const HeroSection = () => {
       </p>
 
       <div className="relative flex flex-col sm:flex-row gap-4 justify-center">
-        <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5 shadow-lg backdrop-blur-sm bg-primary/85 hover:bg-primary/95" onClick={() => scrollToSection("key-banner", { offset: 20 })}>
+        <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5 shadow-lg backdrop-blur-sm bg-primary/85 hover:bg-primary/95" onClick={() => scrollToSection("items", { offset: 20 })}>
           {t("hero.cta1")}
         </Button>
         <Button variant="hero-outline" size="lg" className="rounded-lg px-8 py-3.5 gap-2 bg-background/80 backdrop-blur-sm shadow-lg" onClick={() => navigate("/publish")}>

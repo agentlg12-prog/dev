@@ -38,11 +38,11 @@ const Header = () => {
   const handleExplore = () => {
     setMenuOpen(false);
     if (window.location.pathname !== "/") {
-      navigate("/", { state: { scrollToSection: "key-banner" } });
+      navigate("/", { state: { scrollToSection: "items" } });
     } else {
       // Defer until the (mobile) menu has collapsed and the layout reflowed,
       // otherwise the open menu's height throws off the scroll target.
-      requestAnimationFrame(() => scrollToSection("key-banner", { offset: 20 }));
+      requestAnimationFrame(() => scrollToSection("items", { offset: 20 }));
     }
   };
 

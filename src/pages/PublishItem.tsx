@@ -19,6 +19,12 @@ import keyIcon from "@/assets/logo.svg";
 const CATEGORIES = ["arredamento", "elettronica", "vestiti", "libri", "sport", "cucina", "altro"] as const;
 
 const DRAFT_KEY_PREFIX = "publish-draft:";
+// Shared key for a brand-new item draft: not scoped to a user id, so an
+// anonymous draft survives the login round-trip when finalizing a publish.
+const NEW_DRAFT_KEY = `${DRAFT_KEY_PREFIX}new`;
+// Set when an anonymous user hits "Publish" and is sent to login; on returning
+// authenticated we show the "you can now proceed" confirmation.
+const AWAIT_LOGIN_KEY = "publish-await-login";
 const MAX_DRAFT_IMAGE_BYTES = 4.5 * 1024 * 1024; // ~4.5MB per draft slot in localStorage
 const DRAFT_IMAGE_MAX_DIM = 1280; // downscale long edge before persisting
 const DRAFT_IMAGE_QUALITY = 0.72;
@@ -81,13 +87,30 @@ const PublishItem = () => {
   const [loadingItem, setLoadingItem] = useState(false);
   const [draftRestored, setDraftRestored] = useState(false);
 
-  const draftKey = user ? `${DRAFT_KEY_PREFIX}${user.id}:${editId || "new"}` : null;
+  // Edits are per-user and require auth; new items use a shared key so the draft
+  // persists from the anonymous form through login to finalization.
+  const draftKey = editId
+    ? (user ? `${DRAFT_KEY_PREFIX}${user.id}:${editId}` : null)
+    : NEW_DRAFT_KEY;
 
+  // Only editing requires authentication up front. A brand-new item can be
+  // drafted anonymously; auth is requested later, at finalization (handleSubmit).
   useEffect(() => {
-    if (!loading && !user) {
+    if (!loading && !user && editId) {
       navigate("/login", { state: { from: location.pathname + location.search, reason: "publish" } });
     }
-  }, [user, loading, navigate, location]);
+  }, [user, loading, editId, navigate, location]);
+
+  // Returning from login during a publish flow: confirm and let the user proceed.
+  useEffect(() => {
+    if (!user || editId) return;
+    try {
+      if (localStorage.getItem(AWAIT_LOGIN_KEY)) {
+        localStorage.removeItem(AWAIT_LOGIN_KEY);
+        toast.success(t("publish.login_done"));
+      }
+    } catch {}
+  }, [user, editId, t]);
 
   // Load item data when editing
   useEffect(() => {
@@ -127,9 +150,10 @@ const PublishItem = () => {
       });
   }, [editId, user]);
 
-  // Restore draft from localStorage on mount (only for new items, not edits)
+  // Restore draft from localStorage on mount (only for new items, not edits).
+  // Works for anonymous users too, so a draft filled before login is preserved.
   useEffect(() => {
-    if (!user || draftRestored || editId) {
+    if (draftRestored || editId) {
       if (editId) setDraftRestored(true);
       return;
     }
@@ -171,7 +195,7 @@ const PublishItem = () => {
       console.warn("Failed to restore draft", e);
       setDraftRestored(true);
     }
-  }, [user, editId, draftKey, draftRestored]);
+  }, [editId, draftKey, draftRestored]);
 
   // Persist draft to localStorage as the user fills the form (debounced)
   useEffect(() => {
@@ -221,7 +245,9 @@ const PublishItem = () => {
 
   const { data: pubProgress } = usePublisherProgress();
 
-  if (!user || loadingItem) {
+  // New items render even when logged out (auth is required only at submit);
+  // edit mode requires a user (the redirect effect above handles that case).
+  if (loading || loadingItem || (editId && !user)) {
     return null;
   }
 
@@ -281,6 +307,42 @@ const PublishItem = () => {
     }
     if (!coords || !addressSelected) {
       toast.error("Seleziona una posizione dai suggerimenti o usa il rilevamento automatico");
+      return;
+    }
+
+    // Auth is required only at this final step. The form was validated above,
+    // so an anonymous user just needs to sign in, then return and confirm.
+    if (!user) {
+      // Force-save the draft now (don't wait for the debounced persist) so the
+      // filled form is fully preserved across the login round-trip.
+      try {
+        const images: { name: string; dataUrl: string }[] = [];
+        let total = 0;
+        for (const f of imageFiles) {
+          try {
+            const dataUrl = await fileToCompactDataUrl(f);
+            if (total + dataUrl.length > MAX_DRAFT_IMAGE_BYTES) continue;
+            total += dataUrl.length;
+            images.push({ name: f.name, dataUrl });
+          } catch {
+            // skip unreadable file
+          }
+        }
+        localStorage.setItem(
+          NEW_DRAFT_KEY,
+          JSON.stringify({ title, description, category, address, coords, addressSelected, images })
+        );
+      } catch {
+        // localStorage quota exceeded — persist text only so at least the fields survive
+        try {
+          localStorage.setItem(
+            NEW_DRAFT_KEY,
+            JSON.stringify({ title, description, category, address, coords, addressSelected, images: [] })
+          );
+        } catch {}
+      }
+      try { localStorage.setItem(AWAIT_LOGIN_KEY, "1"); } catch {}
+      navigate("/login", { state: { from: "/publish", reason: "publish" } });
       return;
     }
 
