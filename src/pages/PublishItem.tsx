@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Camera, ImagePlus, Loader2, Trophy, MapPin, LocateFixed } from "lucide-react";
+import { Camera, ImagePlus, Loader2, MapPin, LocateFixed } from "lucide-react";
 import { toast } from "sonner";
 import { openAppeal } from "@/lib/appeal";
 import Header from "@/components/Header";
@@ -508,9 +508,6 @@ const PublishItem = () => {
       <Header />
       <main className="max-w-lg mx-auto px-4 py-8">
         <div className="text-center mb-6">
-          <div className="inline-flex w-12 h-12 rounded-2xl bg-accent items-center justify-center mb-3 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.5)]">
-            <Trophy className="w-6 h-6 text-primary" />
-          </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground leading-tight">
             {editId ? t("publish.edit_title") : t("publish.title")}
           </h1>
@@ -552,11 +549,7 @@ const PublishItem = () => {
                     {pubProgress.progress}/3
                   </span>
                 </div>
-              ) : (
-                <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
-                  {t("publish.reward_sub")}
-                </p>
-              )}
+              ) : null}
             </div>
           </div>
         )}
