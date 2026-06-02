@@ -457,13 +457,7 @@ const PublishItem = () => {
         {/* Publisher reward milestone */}
         {!editId && (
           <div className="ui-card rounded-xl border border-primary/20 px-4 py-3 flex items-center gap-3 mb-5">
-            <div
-              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 relative"
-              style={{
-                background: "radial-gradient(circle at 35% 30%, hsl(43 90% 68%), hsl(43 74% 38%))",
-                boxShadow: "inset 0 1px 0 hsl(43 74% 75% / 0.35), 0 2px 6px hsl(43 74% 25% / 0.4)",
-              }}
-            >
+            <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 relative">
               <span aria-hidden className="absolute inset-0 rounded-full bg-primary/60 animate-key-radar" />
               <span
                 aria-hidden
