@@ -25,19 +25,6 @@ export default defineConfig(({ mode }) => ({
       jpeg: { quality: 65 },
       webp: { quality: 65 },
       avif: { quality: 50 },
-      svg: {
-        multipass: true,
-        plugins: [
-          {
-            name: 'preset-default',
-            params: {
-              overrides: {
-                removeViewBox: false,
-              },
-            },
-          },
-        ],
-      },
     }),
     VitePWA({
       registerType: "autoUpdate",
