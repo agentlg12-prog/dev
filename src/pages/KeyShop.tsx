@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { ShoppingCart, Check, Crown, Sparkles } from "lucide-react";
+import { Check, Crown, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
@@ -98,9 +98,11 @@ const KeyShop = () => {
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-foreground text-sm sm:text-base flex items-center gap-1.5 flex-wrap">
                   <span className="truncate">{isPremium ? t("premium.active") : t("premium.unlimited")}</span>
-                  <span className="px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[9px] font-bold uppercase tracking-wide shrink-0">
-                    {t("premium.badge")}
-                  </span>
+                  {!isPremium && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[9px] font-bold uppercase tracking-wide shrink-0">
+                      {t("premium.badge")}
+                    </span>
+                  )}
                 </p>
                 {isPremium && (
                   <p className="text-[11px] sm:text-sm text-muted-foreground line-clamp-2 sm:truncate">
@@ -131,20 +133,15 @@ const KeyShop = () => {
             return (
               <Card
                 key={pkg.amount}
-                className={`relative overflow-hidden transition-all hover:shadow-lg flex flex-col ${
+                className={`overflow-hidden transition-all hover:shadow-lg flex flex-col cursor-pointer ${
                   isBest ? "border-primary ring-2 ring-primary/20" : "border-border"
                 }`}
+                onClick={() => handlePurchase(pkg.amount)}
               >
                 {/* Banner — always rendered so all cards share the same top offset */}
                 <div className={`text-xs font-bold text-center py-1 ${isBest ? "bg-primary text-primary-foreground" : "invisible"}`}>
                   {t("shop.best_value")}
                 </div>
-
-                {pkg.discount > 0 && (
-                  <div className="absolute top-8 right-2 bg-primary text-primary-foreground text-xs font-bold px-2 py-0.5 rounded-full">
-                    -{pkg.discount}%
-                  </div>
-                )}
 
                 <CardHeader className="pb-1 pt-3 lg:pt-2">
                   <div className="flex justify-center mb-1">
@@ -166,20 +163,17 @@ const KeyShop = () => {
                     </span>
                   </div>
                   <CardTitle className="text-center text-xl lg:text-2xl font-bold">{pkg.amount}</CardTitle>
+                  {pkg.discount > 0 && (
+                    <span className="mx-auto mt-0.5 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold">
+                      -{pkg.discount}%
+                    </span>
+                  )}
                 </CardHeader>
 
-                <CardContent className="text-center pb-3 space-y-1.5 flex flex-col flex-1 justify-end">
+                <CardContent className="text-center pb-4 flex flex-col flex-1 justify-end">
                   <p className="text-base lg:text-lg font-bold text-foreground">
                     {formatPrice(price, symbol)}
                   </p>
-                  <Button
-                    size="sm"
-                    className="w-full mt-1.5 rounded-lg text-xs h-8"
-                    onClick={() => handlePurchase(pkg.amount)}
-                  >
-                    <ShoppingCart className="w-3.5 h-3.5 mr-1" />
-                    {t("shop.buy")}
-                  </Button>
                 </CardContent>
               </Card>
             );
