@@ -96,13 +96,8 @@ const KeyShop = () => {
                 <Crown className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="font-bold text-foreground text-sm sm:text-base flex items-center gap-1.5 flex-wrap">
-                  <span className="truncate">{isPremium ? t("premium.active") : t("premium.unlimited")}</span>
-                  {!isPremium && (
-                    <span className="px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[9px] font-bold uppercase tracking-wide shrink-0">
-                      {t("premium.badge")}
-                    </span>
-                  )}
+                <p className="font-bold text-foreground text-sm sm:text-base truncate">
+                  {isPremium ? t("premium.active") : t("premium.unlimited")}
                 </p>
                 {isPremium && (
                   <p className="text-[11px] sm:text-sm text-muted-foreground line-clamp-2 sm:truncate">
@@ -114,6 +109,11 @@ const KeyShop = () => {
                 )}
               </div>
             </div>
+            {!isPremium && (
+              <span className="px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[9px] font-bold uppercase tracking-wide shrink-0">
+                {t("premium.badge")}
+              </span>
+            )}
             {isPremium && (
               <Button size="sm" className="rounded-lg gap-1 shrink-0 px-2.5 sm:px-3 text-xs">
                 <Sparkles className="w-3.5 h-3.5" />
