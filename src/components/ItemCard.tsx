@@ -31,7 +31,7 @@ const ItemCard = ({ id, title, distance, imageUrl, userId, createdAt, index }: I
   const { t } = useI18n();
 
   const isOwner = user && userId && user.id === userId;
-  const showRadar = typeof index === "number" && (index + 1) % 3 === 0 && !isOwner;
+  const showRadar = !isOwner;
 
   const isRecent = !!createdAt && Date.now() - new Date(createdAt).getTime() <= WEEK_MS;
   const [showNewBadge] = useState(() => {
