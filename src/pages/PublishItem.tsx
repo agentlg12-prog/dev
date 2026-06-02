@@ -458,13 +458,19 @@ const PublishItem = () => {
         {!editId && (
           <div className="ui-card rounded-xl border border-primary/20 px-4 py-3 flex items-center gap-3 mb-5">
             <div
-              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 relative"
               style={{
                 background: "radial-gradient(circle at 35% 30%, hsl(43 90% 68%), hsl(43 74% 38%))",
                 boxShadow: "inset 0 1px 0 hsl(43 74% 75% / 0.35), 0 2px 6px hsl(43 74% 25% / 0.4)",
               }}
             >
-              <img src={keyIcon} alt="" className="w-5 h-5" style={{ imageRendering: "pixelated" }} />
+              <span aria-hidden className="absolute inset-0 rounded-full bg-primary/60 animate-key-radar" />
+              <span
+                aria-hidden
+                className="absolute inset-0 rounded-full bg-primary/60 animate-key-radar"
+                style={{ animationDelay: "1.32s" }}
+              />
+              <img src={keyIcon} alt="" className="w-5 h-5 relative" style={{ imageRendering: "pixelated" }} />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[13px] font-semibold text-foreground leading-snug">
