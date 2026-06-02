@@ -89,7 +89,7 @@ const Header = () => {
             alt="RE-KEY logo"
             width={32}
             height={32}
-            className="w-8 h-8 animate-logo-wiggle group-hover:[animation-play-state:paused] transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-105"
+            className="w-8 h-8 transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-105"
           />
           <h1 className="text-xl sm:text-2xl font-bold text-foreground whitespace-nowrap">
             RE-KEY<span className="text-primary">.</span>
