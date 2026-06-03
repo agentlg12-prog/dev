@@ -1,5 +1,0 @@
-# Cloudflare Pages — SPA fallback.
-# React Router usa BrowserRouter: ogni deep-link (es. /leaderboard, /login,
-# /item/:id) deve servire index.html con status 200, altrimenti il refresh
-# diretto su quelle rotte restituisce 404.
-/*    /index.html   200
