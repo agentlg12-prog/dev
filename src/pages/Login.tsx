@@ -134,7 +134,7 @@ const Login = () => {
       <div className="w-full max-w-sm text-center">
         <Link to="/" className="inline-block mb-2">
           <h1 className="text-3xl font-bold text-foreground">
-            RE-TOKEN<span className="text-primary">.</span>
+            RE-KEY<span className="text-primary">.</span>
           </h1>
         </Link>
         <p className="text-muted-foreground mb-8">

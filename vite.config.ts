@@ -25,15 +25,14 @@ export default defineConfig(({ mode }) => ({
       jpeg: { quality: 65 },
       webp: { quality: 65 },
       avif: { quality: 50 },
-      svgo: true,
     }),
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "icons/icon-192.svg", "icons/icon-512.svg"],
       manifest: {
-        name: "RE-TOKEN — Zero Waste Marketplace",
-        short_name: "RE-TOKEN",
-        description: "Scambia oggetti inutilizzati con token. Zero waste, massimo valore.",
+        name: "RE-KEY — Zero Waste Marketplace",
+        short_name: "RE-KEY",
+        description: "Scambia oggetti inutilizzati con chiavi. Zero waste, massimo valore.",
         theme_color: "#0F172A",
         background_color: "#0F172A",
         display: "standalone",
@@ -59,10 +58,10 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ["**/*.{js,css,html,ico,svg,woff2}"],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/re-token\.app\/.*/i,
+            urlPattern: /^https:\/\/re-key\.app\/.*/i,
             handler: "NetworkFirst",
             options: {
-              cacheName: "re-token-cache",
+              cacheName: "re-key-cache",
               expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 },
             },
           },

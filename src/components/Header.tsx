@@ -12,7 +12,7 @@ import { useMyClaims } from "@/hooks/useMyClaims";
 import { toast } from "sonner";
 import { scrollToSection } from "@/lib/scrollToSection";
 import UserAvatar from "@/components/UserAvatar";
-import logoImg from "@/assets/logo.png";
+import logoImg from "@/assets/logo.svg";
 
 const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -38,11 +38,11 @@ const Header = () => {
   const handleExplore = () => {
     setMenuOpen(false);
     if (window.location.pathname !== "/") {
-      navigate("/", { state: { scrollToSection: "token-banner" } });
+      navigate("/", { state: { scrollToSection: "items" } });
     } else {
       // Defer until the (mobile) menu has collapsed and the layout reflowed,
       // otherwise the open menu's height throws off the scroll target.
-      requestAnimationFrame(() => scrollToSection("token-banner", { offset: 20 }));
+      requestAnimationFrame(() => scrollToSection("items", { offset: 20 }));
     }
   };
 
@@ -86,13 +86,13 @@ const Header = () => {
         >
           <img
             src={logoImg}
-            alt="RE-TOKEN logo"
+            alt="RE-KEY logo"
             width={32}
             height={32}
             className="w-8 h-8 transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-105"
           />
           <h1 className="text-xl sm:text-2xl font-bold text-foreground whitespace-nowrap">
-            RE-TOKEN<span className="text-primary">.</span>
+            RE-KEY<span className="text-primary">.</span>
           </h1>
         </div>
 
@@ -105,7 +105,7 @@ const Header = () => {
             <Plus className="w-4 h-4" />
             {t("nav.publish")}
           </Link>
-          <Link to="/tokens" className={navLink(isActive("/tokens"))}>
+          <Link to="/keys" className={navLink(isActive("/keys"))}>
             <Coins className="w-4 h-4" />
             {t("nav.tokens")}
           </Link>
@@ -170,7 +170,7 @@ const Header = () => {
             <Plus className="w-4 h-4" />
             {t("nav.publish")}
           </Link>
-          <Link to="/tokens" onClick={() => setMenuOpen(false)} className={navLinkMobile(isActive("/tokens"))}>
+          <Link to="/keys" onClick={() => setMenuOpen(false)} className={navLinkMobile(isActive("/keys"))}>
             <Coins className="w-4 h-4" />
             {t("nav.tokens")}
           </Link>

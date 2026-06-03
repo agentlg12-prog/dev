@@ -48,28 +48,30 @@ async function handleCheckoutCompleted(session: any) {
   console.log("Checkout completed:", session.id);
 
   const userId = session.metadata?.userId;
-  const tokenAmount = parseInt(session.metadata?.tokenAmount || "0", 10);
+  // Read the original "tokenAmount" metadata key for back-compat with sessions
+  // created before the rebrand (Stripe sessions in flight still carry it).
+  const keyAmount = parseInt(session.metadata?.tokenAmount || "0", 10);
 
-  if (!userId || !tokenAmount) {
+  if (!userId || !keyAmount) {
     console.error("Missing userId or tokenAmount in metadata", session.metadata);
     return;
   }
 
-  // Add tokens atomically (upsert with increment)
-  const { error: tokenError } = await supabase.rpc("add_user_tokens", {
+  // Credit the user's key balance atomically (upsert with increment).
+  const { error: rpcError } = await supabase.rpc("add_user_keys", {
     p_user_id: userId,
-    p_amount: tokenAmount,
+    p_amount: keyAmount,
   });
-  if (tokenError) console.error("Error adding tokens:", tokenError);
+  if (rpcError) console.error("Error adding keys:", rpcError);
 
   // Send confirmation email
   const customerEmail = session.customer_details?.email || session.customer_email;
   if (customerEmail) {
-    console.log(`Purchase confirmation: ${tokenAmount} tokens for ${customerEmail}`);
+    console.log(`Purchase confirmation: ${keyAmount} keys for ${customerEmail}`);
     // Email notification will be added when email domain is configured
   }
 
-  console.log(`Added ${tokenAmount} tokens to user ${userId}`);
+  console.log(`Added ${keyAmount} keys to user ${userId}`);
 }
 
 async function handleSubscriptionUpsert(subscription: any, env: StripeEnv) {

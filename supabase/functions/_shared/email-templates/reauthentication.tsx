@@ -10,7 +10,7 @@ interface Props { token: string; lang?: EmailLang | string }
 export const ReauthenticationEmail = ({ token, lang }: Props) => {
   const L = normalizeLang(lang)
   return (
-    <EmailLayout preview={tr(T.reauthentication.heading, L)} lang={L} footerNote="© RE-TOKEN">
+    <EmailLayout preview={tr(T.reauthentication.heading, L)} lang={L} footerNote="© RE-KEY">
       <Heading style={s.h1}>{tr(T.reauthentication.heading, L)}</Heading>
       <Text style={s.text}>{tr(T.reauthentication.body, L)}</Text>
       <Text style={s.code}>{token}</Text>

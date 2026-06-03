@@ -4,7 +4,7 @@ import { ArrowLeft, Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Header from "@/components/Header";
 import { useI18n } from "@/i18n/I18nContext";
-import logoImg from "@/assets/logo.png";
+import logoImg from "@/assets/logo.svg";
 import heroBg from "@/assets/hero-pixel-city.png";
 
 const NotFound = () => {
@@ -34,7 +34,7 @@ const NotFound = () => {
         />
 
         <div className="relative text-center max-w-md">
-          {/* 404 — the "0" is the RE-TOKEN coin */}
+          {/* 404 — the "0" is the RE-KEY coin */}
           <div className="flex items-center justify-center gap-2 sm:gap-3 mb-6 select-none">
             <span className="text-7xl sm:text-8xl font-extrabold text-foreground tracking-tighter [text-shadow:0_2px_0_hsl(var(--border))]">
               4

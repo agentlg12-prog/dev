@@ -20,7 +20,7 @@ export const EmailLayout = ({ preview, lang, children, footerNote }: Props) => {
       <Body style={s.main}>
         <Container style={s.container}>
           <Section style={s.header}>
-            <Text style={s.brand}>RE-TOKEN<span style={s.brandDot}>.</span></Text>
+            <Text style={s.brand}>RE-KEY<span style={s.brandDot}>.</span></Text>
           </Section>
           <Section style={s.body}>{children}</Section>
         </Container>

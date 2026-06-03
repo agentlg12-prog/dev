@@ -8,17 +8,23 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Camera, ImagePlus, Loader2, Trophy, MapPin, LocateFixed } from "lucide-react";
+import { Camera, ImagePlus, Loader2, MapPin, LocateFixed } from "lucide-react";
 import { toast } from "sonner";
 import { openAppeal } from "@/lib/appeal";
 import Header from "@/components/Header";
 import AddressAutocomplete, { type AddressSuggestion } from "@/components/AddressAutocomplete";
 import { usePublisherProgress } from "@/hooks/usePublisherProgress";
-import tokenIcon from "@/assets/logo.png";
+import keyIcon from "@/assets/logo.svg";
 
 const CATEGORIES = ["arredamento", "elettronica", "vestiti", "libri", "sport", "cucina", "altro"] as const;
 
 const DRAFT_KEY_PREFIX = "publish-draft:";
+// Shared key for a brand-new item draft: not scoped to a user id, so an
+// anonymous draft survives the login round-trip when finalizing a publish.
+const NEW_DRAFT_KEY = `${DRAFT_KEY_PREFIX}new`;
+// Set when an anonymous user hits "Publish" and is sent to login; on returning
+// authenticated we show the "you can now proceed" confirmation.
+const AWAIT_LOGIN_KEY = "publish-await-login";
 const MAX_DRAFT_IMAGE_BYTES = 4.5 * 1024 * 1024; // ~4.5MB per draft slot in localStorage
 const DRAFT_IMAGE_MAX_DIM = 1280; // downscale long edge before persisting
 const DRAFT_IMAGE_QUALITY = 0.72;
@@ -81,13 +87,30 @@ const PublishItem = () => {
   const [loadingItem, setLoadingItem] = useState(false);
   const [draftRestored, setDraftRestored] = useState(false);
 
-  const draftKey = user ? `${DRAFT_KEY_PREFIX}${user.id}:${editId || "new"}` : null;
+  // Edits are per-user and require auth; new items use a shared key so the draft
+  // persists from the anonymous form through login to finalization.
+  const draftKey = editId
+    ? (user ? `${DRAFT_KEY_PREFIX}${user.id}:${editId}` : null)
+    : NEW_DRAFT_KEY;
 
+  // Only editing requires authentication up front. A brand-new item can be
+  // drafted anonymously; auth is requested later, at finalization (handleSubmit).
   useEffect(() => {
-    if (!loading && !user) {
+    if (!loading && !user && editId) {
       navigate("/login", { state: { from: location.pathname + location.search, reason: "publish" } });
     }
-  }, [user, loading, navigate, location]);
+  }, [user, loading, editId, navigate, location]);
+
+  // Returning from login during a publish flow: confirm and let the user proceed.
+  useEffect(() => {
+    if (!user || editId) return;
+    try {
+      if (localStorage.getItem(AWAIT_LOGIN_KEY)) {
+        localStorage.removeItem(AWAIT_LOGIN_KEY);
+        toast.success(t("publish.login_done"));
+      }
+    } catch {}
+  }, [user, editId, t]);
 
   // Load item data when editing
   useEffect(() => {
@@ -127,9 +150,10 @@ const PublishItem = () => {
       });
   }, [editId, user]);
 
-  // Restore draft from localStorage on mount (only for new items, not edits)
+  // Restore draft from localStorage on mount (only for new items, not edits).
+  // Works for anonymous users too, so a draft filled before login is preserved.
   useEffect(() => {
-    if (!user || draftRestored || editId) {
+    if (draftRestored || editId) {
       if (editId) setDraftRestored(true);
       return;
     }
@@ -171,7 +195,7 @@ const PublishItem = () => {
       console.warn("Failed to restore draft", e);
       setDraftRestored(true);
     }
-  }, [user, editId, draftKey, draftRestored]);
+  }, [editId, draftKey, draftRestored]);
 
   // Persist draft to localStorage as the user fills the form (debounced)
   useEffect(() => {
@@ -221,7 +245,9 @@ const PublishItem = () => {
 
   const { data: pubProgress } = usePublisherProgress();
 
-  if (!user || loadingItem) {
+  // New items render even when logged out (auth is required only at submit);
+  // edit mode requires a user (the redirect effect above handles that case).
+  if (loading || loadingItem || (editId && !user)) {
     return null;
   }
 
@@ -281,6 +307,42 @@ const PublishItem = () => {
     }
     if (!coords || !addressSelected) {
       toast.error("Seleziona una posizione dai suggerimenti o usa il rilevamento automatico");
+      return;
+    }
+
+    // Auth is required only at this final step. The form was validated above,
+    // so an anonymous user just needs to sign in, then return and confirm.
+    if (!user) {
+      // Force-save the draft now (don't wait for the debounced persist) so the
+      // filled form is fully preserved across the login round-trip.
+      try {
+        const images: { name: string; dataUrl: string }[] = [];
+        let total = 0;
+        for (const f of imageFiles) {
+          try {
+            const dataUrl = await fileToCompactDataUrl(f);
+            if (total + dataUrl.length > MAX_DRAFT_IMAGE_BYTES) continue;
+            total += dataUrl.length;
+            images.push({ name: f.name, dataUrl });
+          } catch {
+            // skip unreadable file
+          }
+        }
+        localStorage.setItem(
+          NEW_DRAFT_KEY,
+          JSON.stringify({ title, description, category, address, coords, addressSelected, images })
+        );
+      } catch {
+        // localStorage quota exceeded — persist text only so at least the fields survive
+        try {
+          localStorage.setItem(
+            NEW_DRAFT_KEY,
+            JSON.stringify({ title, description, category, address, coords, addressSelected, images: [] })
+          );
+        } catch {}
+      }
+      try { localStorage.setItem(AWAIT_LOGIN_KEY, "1"); } catch {}
+      navigate("/login", { state: { from: "/publish", reason: "publish" } });
       return;
     }
 
@@ -446,9 +508,6 @@ const PublishItem = () => {
       <Header />
       <main className="max-w-lg mx-auto px-4 py-8">
         <div className="text-center mb-6">
-          <div className="inline-flex w-12 h-12 rounded-2xl bg-accent items-center justify-center mb-3 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.5)]">
-            <Trophy className="w-6 h-6 text-primary" />
-          </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground leading-tight">
             {editId ? t("publish.edit_title") : t("publish.title")}
           </h1>
@@ -457,14 +516,14 @@ const PublishItem = () => {
         {/* Publisher reward milestone */}
         {!editId && (
           <div className="ui-card rounded-xl border border-primary/20 px-4 py-3 flex items-center gap-3 mb-5">
-            <div
-              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
-              style={{
-                background: "radial-gradient(circle at 35% 30%, hsl(43 90% 68%), hsl(43 74% 38%))",
-                boxShadow: "inset 0 1px 0 hsl(43 74% 75% / 0.35), 0 2px 6px hsl(43 74% 25% / 0.4)",
-              }}
-            >
-              <img src={tokenIcon} alt="" className="w-5 h-5" style={{ imageRendering: "pixelated" }} />
+            <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 relative">
+              <span aria-hidden className="absolute inset-0 rounded-full bg-primary/60 animate-key-radar" />
+              <span
+                aria-hidden
+                className="absolute inset-0 rounded-full bg-primary/60 animate-key-radar"
+                style={{ animationDelay: "1.32s" }}
+              />
+              <img src={keyIcon} alt="" className="w-5 h-5 relative" style={{ imageRendering: "pixelated" }} />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[13px] font-semibold text-foreground leading-snug">
@@ -490,11 +549,7 @@ const PublishItem = () => {
                     {pubProgress.progress}/3
                   </span>
                 </div>
-              ) : (
-                <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
-                  {t("publish.reward_sub")}
-                </p>
-              )}
+              ) : null}
             </div>
           </div>
         )}

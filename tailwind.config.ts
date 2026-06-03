@@ -80,7 +80,7 @@ export default {
             height: "0",
           },
         },
-        "token-pulse": {
+        "key-pulse": {
           "0%, 100%": {
             transform: "scale(1)",
             opacity: "0.35",
@@ -90,7 +90,7 @@ export default {
             opacity: "0.85",
           },
         },
-        "token-radar": {
+        "key-radar": {
           "0%": {
             transform: "scale(1)",
             opacity: "0.7",
@@ -103,12 +103,21 @@ export default {
             opacity: "0",
           },
         },
+        "logo-wiggle": {
+          "0%":        { transform: "rotate(0deg) scale(1)" },
+          "1.5%":      { transform: "rotate(-10deg) scale(1.06)" },
+          "3%":        { transform: "rotate(8deg) scale(1.06)" },
+          "4.5%":      { transform: "rotate(-5deg) scale(1.03)" },
+          "6%":        { transform: "rotate(3deg) scale(1.01)" },
+          "8%, 100%":  { transform: "rotate(0deg) scale(1)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "token-pulse": "token-pulse 1.4s ease-in-out infinite",
-        "token-radar": "token-radar 2.64s ease-out infinite",
+        "key-pulse": "key-pulse 1.4s ease-in-out infinite",
+        "key-radar": "key-radar 2.64s ease-out infinite",
+        "logo-wiggle": "logo-wiggle 8s ease-in-out 2s infinite",
       },
     },
   },

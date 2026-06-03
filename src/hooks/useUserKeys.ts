@@ -2,12 +2,12 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
-export function useUserTokens() {
+export function useUserKeys() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
   const { data: balance = 0, isLoading } = useQuery({
-    queryKey: ["user-tokens", user?.id],
+    queryKey: ["user-keys", user?.id],
     queryFn: async () => {
       if (!user) return 0;
       const { data, error } = await supabase
@@ -21,7 +21,7 @@ export function useUserTokens() {
     enabled: !!user,
   });
 
-  const purchaseTokens = useMutation({
+  const purchaseKeys = useMutation({
     mutationFn: async (amount: number) => {
       if (!user) throw new Error("Not authenticated");
       const { error } = await supabase.rpc("add_user_tokens", {
@@ -31,9 +31,9 @@ export function useUserTokens() {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user-tokens", user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["user-keys", user?.id] });
     },
   });
 
-  return { balance, isLoading, purchaseTokens };
+  return { balance, isLoading, purchaseKeys };
 }

@@ -10,7 +10,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import Index from "./pages/Index.tsx";
 import Login from "./pages/Login.tsx";
 import ItemDetail from "./pages/ItemDetail.tsx";
-import TokenShop from "./pages/TokenShop.tsx";
+import KeyShop from "./pages/KeyShop.tsx";
 import PublishItem from "./pages/PublishItem.tsx";
 import Checkout from "./pages/Checkout.tsx";
 import CheckoutReturn from "./pages/CheckoutReturn.tsx";
@@ -43,7 +43,7 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/item/:id" element={<ItemDetail />} />
-              <Route path="/tokens" element={<TokenShop />} />
+              <Route path="/keys" element={<KeyShop />} />
               <Route path="/publish" element={<PublishItem />} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/checkout/return" element={<CheckoutReturn />} />

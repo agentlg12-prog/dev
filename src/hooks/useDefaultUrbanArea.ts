@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyProfile } from "@/hooks/useLeaderboard";
 
-const STORAGE_KEY = "retoken.leaderboard.urbanAreaId";
+const STORAGE_KEY = "rekey.leaderboard.urbanAreaId";
 
 export type UrbanAreaSource = "geo" | "storage" | "profile" | "fallback" | "manual";
 

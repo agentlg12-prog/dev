@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
 
     const res = await fetch(photonUrl, {
       headers: {
-        "User-Agent": "RE-TOKEN/1.0 (lovable.app)",
+        "User-Agent": "RE-KEY/1.0 (lovable.app)",
         Accept: "application/json",
       },
     });

@@ -1,17 +1,50 @@
 import { Button } from "@/components/ui/button";
 import { Trophy } from "lucide-react";
-import tokenIcon from "@/assets/logo.png";
+import keyIcon from "@/assets/logo.svg";
 import heroBg from "@/assets/hero-pixel-city.png";
 import { useI18n } from "@/i18n/I18nContext";
 import { useNavigate } from "react-router-dom";
 import { scrollToSection } from "@/lib/scrollToSection";
+import { useEffect, useRef, useState } from "react";
 
 const HeroSection = () => {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const sectionRef = useRef<HTMLElement>(null);
+  const [minHeight, setMinHeight] = useState<string>();
+
+  // Size the hero to exactly fill the viewport below everything above it
+  // (header + any safe-area inset). We subtract the *measured* top offset from
+  // 100svh (the small viewport = URL-bar-visible height). svh is stable: it does
+  // NOT grow when mobile Chrome retracts the address bar, so the city never
+  // overshoots the fold. window.innerHeight would do exactly that, which is why
+  // the previous approach cut off the bottom of the city on some Android phones.
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const compute = () => {
+      // Absolute Y of the hero's top = everything stacked above it (header +
+      // safe-area). Independent of scroll position and of the address-bar state.
+      const heroDocTop = el.getBoundingClientRect().top + window.scrollY;
+      setMinHeight(`calc(100svh - ${Math.max(0, Math.round(heroDocTop))}px)`);
+    };
+    compute();
+    window.addEventListener("resize", compute);
+    window.addEventListener("orientationchange", compute);
+    // Web font swap can change the header height after first paint.
+    document.fonts?.ready?.then(compute).catch(() => {});
+    return () => {
+      window.removeEventListener("resize", compute);
+      window.removeEventListener("orientationchange", compute);
+    };
+  }, []);
 
   return (
-    <section className="relative overflow-hidden sm:py-20 text-center px-4 py-[32px]">
+    <section
+      ref={sectionRef}
+      style={minHeight ? { minHeight } : undefined}
+      className="relative overflow-hidden text-center px-4 py-8 flex flex-col items-center justify-center min-h-[calc(100svh-73px)] sm:min-h-[calc(100svh-81px)]"
+    >
       {/* Scrolling pixel-art background */}
       <div
         aria-hidden
@@ -40,40 +73,39 @@ const HeroSection = () => {
         {t("hero.subtitle")}
       </p>
 
-      <div className="relative flex flex-col sm:flex-row gap-4 justify-center">
-        <Button variant="hero" size="lg" className="rounded-lg px-8 py-3.5 shadow-lg backdrop-blur-sm bg-primary/85 hover:bg-primary/95" onClick={() => scrollToSection("token-banner", { offset: 20 })}>
-          {t("hero.cta1")}
-        </Button>
-        <Button variant="hero-outline" size="lg" className="rounded-lg px-8 py-3.5 gap-2 bg-background/80 backdrop-blur-sm shadow-lg" onClick={() => navigate("/publish")}>
-          <Trophy className="w-4 h-4" />
+      <div className="relative w-full max-w-xs sm:max-w-none mx-auto flex flex-col sm:flex-row gap-4 justify-center">
+        <Button variant="hero" size="lg" className="w-full sm:w-auto rounded-lg px-8 py-3.5 shadow-lg backdrop-blur-sm bg-primary/85 hover:bg-primary/95" onClick={() => navigate("/publish")}>
           {t("hero.cta2")}
         </Button>
+        <Button variant="hero-outline" size="lg" className="w-full sm:w-auto justify-center rounded-lg px-8 py-3.5 gap-2 bg-background/80 backdrop-blur-sm shadow-lg" onClick={() => scrollToSection("items", { offset: 20 })}>
+          {t("hero.cta1")}
+        </Button>
         <Button variant="ghost" size="sm" className="rounded-lg px-3 py-1.5 h-8 text-xs gap-1.5 bg-background/70 backdrop-blur-sm shadow-md self-center" onClick={() => navigate("/leaderboard")}>
-          <Trophy className="w-3.5 h-3.5" />
+          <Trophy className="w-3.5 h-3.5 shrink-0" />
           {t("hero.cta_leaderboard")}
         </Button>
       </div>
 
-      {/* Token info banner */}
+      {/* Key info banner */}
       <div
-        data-section="token-banner"
+        data-section="key-banner"
         className="relative w-fit max-w-full mx-auto mt-8 scroll-mt-24 rounded-xl border border-primary/30 bg-card shadow-lg px-3 py-2 sm:p-4 flex flex-row items-center gap-3 sm:gap-4 text-left"
       >
         <div className="relative w-7 h-7 sm:w-10 sm:h-10 shrink-0">
-          {/* Radar waves expanding from the token */}
+          {/* Radar waves expanding from the key */}
           <span
             aria-hidden
-            className="absolute inset-0 rounded-full bg-primary/60 animate-token-radar"
+            className="absolute inset-0 rounded-full bg-primary/60 animate-key-radar"
           />
           <span
             aria-hidden
-            className="absolute inset-0 rounded-full bg-primary/60 animate-token-radar"
+            className="absolute inset-0 rounded-full bg-primary/60 animate-key-radar"
             style={{ animationDelay: "1.32s" }}
           />
           <div className="relative w-full h-full rounded-full bg-primary/20 flex items-center justify-center">
             <img
-              src={tokenIcon}
-              alt="Token"
+              src={keyIcon}
+              alt="Key"
               width={20}
               height={20}
               className="w-3.5 h-3.5 sm:w-5 sm:h-5"
@@ -87,7 +119,7 @@ const HeroSection = () => {
           variant="hero"
           size="sm"
           className="rounded-lg shrink-0 h-7 sm:h-8 px-2.5 sm:px-3 text-xs shadow-md"
-          onClick={() => navigate("/tokens")}
+          onClick={() => navigate("/keys")}
         >
           {t("hero.buy_now")}
         </Button>

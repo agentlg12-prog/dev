@@ -7,7 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
 import OwnerBadge from "@/components/OwnerBadge";
-import tokenIcon from "@/assets/logo.png";
+import keyIcon from "@/assets/logo.svg";
 import { useEffect, useState } from "react";
 
 interface ItemCardProps {
@@ -17,12 +17,13 @@ interface ItemCardProps {
   imageUrl: string;
   userId?: string;
   createdAt?: string;
+  index?: number;
 }
 
 const SEEN_KEY = "seen_items_v1";
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-const ItemCard = ({ id, title, distance, imageUrl, userId, createdAt }: ItemCardProps) => {
+const ItemCard = ({ id, title, distance, imageUrl, userId, createdAt, index }: ItemCardProps) => {
   const currency = getLocalCurrency();
   const { likesCount, isLiked, toggleLike } = useItemLikes(id);
   const { user } = useAuth();
@@ -30,6 +31,7 @@ const ItemCard = ({ id, title, distance, imageUrl, userId, createdAt }: ItemCard
   const { t } = useI18n();
 
   const isOwner = user && userId && user.id === userId;
+  const showRadar = !isOwner;
 
   const isRecent = !!createdAt && Date.now() - new Date(createdAt).getTime() <= WEEK_MS;
   const [showNewBadge] = useState(() => {
@@ -117,7 +119,19 @@ const ItemCard = ({ id, title, distance, imageUrl, userId, createdAt }: ItemCard
                 navigate(`/item/${id}`);
               }}
             >
-              <img src={tokenIcon} alt="" width={14} height={14} className="w-3.5 h-3.5" />
+              <span className="relative inline-flex w-3.5 h-3.5 items-center justify-center">
+                {showRadar && (
+                  <>
+                    <span aria-hidden className="absolute inset-0 rounded-full bg-primary/60 animate-key-radar" />
+                    <span
+                      aria-hidden
+                      className="absolute inset-0 rounded-full bg-primary/60 animate-key-radar"
+                      style={{ animationDelay: "1.32s" }}
+                    />
+                  </>
+                )}
+                <img src={keyIcon} alt="" width={14} height={14} className="relative w-3.5 h-3.5" />
+              </span>
               {t("item.unlock")}
             </Button>
           )}
