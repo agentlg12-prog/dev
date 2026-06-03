@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'RE-KEY',
   webDir: 'dist',
   server: {
-    url: 'https://re-key.app',
+    url: 'https://re-token.app',
     cleartext: false,
   },
   android: {

@@ -58,10 +58,10 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ["**/*.{js,css,html,ico,svg,woff2}"],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/re-key\.app\/.*/i,
+            urlPattern: /^https:\/\/re-token\.app\/.*/i,
             handler: "NetworkFirst",
             options: {
-              cacheName: "re-key-cache",
+              cacheName: "re-token-cache",
               expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 },
             },
           },

@@ -83,7 +83,7 @@ log-message-moderation, send-push-notification, delete-account, geocode-search.
 - **Impatto:** tutte le email passano da Lovable (verifica registrazione, reset password,
   magic link, cambio email, reauth, transazionali).
 - **Azione:** migrare a Resend (o Postmark/SES). Sostituire `sendLovableEmail` con SDK Resend,
-  riconfigurare il Send Email Hook di Supabase Auth, configurare DNS SPF/DKIM/DMARC su `re-key.app`.
+  riconfigurare il Send Email Hook di Supabase Auth, configurare DNS SPF/DKIM/DMARC su `re-token.app`.
   I template in `_shared/email-templates/` sono riusabili.
 
 ### 🟠 D4 — Moderazione AI — rischio MEDIO
