@@ -1,0 +1,7 @@
+# Cloudflare Workers — static asset serving for the RE-KEY Vite SPA.
+# The build produces dist/ which is served as static assets.
+name = "treasure-exchange"
+compatibility_date = "2026-06-03"
+
+[assets]
+directory = "dist"
