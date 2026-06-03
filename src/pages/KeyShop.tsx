@@ -127,7 +127,6 @@ const KeyShop = () => {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 lg:gap-4">
           {KEY_PACKAGES.map((pkg) => {
             const price = getPrice(pkg.amount, pkg.discount, basePrice);
-            const originalPrice = pkg.amount * basePrice;
             const isBest = pkg.amount === 20;
 
             return (
@@ -163,7 +162,6 @@ const KeyShop = () => {
                     </span>
                   </div>
                   <CardTitle className="text-center text-xl lg:text-2xl font-bold">{pkg.amount}</CardTitle>
-                  <p className="text-center text-xs text-muted-foreground -mt-1 mb-0.5">{t("shop.tokens")}</p>
                   {pkg.discount > 0 && (
                     <span className="mx-auto mt-0.5 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold">
                       -{pkg.discount}%
