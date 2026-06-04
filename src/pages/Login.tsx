@@ -56,6 +56,14 @@ const Login = () => {
     if (error) console.error("Google login error:", error);
   };
 
+  const handleFacebookLogin = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "facebook",
+      options: { redirectTo: window.location.origin + redirectTo },
+    });
+    if (error) console.error("Facebook login error:", error);
+  };
+
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
@@ -176,6 +184,18 @@ const Login = () => {
                   <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                 </svg>
                 {t("login.continue_google")}
+              </Button>
+
+              <Button
+                variant="outline"
+                size="lg"
+                className="w-full rounded-lg text-base font-medium"
+                onClick={handleFacebookLogin}
+              >
+                <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24" fill="#1877F2">
+                  <path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07c0 6.02 4.39 11.01 10.13 11.93v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8v8.44C19.61 23.08 24 18.09 24 12.07z"/>
+                </svg>
+                {t("login.continue_facebook")}
               </Button>
 
               {/* Apple sign-in hidden until an Apple Developer account is enrolled
