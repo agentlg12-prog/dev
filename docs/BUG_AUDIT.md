@@ -1,0 +1,174 @@
+# RE-KEY — Bug tracking & deep audit plan
+
+**Last updated:** 2026-06-05
+**Scope so far:** focused audit of critical paths (payments, auth, key economy, moderation) + recently migrated code. NOT yet an exhaustive line-by-line review — the deep audit plan (Part 2) tracks the remaining areas to sweep systematically.
+
+Legend: 🔴 high · 🟠 medium · 🟡 low · Status: ☐ open · ☑ fixed · ⏳ in progress · ❓ to verify
+
+---
+
+## Part 1 — Bugs found
+
+### 🔴 HIGH
+
+#### BUG-1 — Payments webhook: double-credit + lost credits ☐
+- **File:** `supabase/functions/payments-webhook/index.ts` (`handleCheckoutCompleted`, ~L47–75)
+- **Problem A — no idempotency:** `add_user_keys` → `add_user_tokens` is atomic but NOT idempotent (`balance = balance + amount`). Stripe delivers events at-least-once, so a duplicate `checkout.session.completed` credits keys twice.
+- **Problem B — 200 on failure:** if `add_user_keys` returns `rpcError`, it's only logged and the handler still returns `200 {received:true}` → Stripe won't retry → user paid, no keys. Same pattern in `handleSubscriptionUpsert`/`handleSubscriptionDeleted` (subscription state lost silently).
+- **Fix:** (a) persist processed Stripe `event.id`s in a table; early-return on duplicates. (b) throw / return non-2xx when the DB write fails so Stripe retries (made safe by the idempotency from (a)).
+
+### 🟠 MEDIUM
+
+#### BUG-2 — CheckoutReturn: race + subscription not refreshed ☐
+- **File:** `src/pages/CheckoutReturn.tsx:18–22`
+- Invalidates only `["user-keys", user.id]`; crediting happens via async webhook, so the balance shown is often stale (no polling). Premium purchases never invalidate `["subscription", user.id]`.
+- **Fix:** poll/refetch with retries (e.g. invalidate every 2s for ~10s) and also invalidate the `subscription` query.
+
+#### BUG-3 — delete-account doesn't cancel Stripe subscription ☐
+- **File:** `supabase/functions/delete-account/index.ts:37`
+- Deletes the auth user but not the active Stripe subscription → user keeps being billed after deleting the account.
+- **Fix:** look up `stripe_customer_id` and cancel subscription(s) (or delete the customer) before `deleteUser`.
+
+#### BUG-4 — create-checkout: Premium subscribable twice ☐
+- **File:** `supabase/functions/create-checkout/index.ts` (subscription branch)
+- No check for an existing active subscription, and no stable Stripe customer reuse → a user can subscribe twice (double billing, duplicate customers).
+- **Fix:** check `subscriptions` for an active sub before creating a subscription session; reuse a stable per-user Stripe customer.
+
+#### BUG-5 — Chat filters (contacts/spam/inappropriate) are client-only ☐
+- **Files:** `src/lib/{contactFilter,spamFilter,inappropriateFilter}.ts` + message insert in `src/hooks/useItemClaim.ts:122`
+- Messages are inserted directly via `supabase.from("messages").insert(...)`; filters run only in the browser → bypassable via direct API calls (share contacts / banned content).
+- **Fix:** enforce filtering server-side (DB `BEFORE INSERT` trigger or a send-message edge function).
+
+### 🟡 LOW
+
+#### BUG-6 — Beta password extractable from bundle ☐ (known/by-design)
+- `src/components/BetaGate.tsx:5,27` — `VITE_BETA_PASSWORD` is bundled into client JS; comparison is client-side. Not real access control. OK as a soft gate; don't protect sensitive data with it.
+
+#### BUG-7 — Edit-mode moderation may not see existing images ❓
+- `src/pages/PublishItem.tsx:364–369` — passes existing image URLs to `moderate-item`. Gemini's OpenAI-compat endpoint may not fetch remote URLs (unlike OpenAI), so existing photos may go un-inspected on edits. Fails open (doesn't block). Verify with a test.
+
+#### BUG-8 — Cosmetic / minor ☐
+- `geocode-search/index.ts:32` — User-Agent still `"RE-KEY/1.0 (lovable.app)"`.
+- `useItemClaim.ts:147–156` — dead-code branch for `premium_daily_limit_reached` (already handled at L147).
+- `PublishItem.tsx:656` — reverse-geocoding calls `nominatim.openstreetmap.org` directly from the client (violates Nominatim usage policy at volume); route via `geocode-search` instead.
+
+---
+
+## Part 2 — Deep audit plan (by area)
+
+Each area is a checklist to sweep systematically. We tackle one area at a time; findings get appended to Part 1.
+
+### A. Payments & Stripe ⏳
+- [ ] Webhook idempotency + retry semantics (BUG-1)
+- [ ] All Stripe events handled vs. enabled events match (checkout + subscription.*)
+- [ ] Subscription lifecycle: created/updated/deleted → DB state correct (period end, cancel_at_period_end, status)
+- [ ] `environment` (sandbox/live) consistently threaded end-to-end (frontend pk prefix → functions → DB rows → portal)
+- [ ] create-checkout: priceId validation, server-authoritative tokenAmount (✓ already), customer reuse, duplicate-sub guard (BUG-4)
+- [ ] Refunds/chargebacks: any handling? (likely none — should keys be revoked?)
+- [ ] return_url / redirect open-redirect risk
+- [ ] Live-mode parity (prices, webhook, keys) before go-live
+
+### B. Key economy & claims
+- [ ] `claim_item` RPC: atomic key deduction, no double-spend, race on concurrent claims
+- [ ] Queue logic: position, promotion when active claim expires, `expire_pending_claims` cron correctness
+- [ ] Refund paths: `cancel_claim` refunds the key; verify it can't be exploited (claim→cancel loop)
+- [ ] `confirm_pickup`: state machine correctness, who can confirm
+- [ ] Premium daily unlock: `usePremiumDailyUnlock` server enforcement vs client (can it be bypassed to unlock free?)
+- [ ] Publisher reward (3 publishes → key): can it be farmed (publish/delete loop)?
+- [ ] Negative balances / integer overflow guards
+
+### C. Auth & sessions
+- [ ] Magic link flow end-to-end (new user creation, existing user, expired link)
+- [ ] OAuth (Google) callback + session detection; mobile deep-link return (Capacitor)
+- [ ] `mailer_autoconfirm` / email confirmation settings correct
+- [ ] Session persistence/refresh edge cases (Safari/iOS INITIAL_SESSION null — partially handled in AuthContext)
+- [ ] Protected routes: are `/publish`, `/profile`, `/admin`, `/premium` properly gated client + RLS server?
+- [ ] Admin authorization: `useIsAdmin` + server-side admin checks (RLS / function role checks) — can a non-admin hit admin functions?
+- [ ] delete-account: data cleanup (orphans) + Stripe cancel (BUG-3)
+
+### D. RLS & database security
+- [ ] Per-table RLS: items, claims, messages, user_tokens, subscriptions, profiles, moderation_decisions, notifications, device_tokens, urban_areas, appeals
+- [ ] Can a user read/modify another user's rows? (esp. user_tokens balance, subscriptions, claims, messages)
+- [ ] Storage policies: item-images (public read; write own folder), avatars
+- [ ] SECURITY DEFINER functions: all have `SET search_path` (search_path injection)? grant scope (anon vs authenticated vs service_role)
+- [ ] Service-role-only RPCs not callable by anon/authenticated (enqueue_email, move_to_dlq, etc.)
+- [ ] Views/leaderboard: no PII leakage (emails, exact coords)
+
+### E. Edge functions (general)
+- [ ] Auth check present + correct on each function (getUser/getClaims); `verify_jwt` config.toml matches intent
+- [ ] Input validation / size limits on all bodies
+- [ ] Error handling: no secret leakage in error messages; correct status codes
+- [ ] CORS: `*` acceptable? tighten to re-token.app where possible
+- [ ] send-push-notification: FCM payload, auth (only callable by trigger/service role), token cleanup on invalid
+- [ ] process-email-queue: now unused for auth emails (direct send) — is it still wired to a cron? dead code? transactional path
+- [ ] auth-email-hook: Standard Webhooks verification correctness, all action types covered
+
+### F. Moderation
+- [ ] Item moderation: enforcement (✓ blocks), fail-open policy acceptable?, edit-mode images (BUG-7)
+- [ ] Chat moderation server enforcement (BUG-5)
+- [ ] Appeals flow: `log-message-moderation`, AppealDialog, AdminAppeals — RLS, who can appeal/review
+- [ ] Gemini: rate-limit (429) handling, cost guardrails, prompt-injection via item text/images
+
+### G. Frontend React
+- [ ] useEffect dependency arrays (stale closures, missing deps) across pages/hooks
+- [ ] React Query: query-key consistency, invalidation coverage (BUG-2), enabled guards
+- [ ] Object URL leaks (createObjectURL/revoke) — PublishItem mostly handles; sweep others
+- [ ] Loading/empty/error states on all data views
+- [ ] Error boundaries (none?) — a thrown render error white-screens the app
+- [ ] Race conditions on rapid actions (double-submit claim/checkout/publish)
+- [ ] localStorage usage (draft, beta, urban area) — quota handling, JSON.parse guards
+
+### H. Email & deliverability
+- [ ] DMARC record for re-token.app (Yahoo deliverability — pending)
+- [ ] SPF/DKIM verified (Gmail works → ok); sender reputation warm-up
+- [ ] Supabase Auth email rate limit raised
+- [ ] All auth email types render + send (signup/magiclink/recovery/email_change/reauthentication/invite)
+- [ ] Transactional emails (purchase confirmation) — currently TODO in webhook comment; wire up?
+
+### I. Cron jobs & background
+- [ ] pg_cron jobs present + correct: expire-pending-claims (5m), send-pickup-reminders (15m), recompute-clusters (3:30), finalize-monthly-winners (monthly), email dispatcher (if still used)
+- [ ] Email queue cron — needed only if transactional queue is used; verify or remove
+- [ ] Timezone correctness for monthly leaderboard close
+- [ ] Failure visibility (cron job errors silent?)
+
+### J. Mobile / Capacitor
+- [ ] OAuth deep-link return on Android/iOS (custom scheme / appUrlOpen) — magic link + Google
+- [ ] Push notifications: FCM setup, permission flow, token registration/cleanup (`usePushNotifications`)
+- [ ] capacitor.config server.url = re-token.app — implications (live reload vs bundled)
+- [ ] Safe-area / viewport handling
+
+### K. Performance & build
+- [ ] Bundle: single JS chunk 1.54 MB (gzip 447 KB) — code-split routes/Stripe/Leaflet/Recharts
+- [ ] Image optimization in prod (ViteImageOptimizer) + asset sizes (hero-pixel-city 487 KB)
+- [ ] PWA/workbox caching correctness for re-token.app
+- [ ] N+1 / over-fetching in hooks; pagination on item lists & leaderboard
+- [ ] `npm audit` — dependency CVEs (15 reported at build time: 1 critical, 7 high)
+
+### L. i18n & accessibility
+- [ ] Missing/unused translation keys across it/en/de/es/fr; hardcoded Italian strings in components
+- [ ] a11y: labels, alt text, focus management, color contrast, keyboard nav
+- [ ] Currency/number/date formatting per locale
+
+### M. Data integrity & config
+- [ ] FK cascades / orphan cleanup on item/user/claim deletion
+- [ ] Migration consistency (idempotency notices seen on push — review any skipped objects)
+- [ ] `supabase/config.toml` project_id matches active project (✓ kwqdyfdqxccuwgxxgoyr)
+- [ ] Indexes on hot query paths (claims by item/status, items by geo/urban_area, messages by claim)
+
+### N. Observability
+- [ ] Error tracking (none — consider Sentry or CF/Supabase logs)
+- [ ] Structured logging in edge functions (present in some)
+- [ ] Dead-letter queue monitoring for emails
+
+---
+
+## Part 3 — Suggested execution order
+
+1. **A. Payments & Stripe** — contains the only 🔴 (BUG-1) + financial 🟠 (3,4). Fix first.
+2. **B. Key economy & claims** — core mechanic, money-adjacent.
+3. **D. RLS & DB security** — broad blast radius if a hole exists.
+4. **C. Auth & sessions** — recently changed (magic link/OAuth).
+5. **F. Moderation** + **E. Edge functions** — server enforcement (BUG-5,7).
+6. **G. Frontend React** — UX correctness (BUG-2).
+7. **H/I/J** — email, cron, mobile.
+8. **K/L/N** — performance, i18n/a11y, observability.
