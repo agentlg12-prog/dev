@@ -18,6 +18,23 @@ Legend: 🔴 high · 🟠 medium · 🟡 low · Status: ☐ open · ☑ fixed ·
 - **Problem B — 200 on failure:** if `add_user_keys` returns `rpcError`, it's only logged and the handler still returns `200 {received:true}` → Stripe won't retry → user paid, no keys. Same pattern in `handleSubscriptionUpsert`/`handleSubscriptionDeleted` (subscription state lost silently).
 - **Fix:** (a) persist processed Stripe `event.id`s in a table; early-return on duplicates. (b) throw / return non-2xx when the DB write fails so Stripe retries (made safe by the idempotency from (a)).
 
+#### BUG-10 — confirm_pickup: authorization bypass ☑ FIXED (2026-06-05)
+- **File:** `supabase/functions`… RPC `public.confirm_pickup` (redefined in `20260601100000_publisher_reward.sql`)
+- The redefinition **dropped the `auth.uid()` guard** that `claim_item`/`cancel_claim` have. Being SECURITY DEFINER + granted to authenticated, any logged-in user could confirm ANY pending pickup by passing the real `claimer_id` as `p_user_id` (the only check, `p_user_id != claimer_id`, is caller-controlled). Lets a third party force-complete others' negotiations, clear queues, and trigger owner rewards.
+- **Fix:** migration `20260605130000_fix_confirm_pickup_authz.sql` restores `if auth.uid() is null or auth.uid() is distinct from p_user_id then raise 'unauthorized'`. Applied.
+
+### 🟠 MEDIUM
+
+#### BUG-11 — Cancelling a queued Premium claim doesn't refund the daily unlock ☐
+- **File:** RPC `claim_item` (sets `premium_last_unlock_at = now()` when a subscriber **queues**) + `cancel_claim` (queued branch doesn't reset it)
+- A Premium user who joins a queue consumes their once-daily free unlock; if they then leave the queue (`cancel_claim` queued branch), the unlock is NOT restored → they lose the day's unlock for nothing.
+- **Fix:** in `cancel_claim` queued branch, reset `premium_last_unlock_at` to NULL if it was set by this queue join (or don't consume the daily unlock on queue, only on actual unlock/promotion).
+
+#### BUG-12 — Sensitive profile columns readable by all authenticated users (privacy leak) ☐ [Area D]
+- **File:** `20260601073146_…sql` L238–269 (user_profiles grants/RLS)
+- `GRANT SELECT (banned_at, banned_by, banned_reason, premium_last_unlock_at) … TO authenticated` is table-wide, and the RLS policy "Public profile columns are viewable" is `USING (true)` → any authenticated user can read **any** user's ban reason / last-unlock time. The intended owner/admin-only scoping doesn't hold (RLS gates rows, not columns; the public policy passes all rows).
+- **Fix:** revoke those column grants from `authenticated`; expose owner/admin access via a SECURITY DEFINER function or a separate restricted view. Tackle in Area D.
+
 ### 🟠 MEDIUM
 
 #### BUG-2 — CheckoutReturn: race + subscription not refreshed ☐
