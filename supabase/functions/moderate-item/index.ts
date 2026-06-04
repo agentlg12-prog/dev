@@ -1,5 +1,6 @@
 // Edge function: moderate item content (text + images) before publishing.
-// Uses Lovable AI Gateway (Gemini multimodal) to detect inappropriate or illegal content.
+// Uses the official Google Gemini API (OpenAI-compatible endpoint, multimodal)
+// to detect inappropriate or illegal content.
 // Persists every decision to public.moderation_decisions and returns its id.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
@@ -59,9 +60,11 @@ Be reasonable: a kitchen knife photographed in a kitchen drawer is fine; a tacti
 Respond ONLY by calling the moderate function.`;
 
 async function callGateway(body: unknown): Promise<Response> {
-  const apiKey = Deno.env.get("LOVABLE_API_KEY");
-  if (!apiKey) throw new Error("LOVABLE_API_KEY not configured");
-  return await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+  const apiKey = Deno.env.get("GEMINI_API_KEY");
+  if (!apiKey) throw new Error("GEMINI_API_KEY not configured");
+  // Google Gemini's OpenAI-compatible endpoint: same request shape as OpenAI
+  // (messages, multimodal image_url, tools, tool_choice).
+  return await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
@@ -142,7 +145,9 @@ Deno.serve(async (req) => {
     };
 
     const startedAt = Date.now();
-    const MODEL = "google/gemini-2.5-flash";
+    // Configurable via the MODERATION_MODEL secret so the model can be swapped
+    // without a code change/redeploy. Default: official Gemini 2.5 Flash.
+    const MODEL = Deno.env.get("MODERATION_MODEL") || "gemini-2.5-flash";
 
     if (!title.trim() && images.length === 0) {
       const result: ModerationResult & { degraded?: boolean } = {
