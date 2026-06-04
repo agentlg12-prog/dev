@@ -25,12 +25,14 @@ Legend: 🔴 high · 🟠 medium · 🟡 low · Status: ☐ open · ☑ fixed ·
 - Invalidates only `["user-keys", user.id]`; crediting happens via async webhook, so the balance shown is often stale (no polling). Premium purchases never invalidate `["subscription", user.id]`.
 - **Fix:** poll/refetch with retries (e.g. invalidate every 2s for ~10s) and also invalidate the `subscription` query.
 
-#### BUG-3 — delete-account doesn't cancel Stripe subscription ☐
+#### BUG-3 — delete-account doesn't cancel Stripe subscription ☑ FIXED (2026-06-05)
+> Fix: delete-account now looks up the user's active/trialing/past_due subscriptions and cancels each via `stripe.subscriptions.cancel()` (per-environment) before `deleteUser`. Stripe failures are logged but don't block deletion. Deployed.
 - **File:** `supabase/functions/delete-account/index.ts:37`
 - Deletes the auth user but not the active Stripe subscription → user keeps being billed after deleting the account.
 - **Fix:** look up `stripe_customer_id` and cancel subscription(s) (or delete the customer) before `deleteUser`.
 
-#### BUG-4 — create-checkout: Premium subscribable twice ☐
+#### BUG-4 — create-checkout: Premium subscribable twice ☑ FIXED (2026-06-05)
+> Fix: create-checkout now returns 409 `already_subscribed` if the user has an active/trialing subscription (still within period) for that environment, before creating a new subscription session. Deployed. (Stable customer reuse for re-subscription after expiry left as a minor follow-up.)
 - **File:** `supabase/functions/create-checkout/index.ts` (subscription branch)
 - No check for an existing active subscription, and no stable Stripe customer reuse → a user can subscribe twice (double billing, duplicate customers).
 - **Fix:** check `subscriptions` for an active sub before creating a subscription session; reuse a stable per-user Stripe customer.
@@ -59,8 +61,8 @@ Legend: 🔴 high · 🟠 medium · 🟡 low · Status: ☐ open · ☑ fixed ·
 
 Each area is a checklist to sweep systematically. We tackle one area at a time; findings get appended to Part 1.
 
-### A. Payments & Stripe ⏳
-- [ ] Webhook idempotency + retry semantics (BUG-1)
+### A. Payments & Stripe ⏳ (BUG-1,3,4 fixed)
+- [x] Webhook idempotency + retry semantics (BUG-1) ☑
 - [ ] All Stripe events handled vs. enabled events match (checkout + subscription.*)
 - [ ] Subscription lifecycle: created/updated/deleted → DB state correct (period end, cancel_at_period_end, status)
 - [ ] `environment` (sandbox/live) consistently threaded end-to-end (frontend pk prefix → functions → DB rows → portal)

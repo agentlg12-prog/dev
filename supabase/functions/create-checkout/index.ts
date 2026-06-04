@@ -74,6 +74,30 @@ serve(async (req) => {
       });
     }
 
+    // BUG-4 guard: block starting a second Premium subscription while one is
+    // still active (would cause double billing + duplicate Stripe customers).
+    if (isRecurring) {
+      const { data: existingSub } = await authClient
+        .from("subscriptions")
+        .select("status, current_period_end")
+        .eq("user_id", authUserId)
+        .eq("environment", env)
+        .in("status", ["active", "trialing"])
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const stillValid =
+        existingSub &&
+        (!existingSub.current_period_end ||
+          new Date(existingSub.current_period_end) > new Date());
+      if (stillValid) {
+        return new Response(JSON.stringify({ error: "already_subscribed" }), {
+          status: 409,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     const session = await stripe.checkout.sessions.create({
       line_items: [{ price: stripePrice.id, quantity: 1 }],
       mode: isRecurring ? "subscription" : "payment",
