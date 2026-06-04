@@ -50,6 +50,10 @@ Legend: 🔴 high · 🟠 medium · 🟡 low · Status: ☐ open · ☑ fixed ·
 #### BUG-7 — Edit-mode moderation may not see existing images ❓
 - `src/pages/PublishItem.tsx:364–369` — passes existing image URLs to `moderate-item`. Gemini's OpenAI-compat endpoint may not fetch remote URLs (unlike OpenAI), so existing photos may go un-inspected on edits. Fails open (doesn't block). Verify with a test.
 
+#### BUG-9 — Subscription period read from wrong place (Premium forever) ☑ FIXED (2026-06-05)
+- **File:** `supabase/functions/payments-webhook/index.ts` (`handleSubscriptionUpsert`)
+- Read `current_period_start/end` only from the subscription object. Recent Stripe API versions put these on the subscription **item**; if null, `useSubscription` treats the sub as valid forever (`!current_period_end` → active). Fix: fallback to `item.current_period_*`. Deployed.
+
 #### BUG-8 — Cosmetic / minor ☐
 - `geocode-search/index.ts:32` — User-Agent still `"RE-KEY/1.0 (lovable.app)"`.
 - `useItemClaim.ts:147–156` — dead-code branch for `premium_daily_limit_reached` (already handled at L147).
@@ -61,15 +65,18 @@ Legend: 🔴 high · 🟠 medium · 🟡 low · Status: ☐ open · ☑ fixed ·
 
 Each area is a checklist to sweep systematically. We tackle one area at a time; findings get appended to Part 1.
 
-### A. Payments & Stripe ⏳ (BUG-1,3,4 fixed)
+### A. Payments & Stripe ☑ DONE (BUG-1,3,4,9 fixed; 2026-06-05)
 - [x] Webhook idempotency + retry semantics (BUG-1) ☑
-- [ ] All Stripe events handled vs. enabled events match (checkout + subscription.*)
-- [ ] Subscription lifecycle: created/updated/deleted → DB state correct (period end, cancel_at_period_end, status)
-- [ ] `environment` (sandbox/live) consistently threaded end-to-end (frontend pk prefix → functions → DB rows → portal)
-- [ ] create-checkout: priceId validation, server-authoritative tokenAmount (✓ already), customer reuse, duplicate-sub guard (BUG-4)
-- [ ] Refunds/chargebacks: any handling? (likely none — should keys be revoked?)
-- [ ] return_url / redirect open-redirect risk
-- [ ] Live-mode parity (prices, webhook, keys) before go-live
+- [x] All Stripe events handled vs. enabled events match — webhook handles checkout.session.completed + customer.subscription.created/updated/deleted; the new webhook endpoint enables exactly those ✓
+- [x] Subscription lifecycle: status/cancel_at_period_end/period handled; period now reads item-level fallback (BUG-9) ☑
+- [x] `environment` threaded end-to-end (pk prefix → functions → DB rows → webhook `?env=` → portal) ✓
+- [x] create-checkout: priceId regex validated, server-authoritative tokenAmount ✓, duplicate-sub guard (BUG-4) ☑
+- [x] delete-account cancels Stripe sub (BUG-3) ☑
+- [ ] ❓ Refunds/chargebacks: NOT handled — refunded purchase keeps its keys. Design decision; could add a `charge.refunded` handler to revoke. (Deferred.)
+- [x] return_url: low risk (Stripe validates URL; user's own session). Acceptable.
+- [ ] Live-mode parity (sk_live/pk_live + live prices + live webhook) — deferred until go-live.
+
+**Verified:** RPC `credit_keys_for_stripe_event` exists & is service_role-only (anon → 42501 permission denied). Migration applied. All 3 changed functions deployed.
 
 ### B. Key economy & claims
 - [ ] `claim_item` RPC: atomic key deduction, no double-spend, race on concurrent claims

@@ -85,8 +85,11 @@ async function handleSubscriptionUpsert(subscription: any, env: StripeEnv) {
   const item = subscription.items?.data?.[0];
   const priceId = item?.price?.id;
   const productId = item?.price?.product;
-  const periodStart = subscription.current_period_start;
-  const periodEnd = subscription.current_period_end;
+  // Stripe moved current_period_* from the subscription to the subscription item
+  // in recent API versions — read item-level as a fallback so the period is never
+  // wrongly null (which would make Premium appear active forever).
+  const periodStart = subscription.current_period_start ?? item?.current_period_start;
+  const periodEnd = subscription.current_period_end ?? item?.current_period_end;
 
   const { error } = await supabase.from("subscriptions").upsert(
     {
