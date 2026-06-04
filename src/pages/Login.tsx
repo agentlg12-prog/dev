@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate, useLocation, Link } from "react-router-dom";
@@ -54,17 +53,19 @@ const Login = () => {
   }, [resendCooldown]);
 
   const handleGoogleLogin = async () => {
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin + redirectTo,
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin + redirectTo },
     });
-    if (result.error) console.error("Google login error:", result.error);
+    if (error) console.error("Google login error:", error);
   };
 
   const handleAppleLogin = async () => {
-    const result = await lovable.auth.signInWithOAuth("apple", {
-      redirect_uri: window.location.origin + redirectTo,
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "apple",
+      options: { redirectTo: window.location.origin + redirectTo },
     });
-    if (result.error) console.error("Apple login error:", result.error);
+    if (error) console.error("Apple login error:", error);
   };
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
