@@ -95,14 +95,14 @@ Each area is a checklist to sweep systematically. We tackle one area at a time; 
 
 **Verified:** RPC `credit_keys_for_stripe_event` exists & is service_role-only (anon → 42501 permission denied). Migration applied. All 3 changed functions deployed.
 
-### B. Key economy & claims
-- [ ] `claim_item` RPC: atomic key deduction, no double-spend, race on concurrent claims
-- [ ] Queue logic: position, promotion when active claim expires, `expire_pending_claims` cron correctness
-- [ ] Refund paths: `cancel_claim` refunds the key; verify it can't be exploited (claim→cancel loop)
-- [ ] `confirm_pickup`: state machine correctness, who can confirm
-- [ ] Premium daily unlock: `usePremiumDailyUnlock` server enforcement vs client (can it be bypassed to unlock free?)
-- [ ] Publisher reward (3 publishes → key): can it be farmed (publish/delete loop)?
-- [ ] Negative balances / integer overflow guards
+### B. Key economy & claims ☑ DONE (BUG-10 fixed; BUG-11 open; 2026-06-05)
+- [x] `claim_item`: atomic key deduction via `SELECT ... FOR UPDATE` row lock → no double-spend/race ✓; has `auth.uid()` guard ✓
+- [x] Queue logic: `promote_next_claim` (premium-first then FIFO; recharges token for non-sub promotion) + `expire_pending_claims` (refunds key, clears queue) — correct. Note: queue is **premium-only** (non-subscribers get `item_already_claimed`). On owner-no-response, expire clears the queue instead of promoting — design choice.
+- [x] `cancel_claim`: refunds key (non-premium) ✓; claim→cancel loop yields no net key gain (refund = original spend) ✓; has `auth.uid()` guard ✓
+- [x] `confirm_pickup`: **was missing auth guard (BUG-10, FIXED)**; state machine OK
+- [x] Premium daily unlock: **server-enforced** in `claim_item` via `premium_last_unlock_at` date check (Europe/Rome) — NOT client-bypassable ✓. BUT consumed on queue-join without refund on leave (BUG-11).
+- [x] Publisher reward (1 key / 3 completed pickups): bounded by token_burns; documented deflationary math (worst case 83% < 100%). Farming costs the claimer a key each pickup. Low risk ✓
+- [x] Negative balance guard: `balance < 1` check before decrement ✓ (no negative possible)
 
 ### C. Auth & sessions
 - [ ] Magic link flow end-to-end (new user creation, existing user, expired link)
