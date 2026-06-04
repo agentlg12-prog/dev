@@ -11,7 +11,8 @@ Legend: 🔴 high · 🟠 medium · 🟡 low · Status: ☐ open · ☑ fixed ·
 
 ### 🔴 HIGH
 
-#### BUG-1 — Payments webhook: double-credit + lost credits ☐
+#### BUG-1 — Payments webhook: double-credit + lost credits ☑ FIXED (2026-06-05)
+> Fix: migration `20260605120000_stripe_webhook_idempotency.sql` adds `stripe_processed_events` + `credit_keys_for_stripe_event(event_id,user,amount)` (dedup + credit in one tx). Webhook now passes `event.id`, skips duplicates, and **throws on DB error** so Stripe retries (subscription handlers too). Deployed.
 - **File:** `supabase/functions/payments-webhook/index.ts` (`handleCheckoutCompleted`, ~L47–75)
 - **Problem A — no idempotency:** `add_user_keys` → `add_user_tokens` is atomic but NOT idempotent (`balance = balance + amount`). Stripe delivers events at-least-once, so a duplicate `checkout.session.completed` credits keys twice.
 - **Problem B — 200 on failure:** if `add_user_keys` returns `rpcError`, it's only logged and the handler still returns `200 {received:true}` → Stripe won't retry → user paid, no keys. Same pattern in `handleSubscriptionUpsert`/`handleSubscriptionDeleted` (subscription state lost silently).

@@ -21,7 +21,7 @@ serve(async (req) => {
 
     switch (event.type) {
       case "checkout.session.completed":
-        await handleCheckoutCompleted(event.data.object);
+        await handleCheckoutCompleted(event.id, event.data.object);
         break;
       case "customer.subscription.created":
       case "customer.subscription.updated":
@@ -44,8 +44,8 @@ serve(async (req) => {
   }
 });
 
-async function handleCheckoutCompleted(session: any) {
-  console.log("Checkout completed:", session.id);
+async function handleCheckoutCompleted(eventId: string, session: any) {
+  console.log("Checkout completed:", session.id, "event:", eventId);
 
   const userId = session.metadata?.userId;
   // Read the original "tokenAmount" metadata key for back-compat with sessions
@@ -53,25 +53,27 @@ async function handleCheckoutCompleted(session: any) {
   const keyAmount = parseInt(session.metadata?.tokenAmount || "0", 10);
 
   if (!userId || !keyAmount) {
-    console.error("Missing userId or tokenAmount in metadata", session.metadata);
+    // No keys to credit (e.g. a subscription-mode checkout, handled by the
+    // customer.subscription.* events). Not an error.
+    console.log("No key credit for this checkout (no userId/tokenAmount)", session.metadata);
     return;
   }
 
-  // Credit the user's key balance atomically (upsert with increment).
-  const { error: rpcError } = await supabase.rpc("add_user_keys", {
+  // Idempotent credit: dedups by Stripe event id and credits in one transaction.
+  // Throws on DB error → outer handler returns non-2xx → Stripe retries safely.
+  const { data: credited, error: rpcError } = await supabase.rpc("credit_keys_for_stripe_event", {
+    p_event_id: eventId,
     p_user_id: userId,
     p_amount: keyAmount,
   });
-  if (rpcError) console.error("Error adding keys:", rpcError);
-
-  // Send confirmation email
-  const customerEmail = session.customer_details?.email || session.customer_email;
-  if (customerEmail) {
-    console.log(`Purchase confirmation: ${keyAmount} keys for ${customerEmail}`);
-    // Email notification will be added when email domain is configured
+  if (rpcError) {
+    throw new Error(`Failed to credit keys for event ${eventId}: ${rpcError.message}`);
   }
-
-  console.log(`Added ${keyAmount} keys to user ${userId}`);
+  if (credited === false) {
+    console.log(`Duplicate event ${eventId} — keys already credited, skipping`);
+    return;
+  }
+  console.log(`Added ${keyAmount} keys to user ${userId} (event ${eventId})`);
 }
 
 async function handleSubscriptionUpsert(subscription: any, env: StripeEnv) {
@@ -102,8 +104,8 @@ async function handleSubscriptionUpsert(subscription: any, env: StripeEnv) {
     },
     { onConflict: "stripe_subscription_id" }
   );
-  if (error) console.error("Subscription upsert error:", error);
-  else console.log(`Subscription ${subscription.id} upserted for user ${userId}, status=${subscription.status}`);
+  if (error) throw new Error(`Subscription upsert failed for ${subscription.id}: ${error.message}`);
+  console.log(`Subscription ${subscription.id} upserted for user ${userId}, status=${subscription.status}`);
 }
 
 async function handleSubscriptionDeleted(subscription: any, env: StripeEnv) {
@@ -112,5 +114,5 @@ async function handleSubscriptionDeleted(subscription: any, env: StripeEnv) {
     .update({ status: "canceled", updated_at: new Date().toISOString() })
     .eq("stripe_subscription_id", subscription.id)
     .eq("environment", env);
-  if (error) console.error("Subscription delete error:", error);
+  if (error) throw new Error(`Subscription delete failed for ${subscription.id}: ${error.message}`);
 }
