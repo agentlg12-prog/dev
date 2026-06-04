@@ -56,14 +56,6 @@ const Login = () => {
     if (error) console.error("Google login error:", error);
   };
 
-  const handleFacebookLogin = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "facebook",
-      options: { redirectTo: window.location.origin + redirectTo },
-    });
-    if (error) console.error("Facebook login error:", error);
-  };
-
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
@@ -186,22 +178,13 @@ const Login = () => {
                 {t("login.continue_google")}
               </Button>
 
-              <Button
-                variant="outline"
-                size="lg"
-                className="w-full rounded-lg text-base font-medium"
-                onClick={handleFacebookLogin}
-              >
-                <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24" fill="#1877F2">
-                  <path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07c0 6.02 4.39 11.01 10.13 11.93v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8v8.44C19.61 23.08 24 18.09 24 12.07z"/>
-                </svg>
-                {t("login.continue_facebook")}
-              </Button>
-
-              {/* Apple sign-in hidden until an Apple Developer account is enrolled
-                  (Sign in with Apple requires the paid program; needed anyway for
-                  the iOS App Store release). To re-enable: restore an Apple button +
-                  handler and enable the Apple provider in Supabase Auth. */}
+              {/* Facebook & Apple sign-in are hidden until their providers are
+                  configured. Facebook: create a Meta app, then enable the
+                  facebook provider in Supabase Auth + restore a button calling
+                  handleFacebookLogin (use icon path + login.continue_facebook).
+                  Apple: needs the paid Apple Developer Program (also required for
+                  the iOS App Store; App Store rule 4.8 forces Sign-in-with-Apple
+                  if any third-party social login ships on iOS). */}
             </div>
           </>
         )}
