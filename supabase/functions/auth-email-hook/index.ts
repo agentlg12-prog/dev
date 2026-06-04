@@ -231,54 +231,60 @@ async function handleHook(req: Request): Promise<Response> {
     plainText: true,
   })
 
-  // Enqueue email for async processing by process-email-queue
-  const supabase = createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-  )
+  const subject = SUBJECTS[emailType] ? tr(SUBJECTS[emailType], lang) : 'Notification'
 
-  const messageId = crypto.randomUUID()
-
-  // Log pending BEFORE enqueue so we have a record even if enqueue crashes
-  await supabase.from('email_send_log').insert({
-    message_id: messageId,
-    template_name: emailType,
-    recipient_email: user.email,
-    status: 'pending',
-  })
-
-  const { error: enqueueError } = await supabase.rpc('enqueue_email', {
-    queue_name: 'auth_emails',
-    payload: {
-      message_id: messageId,
-      to: user.email,
-      from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
-      sender_domain: SENDER_DOMAIN,
-      subject: SUBJECTS[emailType] ? tr(SUBJECTS[emailType], lang) : 'Notification',
-      html,
-      text,
-      purpose: 'transactional',
-      label: emailType,
-      queued_at: new Date().toISOString(),
-    },
-  })
-
-  if (enqueueError) {
-    console.error('Failed to enqueue auth email', { error: enqueueError, emailType })
-    await supabase.from('email_send_log').insert({
-      message_id: messageId,
-      template_name: emailType,
-      recipient_email: user.email,
-      status: 'failed',
-      error_message: 'Failed to enqueue email',
-    })
-    return new Response(JSON.stringify({ error: 'Failed to enqueue email' }), {
+  // Send the auth email synchronously via Resend. Auth emails are low-frequency
+  // (one per signup/recovery), so a direct send is simpler and more reliable than
+  // the queue+cron path (and needs no service_role vault secret).
+  const resendApiKey = Deno.env.get('RESEND_API_KEY')
+  if (!resendApiKey) {
+    console.error('RESEND_API_KEY not configured')
+    return new Response(JSON.stringify({ error: 'Server configuration error' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   }
 
-  console.log('Auth email enqueued', { emailType, email: user.email, messageId })
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${resendApiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+      to: [user.email],
+      subject,
+      html,
+      text,
+    }),
+  })
+
+  // Best-effort observability log (table exists from email_infra migration)
+  try {
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    )
+    await supabase.from('email_send_log').insert({
+      message_id: crypto.randomUUID(),
+      template_name: emailType,
+      recipient_email: user.email,
+      status: res.ok ? 'sent' : 'failed',
+      error_message: res.ok ? null : (await res.clone().text()).slice(0, 1000),
+    })
+  } catch (_) { /* logging is best-effort */ }
+
+  if (!res.ok) {
+    const errText = await res.text()
+    console.error('Resend send failed', { status: res.status, error: errText.slice(0, 500), emailType })
+    return new Response(JSON.stringify({ error: 'Failed to send email' }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  console.log('Auth email sent via Resend', { emailType, email: user.email })
 
   // Supabase Send Email Hook expects an empty object on success
   return new Response(
