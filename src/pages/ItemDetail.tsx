@@ -14,7 +14,7 @@ import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import OwnerBadge from "@/components/OwnerBadge";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, type CarouselApi } from "@/components/ui/carousel";
-import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown, Users } from "lucide-react";
+import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -75,7 +75,7 @@ const ItemDetail = () => {
 
   const [pickupCompleted, setPickupCompleted] = useState(false);
   const { likesCount, isLiked, toggleLike } = useItemLikes(safeId);
-  const { activeClaim, userClaim, isInNegotiation, isUserClaimer, isUserQueued, queuePosition, queueSize, createClaim, isCreating, cancelClaim, isCancelling, confirmPickup, isConfirming } = useItemClaim(safeId);
+  const { activeClaim, userClaim, isInNegotiation, isUserClaimer, createClaim, isCreating, cancelClaim, isCancelling, confirmPickup, isConfirming } = useItemClaim(safeId);
   const { isPremium } = useSubscription();
   const { usedToday } = usePremiumDailyUnlock();
   const { questions, askQuestion, answerQuestion } = useItemQuestions(safeId);
@@ -199,7 +199,7 @@ const ItemDetail = () => {
     );
   }
 
-  if (!isOwner && (item.status === "claimed" || item.status === "in_negotiation") && !isUserClaimer && !isUserQueued) {
+  if (!isOwner && (item.status === "claimed" || item.status === "in_negotiation") && !isUserClaimer) {
     return (
       <div className="min-h-screen bg-background">
         <Header />
@@ -482,67 +482,6 @@ const ItemDetail = () => {
                 <CheckCircle className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                 <p className="text-xs text-muted-foreground">{t("item.token_exchange_info_2")}</p>
               </div>
-            </div>
-          )}
-
-          {isInNegotiation && !isUserClaimer && !isOwner && (
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Clock className="w-4 h-4" />
-                <span>{t("item.in_negotiation")}</span>
-              </div>
-              {queueSize > 0 && (
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Users className="w-3.5 h-3.5" />
-                  <span>{queueSize} {queueSize === 1 ? "persona in coda" : "persone in coda"}</span>
-                </div>
-              )}
-
-              {isUserQueued ? (
-                <div className="rounded-lg border border-primary/40 bg-primary/5 p-3 space-y-2">
-                  <div className="flex items-center gap-2 text-sm font-medium text-primary">
-                    <Crown className="w-4 h-4" />
-                    Sei in coda · posizione {queuePosition ?? "—"}
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Riceverai una notifica quando sarà il tuo turno. Gli abbonati Premium hanno la priorità.
-                  </p>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="w-full gap-1.5 rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10"
-                    onClick={() => { if (userClaim?.id) cancelClaim(userClaim.id); }}
-                    disabled={isCancelling}
-                  >
-                    <XCircle className="w-3.5 h-3.5" />
-                    Esci dalla coda
-                  </Button>
-                </div>
-              ) : isPremium ? (
-                <div className="space-y-2">
-                  <Button
-                    variant="claim"
-                    className="w-full rounded-lg gap-2 text-sm"
-                    onClick={() => createClaim()}
-                    disabled={isCreating}
-                  >
-                    <Crown className="w-4 h-4" />
-                    Mettiti in coda (priorità Premium)
-                  </Button>
-                  <p className="text-xs text-muted-foreground text-center">
-                    Sarai promosso automaticamente se l'attuale ritiro viene annullato.
-                  </p>
-                </div>
-              ) : user ? (
-                <Button
-                  variant="outline"
-                  className="w-full rounded-lg gap-2 text-sm border-primary/40 text-primary hover:bg-primary/10"
-                  onClick={() => navigate("/premium")}
-                >
-                  <Crown className="w-4 h-4" />
-                  Passa a Premium per metterti in coda
-                </Button>
-              ) : null}
             </div>
           )}
 

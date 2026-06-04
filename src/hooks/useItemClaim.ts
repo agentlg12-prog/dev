@@ -51,7 +51,7 @@ export const useItemClaim = (itemId: string) => {
         .select("*")
         .eq("item_id", itemId)
         .eq("claimer_id", user.id)
-        .in("status", ["pending", "queued"])
+        .eq("status", "pending")
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -59,35 +59,6 @@ export const useItemClaim = (itemId: string) => {
       return data as Claim | null;
     },
     enabled: !!user,
-  });
-
-  // Queue position for current user (if queued)
-  const { data: queuePosition } = useQuery({
-    queryKey: ["queue-position", itemId, user?.id],
-    queryFn: async () => {
-      if (!user) return null;
-      const { data, error } = await supabase.rpc("get_queue_position", {
-        p_item_id: itemId,
-        p_user_id: user.id,
-      });
-      if (error) throw error;
-      return (data as number | null) ?? null;
-    },
-    enabled: !!user && userClaim?.status === "queued",
-  });
-
-  // Total queue size
-  const { data: queueSize = 0 } = useQuery({
-    queryKey: ["queue-size", itemId],
-    queryFn: async () => {
-      const { count, error } = await supabase
-        .from("claims")
-        .select("id", { count: "exact", head: true })
-        .eq("item_id", itemId)
-        .eq("status", "queued");
-      if (error) throw error;
-      return count ?? 0;
-    },
   });
 
   const createClaim = useMutation({
@@ -159,7 +130,7 @@ export const useItemClaim = (itemId: string) => {
       } else if (error?.message?.includes("item_not_found")) {
         queryClient.invalidateQueries({ queryKey: ["item", itemId] });
       } else if (error?.message?.includes("already_claimed_by_user")) {
-        toast({ title: "Già in coda", description: "Hai già un claim attivo su questo oggetto.", variant: "destructive" });
+        toast({ title: "Già richiesto", description: "Hai già una richiesta attiva su questo oggetto.", variant: "destructive" });
       } else if (error?.message?.includes("cannot_claim_own_item")) {
         toast({ title: "Non permesso", description: "Non puoi reclamare un tuo oggetto.", variant: "destructive" });
       } else {
@@ -212,9 +183,7 @@ export const useItemClaim = (itemId: string) => {
   const currentUserClaim = userClaim ?? null;
 
   const isInNegotiation = !!currentActiveClaim;
-  const isUserQueued = currentUserClaim?.status === "queued";
   const isUserClaimer =
-    !isUserQueued &&
     !!currentActiveClaim &&
     !!currentUserClaim &&
     currentUserClaim.id === currentActiveClaim.id;
@@ -224,9 +193,6 @@ export const useItemClaim = (itemId: string) => {
     userClaim: currentUserClaim,
     isInNegotiation,
     isUserClaimer,
-    isUserQueued,
-    queuePosition: queuePosition ?? null,
-    queueSize: queueSize ?? 0,
     createClaim: createClaim.mutate,
     isCreating: createClaim.isPending,
     cancelClaim: cancelClaim.mutate,

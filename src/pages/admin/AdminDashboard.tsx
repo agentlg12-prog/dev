@@ -88,7 +88,6 @@ export default function AdminDashboard() {
         <h2 className="text-sm font-semibold text-muted-foreground mb-2">Ritiri & moderazione</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <Kpi label="Claim pending" value={k.claims_pending ?? "—"} />
-          <Kpi label="In coda" value={k.claims_queued ?? "—"} />
           <Kpi label="Completati" value={k.claims_completed ?? "—"} />
           <Kpi label="Annullati" value={k.claims_cancelled ?? "—"} />
           <Kpi label="Appelli in attesa" value={k.appeals_pending ?? "—"} />

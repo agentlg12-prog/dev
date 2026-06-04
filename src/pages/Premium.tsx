@@ -117,7 +117,6 @@ export default function Premium() {
               <ul className="space-y-3">
                 {[
                   "1 sblocco gratis al giorno: nessun Token da spendere",
-                  "Priorità in coda sugli oggetti già richiesti",
                   "Badge Premium sul profilo",
                 ].map((benefit) => (
                   <li key={benefit} className="flex items-start gap-3">

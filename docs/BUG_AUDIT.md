@@ -25,7 +25,8 @@ Legend: 🔴 high · 🟠 medium · 🟡 low · Status: ☐ open · ☑ fixed ·
 
 ### 🟠 MEDIUM
 
-#### BUG-11 — Cancelling a queued Premium claim doesn't refund the daily unlock ☐
+#### BUG-11 — Cancelling a queued Premium claim doesn't refund the daily unlock ☑ OBSOLETE (queue feature removed 2026-06-05)
+> The whole "queue" (mettersi in coda) feature was removed on user request (migration `20260605140000_remove_queue_feature.sql` + frontend). No queued claims can exist anymore, so this is moot.
 - **File:** RPC `claim_item` (sets `premium_last_unlock_at = now()` when a subscriber **queues**) + `cancel_claim` (queued branch doesn't reset it)
 - A Premium user who joins a queue consumes their once-daily free unlock; if they then leave the queue (`cancel_claim` queued branch), the unlock is NOT restored → they lose the day's unlock for nothing.
 - **Fix:** in `cancel_claim` queued branch, reset `premium_last_unlock_at` to NULL if it was set by this queue join (or don't consume the daily unlock on queue, only on actual unlock/promotion).
