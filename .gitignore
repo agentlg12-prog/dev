@@ -30,3 +30,6 @@ dist-ssr
 
 # Claude Code local settings (may contain secrets)
 .claude/settings.local.json
+
+# Supabase CLI local state
+supabase/.temp/

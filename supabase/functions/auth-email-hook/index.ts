@@ -1,6 +1,7 @@
 import * as React from 'npm:react@18.3.1'
 import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { Webhook } from 'https://esm.sh/standardwebhooks@1.0.0'
 import { SignupEmail } from '../_shared/email-templates/signup.tsx'
 import { InviteEmail } from '../_shared/email-templates/invite.tsx'
 import { MagicLinkEmail } from '../_shared/email-templates/magic-link.tsx'
@@ -103,21 +104,6 @@ const SAMPLE_DATA: Record<string, object> = {
   },
 }
 
-// Verify the request comes from Supabase (service_role JWT).
-function parseJwtClaims(token: string): Record<string, unknown> | null {
-  const parts = token.split('.')
-  if (parts.length < 2) return null
-  try {
-    const payload = parts[1]
-      .replaceAll('-', '+')
-      .replaceAll('_', '/')
-      .padEnd(Math.ceil(parts[1].length / 4) * 4, '=')
-    return JSON.parse(atob(payload)) as Record<string, unknown>
-  } catch {
-    return null
-  }
-}
-
 // Preview endpoint handler - returns rendered HTML without sending email
 async function handlePreview(req: Request): Promise<Response> {
   const previewCorsHeaders = {
@@ -172,30 +158,31 @@ async function handlePreview(req: Request): Promise<Response> {
 // Main hook handler — receives Supabase Auth Send Email Hook payload.
 // Payload format: { user: {...}, email_data: { token, token_hash, redirect_to, email_action_type, site_url } }
 async function handleHook(req: Request): Promise<Response> {
-  // Verify the caller is Supabase (service_role JWT in Authorization header)
-  const authHeader = req.headers.get('Authorization')
-  if (!authHeader?.startsWith('Bearer ')) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-      status: 401,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
-  }
-  const token = authHeader.slice('Bearer '.length).trim()
-  const claims = parseJwtClaims(token)
-  if (claims?.role !== 'service_role') {
-    return new Response(JSON.stringify({ error: 'Forbidden' }), {
-      status: 403,
+  // Verify the Standard Webhooks signature sent by the Supabase Send Email Hook.
+  // The secret is configured in Supabase Auth → Hooks → Send Email, stored here
+  // as SEND_EMAIL_HOOK_SECRET (format "v1,whsec_<base64>"; the lib wants the base64).
+  const hookSecret = Deno.env.get('SEND_EMAIL_HOOK_SECRET')
+  if (!hookSecret) {
+    console.error('SEND_EMAIL_HOOK_SECRET not configured')
+    return new Response(JSON.stringify({ error: 'Server configuration error' }), {
+      status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   }
 
-  // Parse the Supabase Send Email Hook payload
+  const rawBody = await req.text()
   let body: any
   try {
-    body = await req.json()
-  } catch {
-    return new Response(JSON.stringify({ error: 'Invalid JSON' }), {
-      status: 400,
+    const wh = new Webhook(hookSecret.replace('v1,whsec_', ''))
+    body = wh.verify(rawBody, {
+      'webhook-id': req.headers.get('webhook-id') ?? '',
+      'webhook-timestamp': req.headers.get('webhook-timestamp') ?? '',
+      'webhook-signature': req.headers.get('webhook-signature') ?? '',
+    })
+  } catch (err) {
+    console.error('Webhook signature verification failed', { error: err instanceof Error ? err.message : String(err) })
+    return new Response(JSON.stringify({ error: 'Invalid signature' }), {
+      status: 401,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   }

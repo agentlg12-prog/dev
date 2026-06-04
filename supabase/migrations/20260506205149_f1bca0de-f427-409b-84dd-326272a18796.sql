@@ -37,8 +37,8 @@ DECLARE
   v_url TEXT;
   v_anon TEXT;
 BEGIN
-  v_url := 'https://iwgmannkhgmccnsmttqo.supabase.co/functions/v1/send-push-notification';
-  v_anon := 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml3Z21hbm5raGdtY2Nuc210dHFvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxMjAwNjgsImV4cCI6MjA5MTY5NjA2OH0.Q-uUlDDtu8b-hrW4ppWwXJgCjZC2SW4bPkxZvA_JC4Y';
+  v_url := 'https://kwqdyfdqxccuwgxxgoyr.supabase.co/functions/v1/send-push-notification';
+  v_anon := 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt3cWR5ZmRxeGNjdXdneHhnb3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyNDQzODcsImV4cCI6MjA5NTgyMDM4N30.Aq23nB6iU7Tr5_WREK_KedxmgBIrI3O8C1raX4US5V0';
   PERFORM net.http_post(
     url := v_url,
     headers := jsonb_build_object('Content-Type','application/json','Authorization','Bearer '||v_anon),
