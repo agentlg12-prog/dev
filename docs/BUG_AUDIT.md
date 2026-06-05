@@ -132,7 +132,13 @@ Each area is a checklist to sweep systematically. We tackle one area at a time; 
 #### BUG-12 — sensitive profile columns readable by all authenticated ☑ FIXED (see 20260605160000)
 #### BUG-17 — add_user_tokens SECURITY DEFINER without search_path ☑ FIXED (search_path pinned)
 
-### D. RLS & database security ☑ DONE (2026-06-05)
+#### BUG-19 — device_tokens UPDATE lacked WITH CHECK → push-notification hijack ☑ FIXED (2026-06-05 re-check)
+#### BUG-20 — notifications UPDATE lacked WITH CHECK → phishing-notification injection into a victim's feed ☑ FIXED
+#### BUG-21 — items UPDATE lacked WITH CHECK → reassign user_id to dump items/abuse onto a victim ☑ FIXED
+> `20260605190000_add_with_check_to_update_policies.sql` adds `WITH CHECK (auth.uid()=user_id)` to device_tokens/notifications/items UPDATE (+ item_questions ownership check). Without WITH CHECK, a user could change their own row's owner column to escape ownership.
+
+### D. RLS & database security ☑ DONE — DEEP RE-CHECK (2026-06-05)
+Second pass swept **all** write policies (INSERT/UPDATE/DELETE) across every public table. Additional fixes: BUG-19/20/21 (UPDATE policies missing WITH CHECK). Verified safe: point_events & monthly_winners (SELECT-only policies → writes RLS-denied despite table grant); call_signals/call_blocks INSERT (scoped to claim participants, can't inject into others' calls); item_questions/moderation_appeals/item_watchers INSERT (scoped to self + ban check). Remaining low/noted: moderation_appeals INSERT doesn't verify the decision belongs to the appellant (appeal spam, low); duplicate item_watchers policy (harmless); authenticated holds an unused INSERT/UPDATE table-grant on point_events (RLS blocks it — defense-in-depth only).
 **Authoritative check via pg_policies/Management API.** All public tables have RLS enabled; `stripe_processed_events`/`token_burns` have 0 policies = service-role only (correct). Verified safe: user_tokens (SELECT-own only, no user write), subscriptions (service_role write), user_roles (admin write), notifications (service_role insert), messages/item_likes (own + ban check). Storage: avatars fully folder-scoped; item-images upload not folder-restricted (low — storage abuse only). Fixed: BUG-12/15/16/17/18. Low/noted (not fixed): items UPDATE has no WITH CHECK (owner can edit own item freely — low); moderation_decisions self-UPDATE (logs only, client-side enforcement — low); promote_next_claim + cron fns (expire_pending_claims/send_pickup_reminders) executable by anon/auth (maintenance/no-op — low; left to avoid breaking pg_cron).
 - [ ] Per-table RLS: items, claims, messages, user_tokens, subscriptions, profiles, moderation_decisions, notifications, device_tokens, urban_areas, appeals
 - [ ] Can a user read/modify another user's rows? (esp. user_tokens balance, subscriptions, claims, messages)
