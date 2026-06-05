@@ -255,7 +255,8 @@ With `server.url` remote-loading, the return path has two distinct gaps:
 #### BUG-26 — Test suite couldn't run (vitest resolved config root to the parent folder) ☑ FIXED (2026-06-05)
 - `npm test` failed at load: *"Cannot find module …/Claude/src/test/setup.ts"* — vitest walked up and used a **stray parent-dir config** (`C:\Users\djlor\Desktop\Claude\{package.json,vite.config.ts,vitest.config.ts}`, outside the git repo) as its root, resolving `./src/test/setup.ts` one level too high. Fix: pin `root: __dirname` + absolute `setupFiles` in `vitest.config.ts`. Tests now pass (1/1). **Note for user:** those three stray files in `Desktop\Claude\` are not part of the repo and look accidental — consider deleting them to avoid future tooling confusion (left untouched, outside project scope).
 
-### L. i18n & accessibility ☑ DONE (2026-06-05) — 5 fixes applied; BUG-27 (hardcoded IT pages) open
+### L. i18n & accessibility ☑ DONE + DEEP RE-CHECK (2026-06-05) — 6 fixes; BUG-27 (i18n gap) open, BUG-28 (a11y) partially fixed
+**Deep re-check** widened BUG-27 (hardcoded strings also in toasts/placeholders/aria-labels, not just pages) and found BUG-28 (inputs without accessible names — added `aria-label` to 9 inputs). Encoding of inserted accented translations verified (no mojibake). Icon buttons re-audited: all have visible `t()` text labels → accessible names OK.
 - [x] **Translation completeness: PERFECT** ✓ — all 5 locales (it/en/de/es/fr) have **identical key sets, 0 missing**. (Programmatic diff: 312 keys each after cleanup.)
 - [x] **`profile.someone_claimed` was used-but-undefined → showed the raw key** (the `|| "Qualcuno…"` fallback was dead: `t()` returns the key string, never ""). Added the key to all 5 locales. ✅
 - [x] **Removed 130 dead `call.*` keys** (26×5) — orphaned after the WebRTC call feature was deleted (Area G). ✅
@@ -264,12 +265,16 @@ With `server.url` remote-loading, the return path has two distinct gaps:
 - [x] **Date formatting:** Leaderboard month label was hardcoded `it-IT` → now locale-aware via new `LOCALE_TAG[locale]`. ✅ (Premium/Profile subscription dates still hardcoded `it-IT` — folded into BUG-27.)
 - [x] t() has **no interpolation** support (`t(key)=>string`); phrases with variables are string-concatenated — relevant to BUG-27 remediation.
 
-#### BUG-27 — Hardcoded Italian strings on some pages (not wired to i18n) ☐ 🟡 (i18n gap)
-- Non-Italian users see **Italian** on these surfaces (the strings never go through `t()`):
-  - **`Premium.tsx`** — largely untranslated (~8+ literals: "Hai già usato il tuo sblocco gratuito…", "Gestisci abbonamento", "Apertura…", "Termina il / Si rinnova il" + `toLocaleDateString("it-IT")`).
-  - **`Profile.tsx`** — subscription line "termina/rinnovo il {it-IT date}".
-  - **`Appeals.tsx` / `PublishItem.tsx`** — a few toast/error literals ("Oggetto: …", "Il contenuto non rispetta…", "Geolocalizzazione non disponibile").
-- **Fix (feature work, not surgical):** add ~20 keys × 5 locales and route these through `t()` (and `LOCALE_TAG[locale]` for dates). Premium is the bulk. Left as a tracked TODO — translating whole pages inline risks quality issues. Logged in `TODO.md` §6.
+#### BUG-27 — Hardcoded Italian strings not wired to i18n ☐ 🟡 (i18n gap) — scope widened in deep re-check
+Deep re-check (2026-06-05): the gap is **broader than page bodies** — a whole layer of secondary UI is hardcoded (mostly Italian), so non-Italian users get a mixed-language experience:
+- **Page bodies:** `Premium.tsx` largely untranslated (~8+ literals + `it-IT` dates + "Termina il / Si rinnova il"); `Profile.tsx` subscription line ("termina/rinnovo il {it-IT date}").
+- **Toasts (11):** `AppealDialog` (4), `PublishItem` (4), `Header`, `Index` ("Per usare la mappa, consenti…"), `AdminAppeals`.
+- **Placeholders (7):** `AppealDialog`, `BetaGate`, `ItemsMap`, `UrbanAreaSearchDialog`, `AdminUsers`, `AdminAppeals`, `PublishItem`.
+- **aria-labels (mixed it/en):** `NotificationBell` ("Notifiche"), `Leaderboard` ("Cambia Urban Area"), `OwnerBadge`, `ItemDetail` ("Slide n"), `PublicProfile`, `PublishItem` ("Remove image"), `App` ("Loading").
+- **Fix (feature work):** add ~35 keys × 5 locales + route through `t()`/`LOCALE_TAG`. `t()` has no interpolation → use label+value concatenation. Logged in `TODO.md`.
+
+#### BUG-28 — Inputs without accessible names (placeholder-only) ☑ PARTIALLY FIXED 🟡 (a11y, WCAG 4.1.2/3.3.2)
+- Many `<Input>/<textarea>` relied **only on `placeholder`**, which is not an accessible name (not reliably announced; vanishes on input). **Fixed (added `aria-label`):** `ItemDetail` ×3 (chat/question/answer — the key interactive fields, reuse `t()` keys), `AddressAutocomplete`, `AppealDialog`, `BetaGate` (password), `ItemsMap`, `AdminUsers`, `AdminAppeals`. **Acceptable as-is:** `UrbanAreaSearchDialog` uses cmdk `CommandInput` (role=combobox + placeholder); `Profile` avatar input is a hidden file picker triggered by a labeled control. Build ✓, tsc ✓, tests ✓.
 
 ### M. Data integrity & config
 - [ ] FK cascades / orphan cleanup on item/user/claim deletion

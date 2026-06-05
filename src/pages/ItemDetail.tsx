@@ -591,6 +591,7 @@ const ItemDetail = () => {
                 type="text"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
+                aria-label={t("item.type_message")}
                 placeholder={t("item.type_message")}
                 className="flex-1 bg-secondary rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none"
               />
@@ -695,6 +696,7 @@ const ItemDetail = () => {
                       value={questionInput}
                       onChange={(e) => setQuestionInput(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && handleAskQuestion()}
+                      aria-label={t("item.ask_question")}
                       placeholder={t("item.ask_question")}
                       className="flex-1 bg-secondary rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none"
                     />
@@ -726,6 +728,7 @@ const ItemDetail = () => {
                           type="text"
                           value={answerInputs[q.id] || ""}
                           onChange={(e) => setAnswerInputs((p) => ({ ...p, [q.id]: e.target.value }))}
+                          aria-label={t("item.write_answer")}
                           placeholder={t("item.write_answer")}
                           className="flex-1 bg-accent rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none"
                         />

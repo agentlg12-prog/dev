@@ -101,6 +101,7 @@ export default function AdminUsers() {
         <Input
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(0); }}
+          aria-label="Cerca per nome"
           placeholder="Cerca per nome…"
           className="max-w-xs"
         />

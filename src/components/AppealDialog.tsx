@@ -117,6 +117,7 @@ export default function AppealDialog() {
             <Textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
+              aria-label="Spiega perché ritieni la decisione sbagliata"
               placeholder="Spiega perché ritieni la decisione sbagliata…"
               maxLength={2000}
               rows={5}

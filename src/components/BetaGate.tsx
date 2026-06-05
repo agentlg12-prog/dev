@@ -110,6 +110,7 @@ export default function BetaGate({ children }: { children: React.ReactNode }) {
               setInput(e.target.value);
               setError(false);
             }}
+            aria-label="Password"
             placeholder="Password"
             autoFocus
             className="w-full px-4 py-3 rounded-lg text-sm outline-none transition-all"

@@ -140,6 +140,7 @@ export default function AdminAppeals() {
                     <Textarea
                       value={notes[a.id] ?? ""}
                       onChange={(e) => setNotes((p) => ({ ...p, [a.id]: e.target.value }))}
+                      aria-label="Nota interna / risposta all'utente"
                       placeholder="Nota interna / risposta all'utente (opzionale)…"
                       rows={2}
                       className="mb-2"

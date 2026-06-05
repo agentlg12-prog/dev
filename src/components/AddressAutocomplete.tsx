@@ -139,6 +139,7 @@ const AddressAutocomplete = ({ onSelect, selected, placeholder, autoFocus }: Add
   return (
     <div className="relative">
       <Input
+        aria-label={placeholder || "Inizia a digitare città o indirizzo..."}
         placeholder={placeholder || "Inizia a digitare città o indirizzo..."}
         value={query}
         maxLength={120}

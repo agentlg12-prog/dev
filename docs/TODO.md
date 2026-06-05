@@ -97,7 +97,7 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 ## 10. Aree audit ancora da fare
 
 - [x] ✅ **Area L — i18n & accessibilità** (2026-06-05): chiavi allineate (312, 0 mancanti), persistenza lingua + `<html lang>`, `aria-label` switcher, rimosse 130 chiavi morte `call.*`, aggiunta `profile.someone_claimed`, data Leaderboard locale-aware. **Resta BUG-27** ↓.
-- [ ] 🟡 **BUG-27 — Pagine con italiano hardcoded** (non passano da `t()`): `Premium.tsx` (quasi tutta la pagina, ~8+ stringhe + date `it-IT`), riga abbonamento in `Profile.tsx`, alcuni toast/errori in `Appeals.tsx`/`PublishItem.tsx`. Gli utenti non italiani vedono testo italiano. Fix: ~20 chiavi × 5 lingue + instradare su `t()` e `LOCALE_TAG[locale]` per le date. (`t()` non ha interpolazione → usare concatenazione label+valore.)
+- [ ] 🟡 **BUG-27 — Stringhe italiane hardcoded** (non passano da `t()`) — più ampio del previsto: oltre a `Premium.tsx` (quasi tutta) e alla riga abbonamento di `Profile.tsx`, anche **toast** (AppealDialog, PublishItem, Header, Index, AdminAppeals), **placeholder** (BetaGate, ItemsMap, UrbanAreaSearchDialog, AdminUsers, AdminAppeals) e **aria-label** (NotificationBell, Leaderboard, ItemDetail…). Gli utenti non italiani vedono un mix di lingue. Fix: ~35 chiavi × 5 lingue + instradare su `t()`/`LOCALE_TAG`. (`t()` senza interpolazione → concatenazione label+valore.)
 - [ ] 🟠 **Area M — Data integrity & config**: cascade FK / cleanup orfani su delete item/user/claim, coerenza migration, indici sui path caldi (claims by item/status, items by geo/urban_area, messages by claim).
 - [ ] 🟠 **Area N — Observability**: vedi sezione 8.
 

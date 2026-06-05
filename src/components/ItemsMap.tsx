@@ -261,6 +261,7 @@ const ItemsMap = ({ items, userPosition, radiusKm, onUserPositionChange }: Items
           </DialogHeader>
           <div className="space-y-2">
             <Input
+              aria-label="Indirizzo"
               placeholder="Es. Via Roma 1, Milano"
               value={manualAddress}
               onChange={(e) => setManualAddress(e.target.value)}
