@@ -52,7 +52,7 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 ## 5. Privacy & dati
 
 - [x] ✅ **BUG-22a — coordinate esatte** (2026-06-05): risolto. `items.latitude/longitude` ora sono un punto **sfocato con offset random 300–500 m** (stabile, generato una volta); le coordinate esatte stanno in `item_locations` (solo service-role); l'owner legge le esatte via RPC per l'edit. Mappa e filtro distanza usano automaticamente le coordinate sfocate.
-- [ ] 🟠 **BUG-22b — visibilità item per stato** (decisione di prodotto, ancora aperto): la SELECT su `items` è `USING(true)` → chiunque legge item di **ogni stato** (ritirati, falliti…). Da limitare agli stati visibili (`available`/`in_negotiation`) + policy "owner vede i propri" + admin. Impatta mappa/profili/leaderboard → serve scelta di prodotto.
+- [x] ✅ **BUG-22b — visibilità item per stato** (2026-06-05): risolto. La SELECT pubblica ora mostra solo `available`/`in_negotiation`; l'owner vede tutti i propri; il claimer vede l'item che ha richiesto; admin vede tutto. Verificato con test RLS (anon→solo `available`, claimer→`available,claimed`, owner→tutti).
 
 ---
 
