@@ -4,6 +4,7 @@
 // Persists every decision to public.moderation_decisions and returns its id.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { encodeBase64 } from "https://deno.land/std@0.224.0/encoding/base64.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -177,8 +178,23 @@ Inspect the ${images.length} attached image(s) and the text. Decide allow/reject
       },
     ];
     for (const img of images) {
-      if (typeof img === "string" && img.startsWith("data:image/")) {
+      if (typeof img !== "string") continue;
+      if (img.startsWith("data:image/")) {
         userContent.push({ type: "image_url", image_url: { url: img } });
+      } else if (/^https?:\/\//.test(img)) {
+        // BUG-7: Gemini's OpenAI-compatible endpoint cannot fetch remote URLs, so
+        // existing already-uploaded images (edit mode) must be inlined as base64
+        // here — otherwise they'd be silently skipped and go un-moderated.
+        try {
+          const imgRes = await fetch(img);
+          if (imgRes.ok) {
+            const ct = imgRes.headers.get("content-type") || "image/jpeg";
+            const b64 = encodeBase64(new Uint8Array(await imgRes.arrayBuffer()));
+            userContent.push({ type: "image_url", image_url: { url: `data:${ct};base64,${b64}` } });
+          }
+        } catch (_) {
+          // Skip an unreachable image rather than failing the whole moderation.
+        }
       }
     }
 

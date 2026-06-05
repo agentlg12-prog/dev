@@ -65,8 +65,11 @@ Legend: 🔴 high · 🟠 medium · 🟡 low · Status: ☐ open · ☑ fixed ·
 #### BUG-6 — Beta password extractable from bundle ☐ (known/by-design)
 - `src/components/BetaGate.tsx:5,27` — `VITE_BETA_PASSWORD` is bundled into client JS; comparison is client-side. Not real access control. OK as a soft gate; don't protect sensitive data with it.
 
-#### BUG-7 — Edit-mode moderation may not see existing images ❓
-- `src/pages/PublishItem.tsx:364–369` — passes existing image URLs to `moderate-item`. Gemini's OpenAI-compat endpoint may not fetch remote URLs (unlike OpenAI), so existing photos may go un-inspected on edits. Fails open (doesn't block). Verify with a test.
+#### BUG-7 — Edit-mode moderation skipped existing images ☑ FIXED (2026-06-05)
+- Confirmed by test: Gemini's OpenAI-compat endpoint returns `400 "Cannot fetch content from the provided URL"` — it does NOT fetch remote URLs, and `moderate-item` only forwarded `data:` images, so existing already-uploaded photos (edit mode) went un-moderated. Fix: `moderate-item` now fetches http(s) image URLs server-side and inlines them as base64 before sending to Gemini. Deployed.
+
+#### BUG-25 — Item moderation is client-side only (direct insert bypasses it) ☐ (architectural; same class as BUG-5)
+- `PublishItem` calls `moderate-item` then inserts the item, but the `items` INSERT RLS policy doesn't require a passing moderation decision. A user can `supabase.from('items').insert(...)` directly (or invoke moderate-item, ignore the result, and insert anyway) → publish prohibited content unmoderated. Fix (product/architecture): route publish through an edge function that moderates THEN inserts (or insert as `status='pending_review'` and approve server-side). Not a one-line change.
 
 #### BUG-9 — Subscription period read from wrong place (Premium forever) ☑ FIXED (2026-06-05)
 - **File:** `supabase/functions/payments-webhook/index.ts` (`handleSubscriptionUpsert`)
@@ -162,11 +165,11 @@ Second pass swept **all** write policies (INSERT/UPDATE/DELETE) across every pub
 - [x] Cron jobs present: expire-pending-claims (5m), send-pickup-reminders (15m), recompute-clusters (3:30), finalize-monthly-winners (monthly) ✓
 - Low/noted: no per-user rate limit on moderate-item (authenticated AI calls → Gemini cost/quota abuse → quota exhaustion degrades moderation to fail-open); get-stripe-price/geocode-search public → unbounded upstream calls (rate-limit abuse).
 
-### F. Moderation
-- [ ] Item moderation: enforcement (✓ blocks), fail-open policy acceptable?, edit-mode images (BUG-7)
-- [ ] Chat moderation server enforcement (BUG-5)
-- [ ] Appeals flow: `log-message-moderation`, AppealDialog, AdminAppeals — RLS, who can appeal/review
-- [ ] Gemini: rate-limit (429) handling, cost guardrails, prompt-injection via item text/images
+### F. Moderation ☑ DONE (2026-06-05)
+- [x] Item moderation: client UI blocks on allowed=false ✓; fail-open on infra error (acceptable); edit-mode existing images now moderated (BUG-7 ☑). BUT enforcement is client-side only — direct insert bypasses it (BUG-25, architectural).
+- [x] Chat moderation: client-side filters only (BUG-5) — `useClaimChat.sendMessage` inserts directly with no content check; messages INSERT RLS gates participant/ban but NOT content. Bypassable via direct API. Architectural fix (server-side trigger/edge fn). Documented; not patched (plpgsql regex port risks false positives blocking legit chat).
+- [x] Appeals flow: RLS-gated correctly — users INSERT own appeals (CHECK user_id=self), admins read all + UPDATE (has_role). log-message-moderation requires auth, only logs. ✓ (low: appeal INSERT doesn't verify the decision belongs to the appellant → appeal spam)
+- [x] Gemini: 429/402 handled (fail-open degraded) ✓; no per-user rate limit (cost abuse — Area E low). Prompt-injection: system prompt instructs "respond ONLY by calling moderate"; tool_choice forced → output constrained to the function schema, so injected text/image instructions can't change the response shape (low residual risk of an image convincing the model to allow).
 
 ### G. Frontend React
 - [ ] useEffect dependency arrays (stale closures, missing deps) across pages/hooks
