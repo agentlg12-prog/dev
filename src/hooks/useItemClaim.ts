@@ -65,11 +65,8 @@ export const useItemClaim = (itemId: string) => {
     mutationFn: async () => {
       if (!user) throw new Error("Not authenticated");
       if (isPremium && premiumUsedToday) {
-        toast({
-          title: "Sblocco giornaliero esaurito",
-          description: "Hai già usato il tuo sblocco Premium di oggi. Torna domani.",
-          variant: "destructive",
-        });
+        // Handled uniformly in onError (covers both this client-side pre-check
+        // and the server-side claim_item rejection / race).
         throw new Error("premium_daily_limit_reached");
       }
       if (!isPremium && balance < 1) {
@@ -100,7 +97,7 @@ export const useItemClaim = (itemId: string) => {
       }
     },
     onError: (error: any) => {
-      if (error?.message === "redirect" || error?.message === "premium_daily_limit_reached") return;
+      if (error?.message === "redirect") return;
       if (error?.message?.includes("insufficient_tokens")) {
         navigate("/keys");
       } else if (error?.message?.includes("premium_daily_limit_reached")) {

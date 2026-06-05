@@ -81,10 +81,10 @@ Legend: 🔴 high · 🟠 medium · 🟡 low · Status: ☐ open · ☑ fixed ·
 - **File:** `supabase/functions/payments-webhook/index.ts` (`handleSubscriptionUpsert`)
 - Read `current_period_start/end` only from the subscription object. Recent Stripe API versions put these on the subscription **item**; if null, `useSubscription` treats the sub as valid forever (`!current_period_end` → active). Fix: fallback to `item.current_period_*`. Deployed.
 
-#### BUG-8 — Cosmetic / minor ☐
-- `geocode-search/index.ts:32` — User-Agent still `"RE-KEY/1.0 (lovable.app)"`.
-- `useItemClaim.ts:147–156` — dead-code branch for `premium_daily_limit_reached` (already handled at L147).
-- `PublishItem.tsx:656` — reverse-geocoding calls `nominatim.openstreetmap.org` directly from the client (violates Nominatim usage policy at volume); route via `geocode-search` instead.
+#### BUG-8 — Cosmetic / minor ☑ FIXED (2026-06-05)
+- ✅ `geocode-search` User-Agent updated `lovable.app` → `RE-KEY/1.0 (+https://re-token.app)`.
+- ✅ **`useItemClaim` `premium_daily_limit_reached` was genuinely mis-handled**: `onError` early-returned on the **exact** match, which *shadowed* the `.includes()` branch below → that branch was dead AND the server-side/race rejection was swallowed silently (no toast/refresh). Unified: removed the duplicate inline pre-check toast and let `onError` handle both the client pre-check and the server raise (single toast + `refreshPremiumDaily`).
+- ✅ **Direct browser→Nominatim calls — found 5 (audit listed 1), all rerouted** through `geocode-search`: added a **reverse mode** (server-side Nominatim, proper User-Agent) and switched `Index.tsx` + `PublishItem.tsx` + `useDefaultUrbanArea.ts` (reverse) to it; `ItemsMap.tsx` ×2 (forward) now use the existing Photon forward (GeoJSON parsing adapted). No `nominatim.openstreetmap.org` left in `src/`. Live-tested reverse+forward, build ✓ tsc ✓ tests ✓, deployed.
 
 ---
 

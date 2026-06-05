@@ -579,8 +579,9 @@ const PublishItem = () => {
                       const lat = pos.coords.latitude;
                       const lng = pos.coords.longitude;
                       try {
+                        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
                         const res = await fetch(
-                          `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=it`
+                          `${supabaseUrl}/functions/v1/geocode-search?lat=${lat}&lon=${lng}&lang=it`
                         );
                         const data = await res.json();
                         const a = data.address || {};

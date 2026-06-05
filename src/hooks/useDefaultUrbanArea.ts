@@ -8,8 +8,9 @@ export type UrbanAreaSource = "geo" | "storage" | "profile" | "fallback" | "manu
 
 async function reverseGeocode(lat: number, lng: number): Promise<{ city: string; country: string } | null> {
   try {
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=en`
+      `${supabaseUrl}/functions/v1/geocode-search?lat=${lat}&lon=${lng}&lang=en`
     );
     const data = await res.json();
     const a = data.address || {};

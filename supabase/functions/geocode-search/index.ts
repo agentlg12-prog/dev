@@ -10,8 +10,35 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Identify ourselves properly to the upstream geocoders (Nominatim's usage
+  // policy requires a valid User-Agent with a contact URL).
+  const UA = "RE-KEY/1.0 (+https://re-token.app)";
+
   try {
     const url = new URL(req.url);
+    const lat = url.searchParams.get("lat");
+    const lon = url.searchParams.get("lon") || url.searchParams.get("lng");
+
+    // Reverse geocoding (lat/lon -> address). Proxied server-side so the browser
+    // never hits Nominatim directly (its usage policy forbids that at volume).
+    if (lat && lon) {
+      const rLang = (url.searchParams.get("lang") || "en").slice(0, 5);
+      const nomUrl =
+        `https://nominatim.openstreetmap.org/reverse?lat=${encodeURIComponent(lat)}` +
+        `&lon=${encodeURIComponent(lon)}&format=json&accept-language=${encodeURIComponent(rLang)}`;
+      const rev = await fetch(nomUrl, { headers: { "User-Agent": UA, Accept: "application/json" } });
+      if (!rev.ok) {
+        return new Response(JSON.stringify({ error: `upstream ${rev.status}` }), {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const revData = await rev.json();
+      return new Response(JSON.stringify(revData), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const q = url.searchParams.get("q")?.trim();
     const langParam = url.searchParams.get("lang") || "en";
     // Photon supports only: default, de, en, fr
@@ -29,7 +56,7 @@ Deno.serve(async (req) => {
 
     const res = await fetch(photonUrl, {
       headers: {
-        "User-Agent": "RE-KEY/1.0 (lovable.app)",
+        "User-Agent": UA,
         Accept: "application/json",
       },
     });

@@ -74,22 +74,19 @@ const ItemsMap = ({ items, userPosition, radiusKm, onUserPositionChange }: Items
           }
 
           try {
+            const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
             const response = await fetch(
-              `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(item.address)}`,
-              {
-                headers: {
-                  "Accept-Language": "it",
-                },
-              }
+              `${supabaseUrl}/functions/v1/geocode-search?q=${encodeURIComponent(item.address)}&limit=1&lang=it`
             );
 
             if (!response.ok) return item;
 
-            const results = (await response.json()) as Array<{ lat: string; lon: string }>;
-            const match = results[0];
-            if (!match) return item;
+            const json = await response.json();
+            const f = json?.features?.[0];
+            if (!f) return item;
 
-            const coords = { lat: Number(match.lat), lng: Number(match.lon) };
+            // Photon GeoJSON: coordinates are [lon, lat].
+            const coords = { lat: Number(f.geometry.coordinates[1]), lng: Number(f.geometry.coordinates[0]) };
             geocodeCacheRef.current[cacheKey] = coords;
 
             return {
@@ -141,17 +138,18 @@ const ItemsMap = ({ items, userPosition, radiusKm, onUserPositionChange }: Items
     setManualLoading(true);
     setManualError(null);
     try {
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(manualAddress)}`,
-        { headers: { "Accept-Language": "it" } }
+        `${supabaseUrl}/functions/v1/geocode-search?q=${encodeURIComponent(manualAddress)}&limit=1&lang=it`
       );
-      const data = (await res.json()) as Array<{ lat: string; lon: string }>;
-      const match = data[0];
-      if (!match) {
+      const json = await res.json();
+      const f = json?.features?.[0];
+      if (!f) {
         setManualError("Indirizzo non trovato. Riprova.");
         return;
       }
-      onUserPositionChange({ lat: Number(match.lat), lng: Number(match.lon) });
+      // Photon GeoJSON: coordinates are [lon, lat].
+      onUserPositionChange({ lat: Number(f.geometry.coordinates[1]), lng: Number(f.geometry.coordinates[0]) });
       setAskLocationOpen(false);
       setManualAddress("");
     } catch {

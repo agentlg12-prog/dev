@@ -87,11 +87,11 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 
 ---
 
-## 9. Fix cosmetici (BUG-8)
+## 9. Fix cosmetici (BUG-8) ✅ FATTO (2026-06-05)
 
-- [ ] 🟡 `geocode-search/index.ts` — User-Agent ancora `"RE-KEY/1.0 (lovable.app)"` → aggiornare a re-token.app.
-- [ ] 🟡 `useItemClaim.ts` — branch dead-code per `premium_daily_limit_reached` (già gestito prima).
-- [ ] 🟡 `Index.tsx` / `PublishItem.tsx` — chiamate dirette a `nominatim.openstreetmap.org` dal client (viola la usage policy a volume) → instradare via `geocode-search`.
+- [x] ✅ `geocode-search` — User-Agent aggiornato a `RE-KEY/1.0 (+https://re-token.app)`.
+- [x] ✅ `useItemClaim.ts` — gestione `premium_daily_limit_reached` unificata (il branch era oscurato dal match esatto → la rejection server/race veniva ingoiata in silenzio; ora toast+refresh per entrambi i percorsi).
+- [x] ✅ Chiamate dirette a Nominatim dal browser (erano **5**, non 1) tutte instradate via `geocode-search` (aggiunta modalità **reverse** lato server). Nessun `nominatim.openstreetmap.org` rimasto in `src/`.
 
 ---
 
