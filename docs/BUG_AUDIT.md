@@ -207,7 +207,7 @@ raw `.then` data-load effects in PublishItem/ItemDetail can setState after unmou
 - [x] **All 6 auth email templates render** ✓ (tested /preview: signup/magiclink/recovery/email_change/reauthentication/invite all 200 + valid HTML)
 - [x] Supabase Auth config verified via Management API: `hook_send_email_enabled=true`, URI correct, `rate_limit_email_sent=996` (raised), `mailer_autoconfirm=false`, OTP exp 3600s, site_url=re-token.app ✓
 - [x] SPF on `send.re-token.app` (`v=spf1 include:amazonses.com ~all`, Resend/SES) ✓; DKIM `resend._domainkey` ✓; Resend send verified earlier (Gmail delivered)
-- [ ] ❌ **DMARC STILL MISSING** for re-token.app — Yahoo silently drops, and Gmail/Yahoo bulk-sender rules increasingly require it. ACTION: add a `_dmarc` TXT record (provided to user). Only open Area-H item.
+- [x] ✅ **DMARC ADDED** (2026-06-05) — `_dmarc.re-token.app TXT = "v=DMARC1; p=none; rua=mailto:lorenzogallina12@gmail.com"` created via Cloudflare API, verified propagated on 1.1.1.1 + 8.8.8.8. SPF+DKIM+DMARC now all pass. (New-domain reputation may still need a few days to warm up with Yahoo, but the hard DMARC requirement is met.)
 - [ ] Transactional emails (purchase confirmation, claim notifications) NOT wired — `enqueue_email` has no callers; payments-webhook has a TODO. Feature gap, not a bug (users get in-app notifications + Stripe receipt). Wire up via submit-content-style send if wanted.
 - Low/noted: email_change confirmation recipient nuance (secure email change sends to old+new) — app is passwordless (magic link + Google) and likely never triggers email change.
 
