@@ -28,10 +28,21 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 
 > Architettura attuale: `capacitor.config.ts` usa `server.url = https://re-token.app` → l'app nativa è un **wrapper che carica il sito live**. Da valutare per il rischio rifiuto App Store (Apple 4.2 "minimum functionality").
 
-- [ ] 🟠 🔒 **Push notifications — attivare Firebase (Android) + APNs (iOS)** (BUG-23) — oggi **non funzionano su device reali**:
-  - **Android:** manca `android/app/google-services.json` (il `build.gradle` logga *"Push Notifications won't work"*). Step: crea un progetto **Firebase**, scarica `google-services.json` in `android/app/`. (Permesso Android 13+ `POST_NOTIFICATIONS` ✅ già aggiunto.)
-  - **iOS:** 🔒 manca l'entitlement `aps-environment` + la Push capability. Step: con Apple Developer crea una **APNs key**, abilita Push in Xcode, aggiungi `App.entitlements`.
-  - Lato server è già pronto (`send-push-notification` verificato sicuro; `register_device_token` ✅ già fixato per BUG-24).
+- [ ] 🟠 🔒 **Push notifications — attivare Firebase (Android) + APNs (iOS)** (BUG-23) — oggi **non funzionano su device reali**. **Tutto il codice è già pronto**, manca solo creare il progetto Firebase e fornire 2 credenziali.
+
+  **✅ Già fatto (lato progetto, 2026-06-05):** package allineato a `app.re_key.exchange` (Android+iOS), permesso `POST_NOTIFICATIONS`, plugin `@capacitor/push-notifications`, hook `usePushNotifications`, RPC `register_device_token` (BUG-24), funzione `send-push-notification` (FCM HTTP v1), trigger DB `notifica→push`, `build.gradle` applica il plugin Google se trova `google-services.json` (file **non** gitignorato → la CI lo usa in automatico).
+
+  **👉 Da fare nella console Firebase (FCM = gratis):**
+  1. **console.firebase.google.com** → Aggiungi progetto (es. "RE-KEY", Analytics opzionale).
+  2. Aggiungi app → **Android** → **Nome pacchetto = `app.re_key.exchange`** (esatto) → SHA-1 si può saltare → **scarica `google-services.json`**.
+  3. Metti `google-services.json` in `android/app/` (o passalo a Claude per committarlo). *(Non è segreto: finisce nell'APK.)* → la CI rebuilda l'APK con push attive.
+  4. ⚙️ Impostazioni progetto → **Account di servizio** → **Genera nuova chiave privata** → JSON. ⚠️ **Segreto (chiave privata): NON committare.** Impostalo come secret Supabase:
+     ```
+     npx supabase secrets set FIREBASE_SERVICE_ACCOUNT_JSON="$(cat percorso/serviceAccountKey.json)"
+     ```
+  5. Avvisa Claude: committa `google-services.json` + (ri)deploia `send-push-notification` → push end-to-end su Android.
+
+  **iOS (dopo, 🔒💸 richiede Apple Developer):** in Firebase → Cloud Messaging carica una **APNs auth key** (creata su Apple Developer), abilita la Push capability in Xcode + entitlement `aps-environment`. Lo stesso `send-push-notification` invia anche a iOS (instrada via FCM).
 - [ ] 🟠 🔒 **Deep-link return per login nativo** (BUG-14) — su app nativa magic-link e Google OAuth **non completano la sessione**:
   - Magic link: il link email apre il **browser di sistema**, non l'app. Servono **Universal Links (iOS)** + **App Links (Android)**: hostare `public/.well-known/apple-app-site-association` e `assetlinks.json` su re-token.app + registrare i domini in Xcode/Manifest.
   - Aggiungere un listener `App.addListener('appUrlOpen', …)` che chiama `supabase.auth.exchangeCodeForSession(url)`.
