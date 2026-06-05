@@ -50,10 +50,12 @@ export const useItemQuestions = (itemId: string) => {
   const askQuestion = useMutation({
     mutationFn: async (content: string) => {
       if (!user) throw new Error("Not authenticated");
-      const { error } = await supabase
-        .from("item_questions")
-        .insert({ item_id: itemId, content, asker_id: user.id });
+      // Server-side moderated insert (BUG-5) — direct item_questions inserts are blocked by RLS.
+      const { data, error } = await supabase.functions.invoke("submit-content", {
+        body: { surface: "question", item_id: itemId, content },
+      });
       if (error) throw error;
+      if (data?.blocked) throw new Error(`content_blocked:${data.kind}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["item-questions", itemId] });
@@ -62,21 +64,13 @@ export const useItemQuestions = (itemId: string) => {
 
   const answerQuestion = useMutation({
     mutationFn: async ({ questionId, answer }: { questionId: string; answer: string }) => {
-      // Fetch current answer to support multiple replies (append).
-      const { data: existing, error: fetchErr } = await supabase
-        .from("item_questions")
-        .select("answer")
-        .eq("id", questionId)
-        .single();
-      if (fetchErr) throw fetchErr;
-      const merged = existing?.answer
-        ? `${existing.answer}\n${answer}`
-        : answer;
-      const { error } = await supabase
-        .from("item_questions")
-        .update({ answer: merged, answered_at: new Date().toISOString() })
-        .eq("id", questionId);
+      // Server-side moderated update (BUG-5). submit-content appends to any
+      // existing answer (multiple replies) just like the old client logic.
+      const { data, error } = await supabase.functions.invoke("submit-content", {
+        body: { surface: "answer", question_id: questionId, content: answer },
+      });
       if (error) throw error;
+      if (data?.blocked) throw new Error(`content_blocked:${data.kind}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["item-questions", itemId] });

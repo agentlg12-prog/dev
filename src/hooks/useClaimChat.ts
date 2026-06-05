@@ -50,15 +50,12 @@ export const useClaimChat = (claimId: string | null) => {
   const sendMessage = useMutation({
     mutationFn: async ({ content, itemId }: { content: string; itemId: string }) => {
       if (!user || !claimId) throw new Error("Missing data");
-      const { error } = await supabase.from("messages").insert({
-        claim_id: claimId,
-        item_id: itemId,
-        sender_id: user.id,
-        content,
+      // Server-side moderated insert (BUG-5) — direct message inserts are blocked by RLS.
+      const { data, error } = await supabase.functions.invoke("submit-content", {
+        body: { surface: "message", claim_id: claimId, item_id: itemId, content },
       });
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
+      if (data?.blocked) throw new Error(`content_blocked:${data.kind}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["claim-messages", claimId] });
