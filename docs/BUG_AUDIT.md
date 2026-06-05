@@ -217,7 +217,7 @@ raw `.then` data-load effects in PublishItem/ItemDetail can setState after unmou
 - [x] All 4 pg_cron jobs present and **healthy — 0 failures across 355+ runs** (verified via cron.job_run_details): expire-pending-claims (5m, 266 ok), send-pickup-reminders (15m, 88 ok), recompute-clusters (3:30, ok), finalize-monthly-winners (monthly).
 - [x] finalize-monthly-winners has "never run" — expected: it was created (db push) AFTER the 1st of the month, so its first run is July 1. **Dry-run (begin/select/rollback) executes without error** → no latent bug; will run fine.
 - [x] No process-email-queue cron (email queue dormant — confirmed Area E, not a bug).
-- [ ] 🟡 **Timezone**: DB is UTC; app daily logic is Europe/Rome (premium unlock). Cron schedules + `token_burns.month_key`/finalize use UTC `to_char(now(),'YYYY-MM')` → the monthly leaderboard period is UTC-based (closes ~01:05–02:05 Rome on the 1st). Internally consistent (burns+finalize both UTC, no corruption), but daily=Rome vs monthly=UTC is a minor inconsistency. Low — fix would key the month on Europe/Rome.
+- [x] ✅ **Timezone unified to UTC** (2026-06-05): the premium daily-unlock window used Europe/Rome while cron/month_key/finalize were UTC. Switched `claim_item` daily check + `usePremiumDailyUnlock` to UTC (`20260605230000_premium_daily_unlock_utc.sql`, verified deployed). Now daily + monthly + cron are all UTC-consistent.
 - [ ] 🟡 Failure visibility: cron failures are logged in `cron.job_run_details` but there's no alerting — a future silent failure wouldn't notify. Low (0 failures now). See Area N.
 
 ### J. Mobile / Capacitor
