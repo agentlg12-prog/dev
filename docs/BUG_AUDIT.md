@@ -183,7 +183,17 @@ Second pass swept **all** write policies (INSERT/UPDATE/DELETE) across every pub
 - [x] Appeals flow: RLS-gated correctly — users INSERT own appeals (CHECK user_id=self), admins read all + UPDATE (has_role). log-message-moderation requires auth, only logs. ✓ (low: appeal INSERT doesn't verify the decision belongs to the appellant → appeal spam)
 - [x] Gemini: 429/402 handled (fail-open degraded) ✓; no per-user rate limit (cost abuse — Area E low). Prompt-injection: system prompt instructs "respond ONLY by calling moderate"; tool_choice forced → output constrained to the function schema, so injected text/image instructions can't change the response shape (low residual risk of an image convincing the model to allow).
 
-### G. Frontend React ☑ DONE (2026-06-05)
+### G. Frontend React ☑ DONE — DEEP RE-CHECK (2026-06-05)
+3rd pass verified the complex components: AddressAutocomplete is debounced AND
+request-id guarded (`requestIdRef`) → no stale-result race ✓; ItemsMap removes
+the Leaflet map on cleanup (`map.remove()`) → no map leak ✓; all useEffect realtime
+subscriptions clean up ✓. **Finding (not a bug): `CallContext` (WebRTC calls,
+~342 lines, + the `call_signals`/`call_blocks` tables & RLS) is DEAD CODE — no
+`CallProvider`/`useCall` is mounted anywhere in the app.** Either a removed/WIP
+feature; consider deleting it (and its tables) or finishing it. Low/noted:
+raw `.then` data-load effects in PublishItem/ItemDetail can setState after unmount
+(React warning only, now also shielded by ErrorBoundary).
+
 - [x] React Query invalidation: BUG-2 fixed (CheckoutReturn poll-invalidates keys+subscription+premium for ~12s); query keys consistent
 - [x] **Error boundary added** — was missing; a render error white-screened the whole app. Top-level `ErrorBoundary` now wraps the routes with a recoverable fallback.
 - [x] localStorage JSON.parse: all guarded in try/catch (ItemCard, CallContext, PublishItem) ✓
