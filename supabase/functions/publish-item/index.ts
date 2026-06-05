@@ -70,13 +70,15 @@ Deno.serve(async (req) => {
       console.warn("moderation call failed, allowing publish", e);
     }
 
+    // BUG-22: items.latitude/longitude store a FUZZED (300-500 m) public point.
+    // The exact coords are written to the protected item_locations table by
+    // set_item_location (which also computes the fuzz). We never write the exact
+    // coords onto the items row.
     const itemData = {
       title: title.slice(0, 200),
       description: description.slice(0, 2000) || null,
       category,
       address: address.slice(0, 500),
-      latitude,
-      longitude,
       image_url: image_urls[0] ?? null,
       image_urls: image_urls.length ? image_urls : null,
     };
@@ -91,6 +93,14 @@ Deno.serve(async (req) => {
       if (error) throw error;
       itemId = ins.id;
     }
+
+    // Store exact coords (protected) + write the fuzzed point onto the item.
+    const { error: locErr } = await admin.rpc("set_item_location", {
+      p_item_id: itemId,
+      p_lat: latitude,
+      p_lng: longitude,
+    });
+    if (locErr) throw locErr;
 
     if (decisionId) {
       await admin.from("moderation_decisions").update({ item_id: itemId }).eq("id", decisionId).is("item_id", null);

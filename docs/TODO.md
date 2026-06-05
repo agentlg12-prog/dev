@@ -51,10 +51,8 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 
 ## 5. Privacy & dati
 
-- [ ] 🔴 **BUG-22 — visibilità item + coordinate esatte** (decisione di prodotto) — la policy SELECT su `items` è `USING(true)`: **chiunque** (anche anonimo) legge **tutti** gli item di **ogni stato** (ritirati, falliti, ecc.) **incluse latitudine/longitudine esatte + indirizzo** (spesso casa dell'utente). Da decidere/implementare:
-  1. limitare la SELECT pubblica agli stati visibili (`available`/`in_negotiation`) + policy "owner vede i propri" + admin;
-  2. **arrotondare/sfocare le coordinate** per la vista pubblica e rivelare la posizione esatta **solo al claimer attivo** (coord pubblica arrotondata, o funzione claim-scoped).
-  - Impatta mappa, profili pubblici, leaderboard → serve scelta di prodotto prima di toccare la RLS.
+- [x] ✅ **BUG-22a — coordinate esatte** (2026-06-05): risolto. `items.latitude/longitude` ora sono un punto **sfocato con offset random 300–500 m** (stabile, generato una volta); le coordinate esatte stanno in `item_locations` (solo service-role); l'owner legge le esatte via RPC per l'edit. Mappa e filtro distanza usano automaticamente le coordinate sfocate.
+- [ ] 🟠 **BUG-22b — visibilità item per stato** (decisione di prodotto, ancora aperto): la SELECT su `items` è `USING(true)` → chiunque legge item di **ogni stato** (ritirati, falliti…). Da limitare agli stati visibili (`available`/`in_negotiation`) + policy "owner vede i propri" + admin. Impatta mappa/profili/leaderboard → serve scelta di prodotto.
 
 ---
 

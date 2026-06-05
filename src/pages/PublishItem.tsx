@@ -116,38 +116,45 @@ const PublishItem = () => {
   useEffect(() => {
     if (!editId || !user) return;
     setLoadingItem(true);
-    supabase
-      .from("items")
-      .select("*")
-      .eq("id", editId)
-      .eq("user_id", user.id)
-      .single()
-      .then(({ data, error }) => {
-        if (error || !data) {
-          toast.error(t("publish.error"));
-          navigate("/profile");
-          return;
-        }
-        setTitle(data.title);
-        setDescription(data.description || "");
-        setCategory(data.category || "altro");
-        setAddress(data.address || "");
-        if (data.latitude != null && data.longitude != null) {
-          setCoords({ lat: data.latitude, lng: data.longitude });
-          setAddressSelected({
-            display_name: data.address || "",
-            short_label: data.address || "",
-            lat: data.latitude,
-            lng: data.longitude,
-          });
-        }
-        const urls: string[] = (data as any).image_urls && (data as any).image_urls.length > 0
-          ? (data as any).image_urls
-          : (data.image_url ? [data.image_url] : []);
-        setExistingUrls(urls);
-        setImagePreviews(urls);
-        setLoadingItem(false);
-      });
+    (async () => {
+      const { data, error } = await supabase
+        .from("items")
+        .select("*")
+        .eq("id", editId)
+        .eq("user_id", user.id)
+        .single();
+      if (error || !data) {
+        toast.error(t("publish.error"));
+        navigate("/profile");
+        return;
+      }
+      setTitle(data.title);
+      setDescription(data.description || "");
+      setCategory(data.category || "altro");
+      setAddress(data.address || "");
+      // items.latitude/longitude are the FUZZED public coords (BUG-22). For edit
+      // prefill we need the owner's EXACT coords, otherwise re-saving would drift
+      // the public marker away from the true point. Read them via the owner RPC.
+      const { data: exact } = await supabase.rpc("get_item_exact_location", { p_item_id: editId });
+      const loc: any = Array.isArray(exact) ? exact[0] : exact;
+      const lat = loc?.latitude ?? data.latitude ?? null;
+      const lng = loc?.longitude ?? data.longitude ?? null;
+      if (lat != null && lng != null) {
+        setCoords({ lat, lng });
+        setAddressSelected({
+          display_name: data.address || "",
+          short_label: data.address || "",
+          lat,
+          lng,
+        });
+      }
+      const urls: string[] = (data as any).image_urls && (data as any).image_urls.length > 0
+        ? (data as any).image_urls
+        : (data.image_url ? [data.image_url] : []);
+      setExistingUrls(urls);
+      setImagePreviews(urls);
+      setLoadingItem(false);
+    })();
   }, [editId, user]);
 
   // Restore draft from localStorage on mount (only for new items, not edits).
