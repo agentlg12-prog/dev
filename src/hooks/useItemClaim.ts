@@ -133,6 +133,8 @@ export const useItemClaim = (itemId: string) => {
         toast({ title: "Già richiesto", description: "Hai già una richiesta attiva su questo oggetto.", variant: "destructive" });
       } else if (error?.message?.includes("cannot_claim_own_item")) {
         toast({ title: "Non permesso", description: "Non puoi reclamare un tuo oggetto.", variant: "destructive" });
+      } else if (error?.message?.includes("banned")) {
+        toast({ title: "Account sospeso", description: "Il tuo account è stato sospeso e non può sbloccare oggetti.", variant: "destructive" });
       } else {
         toast({ title: "Errore", description: error.message, variant: "destructive" });
       }

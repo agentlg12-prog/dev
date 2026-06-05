@@ -105,14 +105,18 @@ Each area is a checklist to sweep systematically. We tackle one area at a time; 
 - [x] Publisher reward (1 key / 3 completed pickups): bounded by token_burns; documented deflationary math (worst case 83% < 100%). Farming costs the claimer a key each pickup. Low risk ✓
 - [x] Negative balance guard: `balance < 1` check before decrement ✓ (no negative possible)
 
-### C. Auth & sessions
-- [ ] Magic link flow end-to-end (new user creation, existing user, expired link)
-- [ ] OAuth (Google) callback + session detection; mobile deep-link return (Capacitor)
-- [ ] `mailer_autoconfirm` / email confirmation settings correct
-- [ ] Session persistence/refresh edge cases (Safari/iOS INITIAL_SESSION null — partially handled in AuthContext)
-- [ ] Protected routes: are `/publish`, `/profile`, `/admin`, `/premium` properly gated client + RLS server?
-- [ ] Admin authorization: `useIsAdmin` + server-side admin checks (RLS / function role checks) — can a non-admin hit admin functions?
-- [ ] delete-account: data cleanup (orphans) + Stripe cancel (BUG-3)
+### C. Auth & sessions ☑ DONE (deep re-check 2026-06-05 — BUG-13 fixed, BUG-14 open)
+- [x] Magic link + Google web flow: works (signInWithOtp / native OAuth; session via AuthContext detectSessionInUrl) ✓
+- [x] **OAuth/magic-link on native Capacitor app: BROKEN (BUG-14)** — no `App.addListener('appUrlOpen')` / deep-link handler (only push listeners exist). The OAuth redirect & magic-link open the web URL, never landing the session in the native app. Web unaffected. Mobile-only; fix before iOS/Android release (add deep-link handler + universal/app links + `exchangeCodeForSession`). 🟠
+- [x] `mailer_autoconfirm = false` ✓ (email confirmation required)
+- [x] Session persistence/refresh: AuthContext uses onAuthStateChange + getSession with INITIAL_SESSION-null guard ✓
+- [x] Protected routes: AdminLayout gates client-side; **server-side is the real gate** (RLS + admin RPCs) ✓
+- [x] **Admin authorization: SOLID** ✓ — all admin RPCs (`get_admin_*`, `set_user_admin_role`, `admin_set_user_ban`) are SECURITY DEFINER and start with `IF NOT has_role(auth.uid(),'admin') THEN RAISE 'unauthorized'`. `user_roles` RLS ("Admins manage roles") blocks self-promotion. `set_user_admin_role` blocks removing own admin; `admin_set_user_ban` blocks self-ban. No privilege escalation found.
+- [x] **Ban enforcement:** RLS `NOT is_banned()` on items/claims/messages INSERT ✓ — BUT `claim_item` (SECURITY DEFINER) bypassed it → **BUG-13 (banned users could still claim)**, FIXED via `20260605150000_enforce_ban_in_claim_item.sql` (explicit is_banned check) ☑
+- [x] delete-account: Stripe cancel (BUG-3 ✓). Data orphan cleanup on user delete → defer to Area M.
+
+#### BUG-13 — claim_item bypassed ban enforcement ☑ FIXED (2026-06-05)
+#### BUG-14 — Native (Capacitor) OAuth + magic-link don't complete (no deep-link handler) ☐ (mobile-only, pre-release)
 
 ### D. RLS & database security
 - [ ] Per-table RLS: items, claims, messages, user_tokens, subscriptions, profiles, moderation_decisions, notifications, device_tokens, urban_areas, appeals
