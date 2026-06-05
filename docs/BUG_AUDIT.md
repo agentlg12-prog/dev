@@ -213,11 +213,12 @@ raw `.then` data-load effects in PublishItem/ItemDetail can setState after unmou
 - [ ] Transactional emails (purchase confirmation, claim notifications) NOT wired — `enqueue_email` has no callers; payments-webhook has a TODO. Feature gap, not a bug (users get in-app notifications + Stripe receipt). Wire up via submit-content-style send if wanted.
 - Low/noted: email_change confirmation recipient nuance (secure email change sends to old+new) — app is passwordless (magic link + Google) and likely never triggers email change.
 
-### I. Cron jobs & background
-- [ ] pg_cron jobs present + correct: expire-pending-claims (5m), send-pickup-reminders (15m), recompute-clusters (3:30), finalize-monthly-winners (monthly), email dispatcher (if still used)
-- [ ] Email queue cron — needed only if transactional queue is used; verify or remove
-- [ ] Timezone correctness for monthly leaderboard close
-- [ ] Failure visibility (cron job errors silent?)
+### I. Cron jobs & background ☑ DONE (2026-06-05)
+- [x] All 4 pg_cron jobs present and **healthy — 0 failures across 355+ runs** (verified via cron.job_run_details): expire-pending-claims (5m, 266 ok), send-pickup-reminders (15m, 88 ok), recompute-clusters (3:30, ok), finalize-monthly-winners (monthly).
+- [x] finalize-monthly-winners has "never run" — expected: it was created (db push) AFTER the 1st of the month, so its first run is July 1. **Dry-run (begin/select/rollback) executes without error** → no latent bug; will run fine.
+- [x] No process-email-queue cron (email queue dormant — confirmed Area E, not a bug).
+- [ ] 🟡 **Timezone**: DB is UTC; app daily logic is Europe/Rome (premium unlock). Cron schedules + `token_burns.month_key`/finalize use UTC `to_char(now(),'YYYY-MM')` → the monthly leaderboard period is UTC-based (closes ~01:05–02:05 Rome on the 1st). Internally consistent (burns+finalize both UTC, no corruption), but daily=Rome vs monthly=UTC is a minor inconsistency. Low — fix would key the month on Europe/Rome.
+- [ ] 🟡 Failure visibility: cron failures are logged in `cron.job_run_details` but there's no alerting — a future silent failure wouldn't notify. Low (0 failures now). See Area N.
 
 ### J. Mobile / Capacitor
 - [ ] OAuth deep-link return on Android/iOS (custom scheme / appUrlOpen) — magic link + Google
