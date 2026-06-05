@@ -25,13 +25,11 @@ export function usePremiumDailyUnlock() {
     queryKey: ["premium-daily-unlock", user?.id],
     queryFn: async () => {
       if (!user) return null;
-      const { data, error } = await supabase
-        .from("user_profiles")
-        .select("premium_last_unlock_at")
-        .eq("user_id", user.id)
-        .maybeSingle();
+      // premium_last_unlock_at is no longer directly SELECTable by clients
+      // (privacy); read own value via a SECURITY DEFINER function.
+      const { data, error } = await supabase.rpc("get_my_premium_last_unlock");
       if (error) throw error;
-      return (data?.premium_last_unlock_at as string | null) ?? null;
+      return (data as string | null) ?? null;
     },
     enabled: !!user && isPremium,
   });
