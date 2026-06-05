@@ -152,14 +152,15 @@ Second pass swept **all** write policies (INSERT/UPDATE/DELETE) across every pub
 - [ ] Service-role-only RPCs not callable by anon/authenticated (enqueue_email, move_to_dlq, etc.)
 - [ ] Views/leaderboard: no PII leakage (emails, exact coords)
 
-### E. Edge functions (general)
-- [ ] Auth check present + correct on each function (getUser/getClaims); `verify_jwt` config.toml matches intent
-- [ ] Input validation / size limits on all bodies
-- [ ] Error handling: no secret leakage in error messages; correct status codes
-- [ ] CORS: `*` acceptable? tighten to re-token.app where possible
-- [ ] send-push-notification: FCM payload, auth (only callable by trigger/service role), token cleanup on invalid
-- [ ] process-email-queue: now unused for auth emails (direct send) — is it still wired to a cron? dead code? transactional path
-- [ ] auth-email-hook: Standard Webhooks verification correctness, all action types covered
+### E. Edge functions (general) ☑ DONE (2026-06-05) — healthy, no high/critical
+- [x] Auth correct on each fn: create-checkout/create-portal (verify_jwt=false but DO their own getClaims/getUser → 401 if unauth) ✓; moderate-item/delete-account/send-push default verify_jwt=true + internal getUser ✓; payments-webhook (HMAC), auth-email-hook (Standard Webhooks), get-stripe-price/geocode (intentionally public) ✓
+- [x] **send-push-notification: SECURE** — "proof-of-trigger" auth: verifies the notification row exists & matches user_id+content; `notifications` isn't INSERTable by anon/auth, so callers can't spoof pushes (replay limited to own notifs — harmless). Link restricted to internal paths (no phishing). Dead-token cleanup ✓. Minor (low): dispatches the request-supplied `link` rather than the verified `notif.link` (still internal-only).
+- [x] Input validation: priceId regex, body field checks, title/description/image slicing ✓
+- [x] Error handling: no secret leakage in responses (grep clean). Low: some fns return raw `error.message`/`String(e)` (minor info disclosure)
+- [x] CORS `*` everywhere — acceptable for authenticated APIs (low)
+- [x] **process-email-queue / enqueue_email / pgmq queues = unused dormant infra** — `enqueue_email` has ZERO call sites (auth-email-hook sends directly via Resend), and no `process-email-queue` cron exists on this project → nothing enqueued, nothing lost. Transactional emails simply aren't wired up (per the payments-webhook TODO). Not a bug; remove or wire up later if wanted.
+- [x] Cron jobs present: expire-pending-claims (5m), send-pickup-reminders (15m), recompute-clusters (3:30), finalize-monthly-winners (monthly) ✓
+- Low/noted: no per-user rate limit on moderate-item (authenticated AI calls → Gemini cost/quota abuse → quota exhaustion degrades moderation to fail-open); get-stripe-price/geocode-search public → unbounded upstream calls (rate-limit abuse).
 
 ### F. Moderation
 - [ ] Item moderation: enforcement (✓ blocks), fail-open policy acceptable?, edit-mode images (BUG-7)
