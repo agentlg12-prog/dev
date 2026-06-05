@@ -171,7 +171,13 @@ Second pass swept **all** write policies (INSERT/UPDATE/DELETE) across every pub
 - [x] Cron jobs present: expire-pending-claims (5m), send-pickup-reminders (15m), recompute-clusters (3:30), finalize-monthly-winners (monthly) ✓
 - Low/noted: no per-user rate limit on moderate-item (authenticated AI calls → Gemini cost/quota abuse → quota exhaustion degrades moderation to fail-open); get-stripe-price/geocode-search public → unbounded upstream calls (rate-limit abuse).
 
-### F. Moderation ☑ DONE (2026-06-05)
+### F. Moderation ☑ DONE + DEEP RE-CHECK VERIFIED END-TO-END (2026-06-05)
+**Live end-to-end test (real user JWT) confirmed the server-side enforcement:**
+- `publish-item`: legit item → created (`ok`); "AK-47 assault rifle" → `blocked:weapons` ✓
+- `submit-content` question: benign → inserted; phone "333 1234567" & email → `blocked:contact`; "sei uno stronzo" → `blocked:inappropriate` ✓ (filters match the client exactly)
+- **Bypass closed**: direct REST `POST /rest/v1/items` and `/rest/v1/item_questions` → `403 row violates RLS` ✓
+- publish-item correctly calls moderate-item internally (forwarded user JWT) and attaches the decision; on block the client cleans up uploaded images. authz (claim participant / item owner) re-implemented server-side and verified.
+
 - [x] Item moderation: client UI blocks on allowed=false ✓; fail-open on infra error (acceptable); edit-mode existing images now moderated (BUG-7 ☑). BUT enforcement is client-side only — direct insert bypasses it (BUG-25, architectural).
 - [x] Chat moderation: client-side filters only (BUG-5) — `useClaimChat.sendMessage` inserts directly with no content check; messages INSERT RLS gates participant/ban but NOT content. Bypassable via direct API. Architectural fix (server-side trigger/edge fn). Documented; not patched (plpgsql regex port risks false positives blocking legit chat).
 - [x] Appeals flow: RLS-gated correctly — users INSERT own appeals (CHECK user_id=self), admins read all + UPDATE (has_role). log-message-moderation requires auth, only logs. ✓ (low: appeal INSERT doesn't verify the decision belongs to the appellant → appeal spam)
