@@ -98,7 +98,8 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 
 - [x] ✅ **Area L — i18n & accessibilità** (2026-06-05): chiavi allineate (312, 0 mancanti), persistenza lingua + `<html lang>`, `aria-label` switcher, rimosse 130 chiavi morte `call.*`, aggiunta `profile.someone_claimed`, data Leaderboard locale-aware. **Resta BUG-27** ↓.
 - [ ] 🟡 **BUG-27 — Stringhe italiane hardcoded** (non passano da `t()`) — più ampio del previsto: oltre a `Premium.tsx` (quasi tutta) e alla riga abbonamento di `Profile.tsx`, anche **toast** (AppealDialog, PublishItem, Header, Index, AdminAppeals), **placeholder** (BetaGate, ItemsMap, UrbanAreaSearchDialog, AdminUsers, AdminAppeals) e **aria-label** (NotificationBell, Leaderboard, ItemDetail…). Gli utenti non italiani vedono un mix di lingue. Fix: ~35 chiavi × 5 lingue + instradare su `t()`/`LOCALE_TAG`. (`t()` senza interpolazione → concatenazione label+valore.)
-- [ ] 🟠 **Area M — Data integrity & config**: cascade FK / cleanup orfani su delete item/user/claim, coerenza migration, indici sui path caldi (claims by item/status, items by geo/urban_area, messages by claim).
+- [x] ✅ **Area M — Data integrity & config** (2026-06-05): FK/cascade interni ok, indici hot-path ottimi, config allineata. **BUG-29 fixato** (la cancellazione account ora cancella davvero tutti i dati via `delete_user_data`). 
+- [ ] 🟡 **Hardening FK→auth.users** (opzionale): aggiungere FK `ON DELETE CASCADE` verso `auth.users` su tutte le tabelle con `user_id`, così anche una cancellazione utente fatta dalla **dashboard Supabase** (che bypassa la edge function) pulisce da sola. I dati sono già senza orfani → i vincoli si aggiungono puliti.
 - [ ] 🟠 **Area N — Observability**: vedi sezione 8.
 
 ---

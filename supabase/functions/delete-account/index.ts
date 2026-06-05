@@ -58,6 +58,20 @@ Deno.serve(async (req) => {
       console.error("Subscription cleanup error (continuing with deletion):", e);
     }
 
+    // BUG-29: erase all of the user's data rows BEFORE deleting the auth user.
+    // No public table has an ON DELETE CASCADE FK to auth.users, so without this
+    // the profile/items/messages/points/tokens would be orphaned and stay public.
+    const { error: purgeError } = await adminClient.rpc("delete_user_data", {
+      p_user_id: user.id,
+    });
+    if (purgeError) {
+      console.error("delete_user_data failed", purgeError);
+      return new Response(JSON.stringify({ error: "Failed to delete account data" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { error: deleteError } = await adminClient.auth.admin.deleteUser(user.id);
     if (deleteError) {
       return new Response(JSON.stringify({ error: deleteError.message }), {

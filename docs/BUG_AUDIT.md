@@ -276,11 +276,18 @@ Deep re-check (2026-06-05): the gap is **broader than page bodies** — a whole 
 #### BUG-28 — Inputs without accessible names (placeholder-only) ☑ PARTIALLY FIXED 🟡 (a11y, WCAG 4.1.2/3.3.2)
 - Many `<Input>/<textarea>` relied **only on `placeholder`**, which is not an accessible name (not reliably announced; vanishes on input). **Fixed (added `aria-label`):** `ItemDetail` ×3 (chat/question/answer — the key interactive fields, reuse `t()` keys), `AddressAutocomplete`, `AppealDialog`, `BetaGate` (password), `ItemsMap`, `AdminUsers`, `AdminAppeals`. **Acceptable as-is:** `UrbanAreaSearchDialog` uses cmdk `CommandInput` (role=combobox + placeholder); `Profile` avatar input is a hidden file picker triggered by a labeled control. Build ✓, tsc ✓, tests ✓.
 
-### M. Data integrity & config
-- [ ] FK cascades / orphan cleanup on item/user/claim deletion
-- [ ] Migration consistency (idempotency notices seen on push — review any skipped objects)
-- [ ] `supabase/config.toml` project_id matches active project (✓ kwqdyfdqxccuwgxxgoyr)
-- [ ] Indexes on hot query paths (claims by item/status, items by geo/urban_area, messages by claim)
+### M. Data integrity & config ☑ DONE (2026-06-05) — BUG-29 fixed (account-deletion data erasure)
+- [x] **FK cascades within `public`: correct** ✓ — `items → claims → messages` all `ON DELETE CASCADE`; `item_likes/item_questions → items` CASCADE; `urban_areas` refs `SET NULL` for user data (profiles/zones/token_burns) and CASCADE for derived (monthly_winners/aliases). Deleting an item cleanly removes its claims/messages/likes/questions.
+- [x] **🔴 No FK to `auth.users` anywhere → account deletion orphaned ALL user data (BUG-29, FIXED)** — see below.
+- [x] **Orphan scan: clean** — 0 orphans across items/claims/messages/profiles/tokens/etc.; only **1 orphan `notification`** (residue of an earlier deletion under the old flow) → cleaned in the migration.
+- [x] **Indexes on hot paths: excellent** ✓ — claims(item_id, item_status, claimer_id, claimer_status), items(status, user_id), messages(claim_id), item_questions(item_id, asker+created), item_likes(item_id, user_id, uniq), notifications(user+created, partial user+unread). No missing hot-path index found.
+- [x] `supabase/config.toml` `project_id = kwqdyfdqxccuwgxxgoyr` ✓ matches active project. 73 migrations, local↔remote in sync (all applied via db push).
+- Views (`user_keys`/`key_burns`/`monthly_winners_keys`) need no FK; audit/economy tables (`token_burns`/`monthly_winners`/`moderation_*`) are `user_id NOT NULL` (can't SET NULL → erased on delete).
+
+#### BUG-29 — Account deletion orphaned all user data (privacy/GDPR + functional) ☑ FIXED (2026-06-05) 🔴
+- `delete-account` cancelled Stripe then called `auth.admin.deleteUser()`, but **no public table has an `ON DELETE CASCADE` FK to `auth.users`**, so every `user_id` row survived: the **profile (name/avatar) stayed on the leaderboard/public profiles**, the user's **items stayed published & claimable**, and claims/messages/points/tokens/subscriptions all lingered. A "deleted" account was not actually erased → GDPR right-to-erasure violation + functional bug.
+- **Fix:** `20260605250000_delete_user_data.sql` adds SECURITY DEFINER `delete_user_data(uuid)` (service_role-only) that erases all of the user's rows in dependency-safe order (items first → cascades claims/messages/likes/questions; then the user's activity on others' items; moderation/appeals; notifications/devices/economy/points; billing/balances/roles/profile). `delete-account` now calls it **before** `deleteUser` and aborts on failure. Pre-existing orphan notification cleaned. Verified: function executes cleanly, 0 orphans, EXECUTE = service_role only.
+- **Future hardening (optional, `TODO.md`):** add `ON DELETE CASCADE` FKs to `auth.users` so even a *dashboard* user-deletion (bypassing the edge fn) self-cleans. Data is already orphan-free, so the constraints would add cleanly.
 
 ### N. Observability
 - [ ] Error tracking (none — consider Sentry or CF/Supabase logs)
