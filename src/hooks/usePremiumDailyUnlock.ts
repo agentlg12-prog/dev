@@ -4,11 +4,11 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/useSubscription";
 
 // Returns true if the given ISO timestamp falls on the current calendar day
-// in Europe/Rome (matches the DB-side enforcement timezone).
-function isSameRomeDay(iso: string | null | undefined): boolean {
+// in UTC (matches the DB-side enforcement timezone).
+function isSameUtcDay(iso: string | null | undefined): boolean {
   if (!iso) return false;
   const fmt = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Rome",
+    timeZone: "UTC",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -34,7 +34,7 @@ export function usePremiumDailyUnlock() {
     enabled: !!user && isPremium,
   });
 
-  const usedToday = isPremium && isSameRomeDay(lastUnlockAt);
+  const usedToday = isPremium && isSameUtcDay(lastUnlockAt);
 
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: ["premium-daily-unlock", user?.id] });
