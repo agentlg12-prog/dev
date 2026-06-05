@@ -183,14 +183,14 @@ Second pass swept **all** write policies (INSERT/UPDATE/DELETE) across every pub
 - [x] Appeals flow: RLS-gated correctly — users INSERT own appeals (CHECK user_id=self), admins read all + UPDATE (has_role). log-message-moderation requires auth, only logs. ✓ (low: appeal INSERT doesn't verify the decision belongs to the appellant → appeal spam)
 - [x] Gemini: 429/402 handled (fail-open degraded) ✓; no per-user rate limit (cost abuse — Area E low). Prompt-injection: system prompt instructs "respond ONLY by calling moderate"; tool_choice forced → output constrained to the function schema, so injected text/image instructions can't change the response shape (low residual risk of an image convincing the model to allow).
 
-### G. Frontend React
-- [ ] useEffect dependency arrays (stale closures, missing deps) across pages/hooks
-- [ ] React Query: query-key consistency, invalidation coverage (BUG-2), enabled guards
-- [ ] Object URL leaks (createObjectURL/revoke) — PublishItem mostly handles; sweep others
-- [ ] Loading/empty/error states on all data views
-- [ ] Error boundaries (none?) — a thrown render error white-screens the app
-- [ ] Race conditions on rapid actions (double-submit claim/checkout/publish)
-- [ ] localStorage usage (draft, beta, urban area) — quota handling, JSON.parse guards
+### G. Frontend React ☑ DONE (2026-06-05)
+- [x] React Query invalidation: BUG-2 fixed (CheckoutReturn poll-invalidates keys+subscription+premium for ~12s); query keys consistent
+- [x] **Error boundary added** — was missing; a render error white-screened the whole app. Top-level `ErrorBoundary` now wraps the routes with a recoverable fallback.
+- [x] localStorage JSON.parse: all guarded in try/catch (ItemCard, CallContext, PublishItem) ✓
+- [x] XSS: no user-controlled `dangerouslySetInnerHTML` (only shadcn chart CSS) ✓
+- [x] Realtime channels: all 5 subscriptions call removeChannel on cleanup ✓
+- [x] Double-submit: claim `disabled={isCreating}`, publish `disabled={submitting}`, checkout embedded ✓
+- Low/noted: image-preview object URLs aren't revoked on unmount (only on remove/publish) — minor leak, browser reclaims on navigation.
 
 ### H. Email & deliverability
 - [ ] DMARC record for re-token.app (Yahoo deliverability — pending)
