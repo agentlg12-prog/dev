@@ -220,11 +220,29 @@ raw `.then` data-load effects in PublishItem/ItemDetail can setState after unmou
 - [x] ✅ **Timezone unified to UTC** (2026-06-05): the premium daily-unlock window used Europe/Rome while cron/month_key/finalize were UTC. Switched `claim_item` daily check + `usePremiumDailyUnlock` to UTC (`20260605230000_premium_daily_unlock_utc.sql`, verified deployed). Now daily + monthly + cron are all UTC-consistent.
 - [ ] 🟡 Failure visibility: cron failures are logged in `cron.job_run_details` but there's no alerting — a future silent failure wouldn't notify. Low (0 failures now). See Area N.
 
-### J. Mobile / Capacitor
-- [ ] OAuth deep-link return on Android/iOS (custom scheme / appUrlOpen) — magic link + Google
-- [ ] Push notifications: FCM setup, permission flow, token registration/cleanup (`usePushNotifications`)
-- [ ] capacitor.config server.url = re-token.app — implications (live reload vs bundled)
-- [ ] Safe-area / viewport handling
+### J. Mobile / Capacitor ☑ DONE (2026-06-05) — BUG-24 fixed; BUG-14/23 are pre-release config (need external accounts)
+**Architecture note (by design, but flag it):** `capacitor.config.ts` sets `server.url = 'https://re-token.app'`, so the native app is a **thin WebView wrapper that loads the live remote site** (the bundled `dist` is ignored at runtime). Pros: ship web fixes instantly, no app-store review per change. Cons: (1) **App Store rejection risk** — Apple Guideline 4.2 (minimum functionality) / 2.5.x often rejects pure web-wrappers; push + native shell help but it's a real risk; (2) no offline; (3) changes the auth-return story (below). Decision left to user.
+- [x] **Safe-area / viewport: OK** ✓ — `index.html` viewport has `viewport-fit=cover`, `src/index.css` uses `env(safe-area-inset-*)`, iOS `contentInset:'always'`, Android respects `width=device-width`. No issue.
+- [x] **OAuth/magic-link return: BROKEN (BUG-14)** — confirmed + refined below.
+- [x] **Push notifications: NON-FUNCTIONAL on real devices (BUG-23)** — confirmed below (no FCM/APNs config).
+- [x] **device_token cross-user leak (BUG-24): FIXED** — see below.
+- [x] Build pipelines reviewed: `.github/workflows/build-apk.yml` builds a **debug** APK (`assembleDebug`, unsigned — fine for testing, NOT a Play release AAB) + triggers Codemagic iOS (`codemagic.yaml`, `CODE_SIGNING_ALLOWED=NO` → unsigned archive). No release signing wired yet (pre-release, expected).
+
+#### BUG-23 — Push notifications non-functional on devices (no FCM/APNs config) ☐ 🟠 (pre-release; needs external setup)
+- **Android:** no `android/app/google-services.json`. `android/app/build.gradle` explicitly logs *"google-services.json not found … Push Notifications won't work"* and skips the `com.google.gms.google-services` plugin → FCM registration never succeeds (`registrationError`). Requires creating a Firebase project and adding `google-services.json`.
+- **Android 13+ permission:** `POST_NOTIFICATIONS` was missing from the manifest → notifications wouldn't display / no permission prompt. **FIXED** (added to `AndroidManifest.xml`).
+- **iOS:** no `App.entitlements` with `aps-environment`, no Push capability → APNs registration fails on device. Requires Apple Developer account: enable Push capability, create an APNs key, add the entitlement.
+- **Net:** the whole push stack (`usePushNotifications`, `device_tokens`, `send-push-notification` edge fn) is dead on real devices until Firebase (Android) + APNs (iOS) are configured. Server side is already correct (Area E verified send-push is secure). Not code-fixable here — needs the user's external accounts.
+
+#### BUG-24 — Push device token could belong to multiple users (cross-user push leak) ☑ FIXED (2026-06-05) 🟠
+- `device_tokens` is unique on `(user_id, token)` and its DELETE policy is `auth.uid() = user_id`. When user A logs out and user B logs in on the **same device**, B's client registers the same FCM/APNs token but **cannot remove A's row** (RLS) → a push to A still targets that physical device (B's phone). Privacy leak. Also no removal on logout.
+- **Fix:** `20260605240000_register_device_token_rpc.sql` adds SECURITY DEFINER `register_device_token(token, platform)` that first deletes the token from any **other** user, then upserts it for the caller (a physical device belongs to exactly one user at a time). `usePushNotifications` now calls the RPC instead of a direct upsert. EXECUTE granted to `authenticated`/`service_role` only (not anon/public). Verified deployed.
+
+#### BUG-14 — Native (Capacitor) OAuth + magic-link don't complete ☐ 🟠 (mobile-only, pre-release; needs external setup) — refined 2026-06-05
+With `server.url` remote-loading, the return path has two distinct gaps:
+- **Magic link:** the email link opens the **system browser**, not the app. Nothing routes `re-token.app` links back into the app: no iOS Universal Links (`public/.well-known/apple-app-site-association` absent), no Android App Links (no `<intent-filter>` for `VIEW`/`BROWSABLE` with `autoVerify`, no `assetlinks.json`), and no `App.addListener('appUrlOpen')` handler. → the session lands in the browser, not the app.
+- **Google OAuth:** Google **blocks `signInWithOAuth` inside an embedded WebView** (`disallowed_useragent`). It must be launched in an external/system browser (Capacitor `@capacitor/browser` Custom Tabs / `ASWebAuthenticationSession`) and the result handed back via a deep link.
+- **Fix (pre-release):** add Universal/App Links (host the two `.well-known` files on re-token.app + register the domains in Xcode/Manifest) **or** a custom URL scheme, add an `appUrlOpen` listener that calls `supabase.auth.exchangeCodeForSession(url)`, and launch Google via the Browser plugin. Needs Apple Developer + signing config, so deferred to mobile release.
 
 ### K. Performance & build
 - [ ] Bundle: single JS chunk 1.54 MB (gzip 447 KB) — code-split routes/Stripe/Leaflet/Recharts
