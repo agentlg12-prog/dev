@@ -5,10 +5,13 @@ import HowItWorks from "@/components/HowItWorks";
 import FAQ from "@/components/FAQ";
 import CategoryFilter from "@/components/CategoryFilter";
 import LocationFilter from "@/components/LocationFilter";
-import ItemsMap from "@/components/ItemsMap";
 import { useItems } from "@/hooks/useItems";
 import { useI18n } from "@/i18n/I18nContext";
-import { useState, useCallback, useMemo, useEffect } from "react";
+import { useState, useCallback, useMemo, useEffect, lazy, Suspense } from "react";
+
+// Leaflet (+ react-leaflet) is heavy and only needed in map view, which is not
+// the default. Lazy-load it so list-view visitors never download the map bundle.
+const ItemsMap = lazy(() => import("@/components/ItemsMap"));
 import { useLocation } from "react-router-dom";
 import { List, Map as MapIcon, MapPin } from "lucide-react";
 import { toast } from "sonner";
@@ -207,22 +210,30 @@ const Index = () => {
           {isLoading ? (
             <div className="text-center text-muted-foreground py-12">{t("items.loading")}</div>
           ) : view === "map" ? (
-            <ItemsMap
-              items={filteredItems.map((i: any) => ({
-                id: i.id,
-                title: i.title,
-                latitude: i.latitude ?? null,
-                longitude: i.longitude ?? null,
-                image_url: i.image_url ?? null,
-                address: i.address ?? null,
-              }))}
-              userPosition={userPos}
-              radiusKm={radius}
-              onUserPositionChange={(pos) => {
-                setUserPos(pos);
-                void reverseGeocode(pos.lat, pos.lng).then(setLocationLabel);
-              }}
-            />
+            <Suspense
+              fallback={
+                <div className="flex h-[60vh] items-center justify-center text-muted-foreground">
+                  {t("items.loading")}
+                </div>
+              }
+            >
+              <ItemsMap
+                items={filteredItems.map((i: any) => ({
+                  id: i.id,
+                  title: i.title,
+                  latitude: i.latitude ?? null,
+                  longitude: i.longitude ?? null,
+                  image_url: i.image_url ?? null,
+                  address: i.address ?? null,
+                }))}
+                userPosition={userPos}
+                radiusKm={radius}
+                onUserPositionChange={(pos) => {
+                  setUserPos(pos);
+                  void reverseGeocode(pos.lat, pos.lng).then(setLocationLabel);
+                }}
+              />
+            </Suspense>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {filteredItems.map((item, idx) => (

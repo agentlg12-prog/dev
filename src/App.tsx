@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { lazy, Suspense } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -9,26 +10,40 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import ScrollToTop from "@/components/ScrollToTop";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import Index from "./pages/Index.tsx";
-import Login from "./pages/Login.tsx";
-import ItemDetail from "./pages/ItemDetail.tsx";
-import KeyShop from "./pages/KeyShop.tsx";
-import PublishItem from "./pages/PublishItem.tsx";
-import Checkout from "./pages/Checkout.tsx";
-import CheckoutReturn from "./pages/CheckoutReturn.tsx";
-import NotFound from "./pages/NotFound.tsx";
-import Profile from "./pages/Profile.tsx";
-import PublicProfile from "./pages/PublicProfile.tsx";
-import Leaderboard from "./pages/Leaderboard.tsx";
-import Premium from "./pages/Premium.tsx";
-import Appeals from "./pages/Appeals.tsx";
-import AdminAppeals from "./pages/AdminAppeals.tsx";
-import AdminLayout from "./pages/admin/AdminLayout.tsx";
-import AdminDashboard from "./pages/admin/AdminDashboard.tsx";
-import AdminModeration from "./pages/admin/AdminModeration.tsx";
-import AdminUsers from "./pages/admin/AdminUsers.tsx";
 import AppealDialog from "./components/AppealDialog";
 
+// Index stays eager (landing page → instant first paint). Everything else is
+// code-split so the initial bundle excludes admin charts (Recharts), checkout
+// (Stripe) and other secondary routes until they're actually navigated to.
+const Login = lazy(() => import("./pages/Login.tsx"));
+const ItemDetail = lazy(() => import("./pages/ItemDetail.tsx"));
+const KeyShop = lazy(() => import("./pages/KeyShop.tsx"));
+const PublishItem = lazy(() => import("./pages/PublishItem.tsx"));
+const Checkout = lazy(() => import("./pages/Checkout.tsx"));
+const CheckoutReturn = lazy(() => import("./pages/CheckoutReturn.tsx"));
+const NotFound = lazy(() => import("./pages/NotFound.tsx"));
+const Profile = lazy(() => import("./pages/Profile.tsx"));
+const PublicProfile = lazy(() => import("./pages/PublicProfile.tsx"));
+const Leaderboard = lazy(() => import("./pages/Leaderboard.tsx"));
+const Premium = lazy(() => import("./pages/Premium.tsx"));
+const Appeals = lazy(() => import("./pages/Appeals.tsx"));
+const AdminAppeals = lazy(() => import("./pages/AdminAppeals.tsx"));
+const AdminLayout = lazy(() => import("./pages/admin/AdminLayout.tsx"));
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard.tsx"));
+const AdminModeration = lazy(() => import("./pages/admin/AdminModeration.tsx"));
+const AdminUsers = lazy(() => import("./pages/admin/AdminUsers.tsx"));
+
 const queryClient = new QueryClient();
+
+const RouteFallback = () => (
+  <div className="flex min-h-[60vh] items-center justify-center">
+    <div
+      className="h-8 w-8 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground"
+      role="status"
+      aria-label="Loading"
+    />
+  </div>
+);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -42,6 +57,7 @@ const App = () => (
           <BrowserRouter>
             <ScrollToTop />
             <ErrorBoundary>
+            <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/item/:id" element={<ItemDetail />} />
@@ -65,6 +81,7 @@ const App = () => (
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </Suspense>
             </ErrorBoundary>
           </BrowserRouter>
         </TooltipProvider>

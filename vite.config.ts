@@ -75,4 +75,21 @@ export default defineConfig(({ mode }) => ({
     },
     dedupe: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime", "@tanstack/react-query", "@tanstack/query-core"],
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Keep the React/router framework in a stable, separately-cached chunk so
+        // app-code updates (frequent, PWA autoUpdate) don't bust the framework cache.
+        // Heavy feature libs (leaflet/recharts/stripe) are split automatically by the
+        // route-level React.lazy boundaries that import them.
+        manualChunks(id) {
+          if (
+            /[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)
+          ) {
+            return "react-vendor";
+          }
+        },
+      },
+    },
+  },
 }));

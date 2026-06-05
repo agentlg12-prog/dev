@@ -244,12 +244,16 @@ With `server.url` remote-loading, the return path has two distinct gaps:
 - **Google OAuth:** Google **blocks `signInWithOAuth` inside an embedded WebView** (`disallowed_useragent`). It must be launched in an external/system browser (Capacitor `@capacitor/browser` Custom Tabs / `ASWebAuthenticationSession`) and the result handed back via a deep link.
 - **Fix (pre-release):** add Universal/App Links (host the two `.well-known` files on re-token.app + register the domains in Xcode/Manifest) **or** a custom URL scheme, add an `appUrlOpen` listener that calls `supabase.auth.exchangeCodeForSession(url)`, and launch Google via the Browser plugin. Needs Apple Developer + signing config, so deferred to mobile release.
 
-### K. Performance & build
-- [ ] Bundle: single JS chunk 1.54 MB (gzip 447 KB) — code-split routes/Stripe/Leaflet/Recharts
-- [ ] Image optimization in prod (ViteImageOptimizer) + asset sizes (hero-pixel-city 487 KB)
-- [ ] PWA/workbox caching correctness for re-token.app
-- [ ] N+1 / over-fetching in hooks; pagination on item lists & leaderboard
-- [ ] `npm audit` — dependency CVEs (15 reported at build time: 1 critical, 7 high)
+### K. Performance & build ☑ DONE (2026-06-05) — bundle code-split (~½ initial JS); BUG-26 fixed; recs noted
+- [x] **Bundle code-split** ✅ — was ONE 1,516 KB chunk loaded everywhere. Added route-level `React.lazy` (all pages except the eager landing `Index`) + lazy `ItemsMap` + a stable `react-vendor` manualChunk. **Initial home JS ≈ 750 KB** (`index` 585 + `react-vendor` 165) vs 1,516 KB before. Deferred out of first load: **AdminDashboard 385 KB (Recharts)** — never loads for normal users; **ItemsMap 155 KB (Leaflet)** — only on map view (default is list); Stripe checkout 14 KB — only at checkout; every secondary page its own chunk. Build ✓, tsc ✓, tests ✓.
+- [x] **Dead asset removed** — `src/assets/logo.png` (1.5 MB) was never imported (all code uses `logo.svg`, 1.3 KB). Deleted (repo bloat only; never shipped).
+- [x] PWA/workbox: precaches js/css/html/svg/woff2; runtime `NetworkFirst` scoped to `re-token.app/*` only (Supabase cross-origin not cached). Correct. `autoUpdate` → react-vendor split now keeps the framework cache stable across app-code updates.
+- [x] Hooks reviewed: no N+1 (each list is a single query; `useMyClaims` joins `items` inline). `useItems` (main feed) and `useLeaderboard` have **no pagination** — fine now, grows linearly. Admin lists already cap at `.limit(100..200)`. **Rec:** add pagination/`.range()` to the feed before scale.
+- [x] `npm audit`: 15 vulns (1 critical, 7 high) but **ALL in dev/build tooling** (vitest UI [critical, dev-only], postcss, minimatch, ws, yaml, esbuild) — **none ship to production runtime**. `npm audit fix` (non-`--force`) clears the non-breaking ones safely; the vitest "critical" is a local test-server issue only. Low real risk.
+- **Recs (not done, optional):** (1) `hero-pixel-city.png` 487 KB is the biggest shipped asset — convert to WebP/AVIF (lossless to preserve pixel art) to save ~250 KB; (2) further trim the 585 KB main chunk (Header/HeroSection/i18n/supabase are eager); (3) remove `lovable-tagger` dev dep (Lovable remnant, dev-only); (4) feed pagination.
+
+#### BUG-26 — Test suite couldn't run (vitest resolved config root to the parent folder) ☑ FIXED (2026-06-05)
+- `npm test` failed at load: *"Cannot find module …/Claude/src/test/setup.ts"* — vitest walked up and used a **stray parent-dir config** (`C:\Users\djlor\Desktop\Claude\{package.json,vite.config.ts,vitest.config.ts}`, outside the git repo) as its root, resolving `./src/test/setup.ts` one level too high. Fix: pin `root: __dirname` + absolute `setupFiles` in `vitest.config.ts`. Tests now pass (1/1). **Note for user:** those three stray files in `Desktop\Claude\` are not part of the repo and look accidental — consider deleting them to avoid future tooling confusion (left untouched, outside project scope).
 
 ### L. i18n & accessibility
 - [ ] Missing/unused translation keys across it/en/de/es/fr; hardcoded Italian strings in components
