@@ -118,7 +118,9 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    // Log server-side for observability; don't leak the raw error to the client.
+    console.error("create-checkout failed:", error instanceof Error ? error.message : String(error));
+    return new Response(JSON.stringify({ error: "checkout_failed" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

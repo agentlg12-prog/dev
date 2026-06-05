@@ -79,10 +79,11 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 
 ## 8. Observability (Area N — non ancora auditata a fondo)
 
-- [ ] 🟠 **Error tracking** — nessuno. Valutare Sentry (o log CF/Supabase) per errori frontend + edge function.
-- [ ] 🟠 **Alerting fallimenti cron** — i fallimenti finiscono solo in `cron.job_run_details`, **nessuna notifica**. Un fallimento silenzioso futuro non avviserebbe (oggi 0 fallimenti su 355+ run).
-- [ ] 🟡 **Logging strutturato** nelle edge function (presente solo in alcune).
-- [ ] 🟡 **Monitoraggio DLQ email** (se/quando si attiva la coda email).
+> **Area N auditata (2026-06-05):** aggiunto logging d'errore alle funzioni "soldi" mute (`create-checkout`/`create-portal-session`) + tolto il leak di `error.message`. Il resto richiede servizi esterni → sotto.
+- [ ] 🟠 **Error tracking** — nessuno. `ErrorBoundary` fa solo `console.error`, nessuna dipendenza Sentry/telemetria. Valutare Sentry (richiede account) o una tabella `client_errors` leggera per gli errori frontend.
+- [ ] 🟠 **Alerting fallimenti cron** — i fallimenti finiscono solo in `cron.job_run_details`, **nessuna notifica** (oggi 0 fallimenti su 427 run). Soluzione self-contained proposta: un pg_cron giornaliero che, se trova fallimenti nelle ultime 24h, invia una mail di alert all'admin via **Resend** (già configurato) — niente nuovi servizi esterni.
+- [x] ✅ **Logging edge function** — coperte le funzioni critiche; le pubbliche di lettura (`get-stripe-price`/`geocode-search`) restano leggere (accettabile).
+- [ ] 🟡 **Monitoraggio DLQ email** — code `auth_emails`/`transactional_emails` + `_dlq` esistono ma **vuote/dormienti** (email transazionali non cablate, vedi §4). Nulla da monitorare finché non si attivano.
 
 ---
 

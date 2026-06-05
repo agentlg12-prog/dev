@@ -61,8 +61,10 @@ serve(async (req) => {
     return new Response(JSON.stringify({ url: portal.url }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
-  } catch (error: any) {
-    return new Response(JSON.stringify({ error: error.message }), {
+  } catch (error) {
+    // Log server-side for observability; don't leak the raw error to the client.
+    console.error("create-portal-session failed:", error instanceof Error ? error.message : String(error));
+    return new Response(JSON.stringify({ error: "portal_failed" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

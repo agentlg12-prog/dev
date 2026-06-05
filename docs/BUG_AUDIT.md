@@ -295,10 +295,12 @@ Deep re-check (2026-06-05): the gap is **broader than page bodies** — a whole 
 - **Fix:** `20260605250000_delete_user_data.sql` adds SECURITY DEFINER `delete_user_data(uuid)` (service_role-only) that erases all of the user's rows in dependency-safe order (items first → cascades claims/messages/likes/questions; then the user's activity on others' items; moderation/appeals; notifications/devices/economy/points; billing/balances/roles/profile). `delete-account` now calls it **before** `deleteUser` and aborts on failure. Pre-existing orphan notification cleaned. Verified: function executes cleanly, 0 orphans, EXECUTE = service_role only.
 - **Future hardening (optional, `TODO.md`):** add `ON DELETE CASCADE` FKs to `auth.users` so even a *dashboard* user-deletion (bypassing the edge fn) self-cleans. Data is already orphan-free, so the constraints would add cleanly.
 
-### N. Observability
-- [ ] Error tracking (none — consider Sentry or CF/Supabase logs)
-- [ ] Structured logging in edge functions (present in some)
-- [ ] Dead-letter queue monitoring for emails
+### N. Observability ☑ DONE (2026-06-05) — logging gaps on money fns fixed; tracking/alerting are external (documented)
+- [x] **Baseline exists** — Supabase edge-function logs + Postgres logs + Cloudflare Workers logs are available by default; `cron.job_run_details` records every cron run. No aggregation/alerting layer on top.
+- [x] **Edge-function logging: fixed the silent money paths** — `create-checkout` & `create-portal-session` had **0 `console.*`** (a failed checkout logged nothing). Added `console.error` on the catch path **and** stopped returning raw `error.message` to the client (generic `checkout_failed`/`portal_failed` — also closes the Area E info-disclosure low). Deployed. `get-stripe-price`/`geocode-search` remain light (public read proxies — acceptable). Payment/email/moderation fns already log well (9 each).
+- [x] **No error tracking (frontend or backend aggregation)** 🟡 — `ErrorBoundary` only `console.error`s; no Sentry/telemetry dep. Prod crashes/edge errors are only visible in raw provider logs, not aggregated/searchable. **Rec (TODO):** add Sentry (needs account) or a lightweight `client_errors` insert path.
+- [x] **No cron-failure alerting** 🟡 — failures land in `cron.job_run_details` but nothing notifies (0 failures / 427 runs now, so latent). **Rec (TODO):** a daily pg_cron health-check that emails the admin via Resend (already configured) if any job failed in 24h — self-contained, no new external service.
+- [x] **DLQ monitoring: N/A** — pgmq queues `auth_emails`/`transactional_emails` + their `_dlq` exist but are **all empty (len=0, total=0)** — the email-queue infra is dormant/unused (auth-email-hook sends directly via Resend; no `process-email-queue` cron). Nothing to monitor until/unless transactional emails are wired (see `TODO.md` §4).
 
 ---
 
