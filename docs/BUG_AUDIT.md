@@ -187,10 +187,11 @@ Second pass swept **all** write policies (INSERT/UPDATE/DELETE) across every pub
 3rd pass verified the complex components: AddressAutocomplete is debounced AND
 request-id guarded (`requestIdRef`) → no stale-result race ✓; ItemsMap removes
 the Leaflet map on cleanup (`map.remove()`) → no map leak ✓; all useEffect realtime
-subscriptions clean up ✓. **Finding (not a bug): `CallContext` (WebRTC calls,
-~342 lines, + the `call_signals`/`call_blocks` tables & RLS) is DEAD CODE — no
-`CallProvider`/`useCall` is mounted anywhere in the app.** Either a removed/WIP
-feature; consider deleting it (and its tables) or finishing it. Low/noted:
+subscriptions clean up ✓. **Finding (resolved): `CallContext` (WebRTC calls,
+~342 lines, + the `call_signals`/`call_blocks` tables & RLS) was DEAD CODE — no
+`CallProvider`/`useCall` mounted anywhere. REMOVED 2026-06-05** (component deleted,
+tables dropped via `20260605220000_drop_unused_call_feature.sql`, build verified).
+Low/noted:
 raw `.then` data-load effects in PublishItem/ItemDetail can setState after unmount
 (React warning only, now also shielded by ErrorBoundary).
 
