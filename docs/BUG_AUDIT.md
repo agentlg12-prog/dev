@@ -276,7 +276,13 @@ Deep re-check (2026-06-05): the gap is **broader than page bodies** — a whole 
 #### BUG-28 — Inputs without accessible names (placeholder-only) ☑ PARTIALLY FIXED 🟡 (a11y, WCAG 4.1.2/3.3.2)
 - Many `<Input>/<textarea>` relied **only on `placeholder`**, which is not an accessible name (not reliably announced; vanishes on input). **Fixed (added `aria-label`):** `ItemDetail` ×3 (chat/question/answer — the key interactive fields, reuse `t()` keys), `AddressAutocomplete`, `AppealDialog`, `BetaGate` (password), `ItemsMap`, `AdminUsers`, `AdminAppeals`. **Acceptable as-is:** `UrbanAreaSearchDialog` uses cmdk `CommandInput` (role=combobox + placeholder); `Profile` avatar input is a hidden file picker triggered by a labeled control. Build ✓, tsc ✓, tests ✓.
 
-### M. Data integrity & config ☑ DONE (2026-06-05) — BUG-29 fixed (account-deletion data erasure)
+### M. Data integrity & config ☑ DONE + DEEP RE-CHECK (2026-06-05) — BUG-29 fixed; item-FK hardening added
+**Deep re-check verified `delete_user_data` completeness + item-deletion integrity:**
+- **Views resolve to erased base tables** ✓ — `user_keys→user_tokens`, `key_burns→token_burns`, `monthly_winners_keys→monthly_winners` (just RE-TOKEN→RE-KEY rename aliases). No hidden key/ledger table.
+- **All user-personal columns covered** ✓ — beyond `user_id`, the user-referencing columns are `claims.claimer_id`, `messages.sender_id`, `item_questions.asker_id` (all erased). `claims.cancelled_by` / `moderation_appeals.reviewer_id` / `user_profiles.banned_by` are **admin-action references** (bare UUIDs, no PII) → left as-is (acceptable; they just point at a now-gone actor).
+- **Found + fixed: 4 tables had `item_id` with NO FK** → deleting an item (account deletion *or* a normal owner item-delete via the items DELETE policy) orphaned them. `20260605260000_item_fk_hardening.sql` adds: `item_watchers.item_id` **CASCADE** (watch meaningless without item — and this also auto-cleans other users' watches on a deleted user's items), and `notifications` / `moderation_decisions` / `message_moderation_decisions` `.item_id` **SET NULL** (keep the row, drop the dead link). All were orphan-free → constraints validated cleanly. **Now all 8 item references are constrained** (5 CASCADE, 3 SET NULL).
+
+
 - [x] **FK cascades within `public`: correct** ✓ — `items → claims → messages` all `ON DELETE CASCADE`; `item_likes/item_questions → items` CASCADE; `urban_areas` refs `SET NULL` for user data (profiles/zones/token_burns) and CASCADE for derived (monthly_winners/aliases). Deleting an item cleanly removes its claims/messages/likes/questions.
 - [x] **🔴 No FK to `auth.users` anywhere → account deletion orphaned ALL user data (BUG-29, FIXED)** — see below.
 - [x] **Orphan scan: clean** — 0 orphans across items/claims/messages/profiles/tokens/etc.; only **1 orphan `notification`** (residue of an earlier deletion under the old flow) → cleaned in the migration.
