@@ -347,76 +347,8 @@ const PublishItem = () => {
     }
 
     setSubmitting(true);
-    let moderationDecisionId: string | null = null;
     try {
-      // ----- Content moderation: check title/description + images BEFORE uploading -----
-      try {
-        const imagesForModeration: string[] = [];
-        // New files → compact data URLs (already downscaled JPEG)
-        for (const f of imageFiles.slice(0, 6)) {
-          try {
-            const dataUrl = await fileToCompactDataUrl(f);
-            imagesForModeration.push(dataUrl);
-          } catch {
-            // ignore unreadable file for moderation
-          }
-        }
-        // Existing already-uploaded URLs (edit mode) — pass as-is, Gemini fetches them
-        for (const url of existingUrls.slice(0, 6 - imagesForModeration.length)) {
-          if (typeof url === "string" && /^https?:\/\//.test(url)) {
-            imagesForModeration.push(url);
-          }
-        }
-
-        const { data: modData, error: modError } = await supabase.functions.invoke(
-          "moderate-item",
-          {
-            body: {
-              title: title.trim(),
-              description: description.trim(),
-              category,
-              images: imagesForModeration,
-            },
-          }
-        );
-        if (modError) {
-          // Network / function error — fail open but log
-          console.warn("Moderation call failed, allowing publish", modError);
-        } else if (modData && modData.allowed === false) {
-          moderationDecisionId = modData.decision_id ?? null;
-          const reason =
-            (modData.reason && String(modData.reason).trim()) ||
-            "Il contenuto non rispetta le regole della community.";
-          toast.error(reason, {
-            duration: 9000,
-            description: moderationDecisionId ? `Rif. ${moderationDecisionId.slice(0, 8)}` : undefined,
-            action: moderationDecisionId
-              ? {
-                  label: "Richiedi riesame",
-                  onClick: () =>
-                    openAppeal({ decisionId: moderationDecisionId!, kind: "item", reason }),
-                }
-              : undefined,
-          });
-          console.warn("[publish] blocked by moderation", {
-            decisionId: moderationDecisionId,
-            category: modData.category,
-          });
-          setSubmitting(false);
-          return;
-        } else if (modData) {
-          moderationDecisionId = modData.decision_id ?? null;
-          if (modData.degraded) {
-            console.warn("[publish] moderation degraded — allowed by default", {
-              decisionId: moderationDecisionId,
-            });
-          }
-        }
-      } catch (modErr) {
-        // Don't block publishing on moderation infra failure
-        console.warn("Moderation skipped due to error", modErr);
-      }
-
+      // Upload new images to storage (own folder).
       const uploadedUrls: string[] = [];
       for (const file of imageFiles) {
         const ext = file.name.split(".").pop();
@@ -429,7 +361,7 @@ const PublishItem = () => {
         uploadedUrls.push(urlData.publicUrl);
       }
 
-      // Preserve order from previews: existing URLs in the order they appear, plus new uploads in order
+      // Preserve order: existing URLs where they appear, plus new uploads in order.
       const finalUrls: string[] = [];
       let uploadIdx = 0;
       for (const url of imagePreviews) {
@@ -441,53 +373,48 @@ const PublishItem = () => {
         }
       }
 
-      const itemData = {
-        title: title.trim().slice(0, 200),
-        description: description.trim().slice(0, 2000) || null,
-        category,
-        address: (addressSelected.short_label || address).slice(0, 500),
-        latitude: coords.lat,
-        longitude: coords.lng,
-        image_url: finalUrls[0] || null,
-        image_urls: finalUrls.length > 0 ? finalUrls : null,
-      };
+      // Server-authoritative moderation + write (BUG-25). Direct items inserts/
+      // updates are blocked by RLS; publish-item moderates then writes.
+      const { data: result, error } = await supabase.functions.invoke("publish-item", {
+        body: {
+          id: editId || undefined,
+          title: title.trim(),
+          description: description.trim(),
+          category,
+          address: addressSelected.short_label || address,
+          latitude: coords.lat,
+          longitude: coords.lng,
+          image_urls: finalUrls,
+        },
+      });
+      if (error) throw error;
 
-      if (editId) {
-        const { error } = await supabase
-          .from("items")
-          .update(itemData)
-          .eq("id", editId)
-          .eq("user_id", user.id);
-        if (error) throw error;
-        if (moderationDecisionId) {
-          await supabase
-            .from("moderation_decisions")
-            .update({ item_id: editId })
-            .eq("id", moderationDecisionId)
-            .is("item_id", null);
+      if (result?.blocked) {
+        // Remove the just-uploaded (rejected) images to avoid orphans.
+        for (const u of uploadedUrls) {
+          const path = u.split("/item-images/")[1];
+          if (path) { try { await supabase.storage.from("item-images").remove([path]); } catch {} }
         }
-        toast.success(t("publish.updated"));
-      } else {
-        const { data: inserted, error } = await supabase.from("items").insert({
-          user_id: user.id,
-          ...itemData,
-        }).select("id").single();
-        if (error) throw error;
-        if (moderationDecisionId && inserted?.id) {
-          await supabase
-            .from("moderation_decisions")
-            .update({ item_id: inserted.id })
-            .eq("id", moderationDecisionId)
-            .is("item_id", null);
-        }
-        toast.success(t("publish.success"));
+        const reason =
+          (result.reason && String(result.reason).trim()) ||
+          "Il contenuto non rispetta le regole della community.";
+        const decisionId: string | null = result.decision_id ?? null;
+        toast.error(reason, {
+          duration: 9000,
+          description: decisionId ? `Rif. ${decisionId.slice(0, 8)}` : undefined,
+          action: decisionId
+            ? { label: "Richiedi riesame", onClick: () => openAppeal({ decisionId, kind: "item", reason }) }
+            : undefined,
+        });
+        setSubmitting(false);
+        return;
       }
 
-      // Clear draft on successful publish/update
+      toast.success(editId ? t("publish.updated") : t("publish.success"));
+
       if (draftKey) {
         try { localStorage.removeItem(draftKey); } catch {}
       }
-      // Revoke any local object URLs
       for (const url of imagePreviews) {
         if (url.startsWith("blob:")) {
           try { URL.revokeObjectURL(url); } catch {}

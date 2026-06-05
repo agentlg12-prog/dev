@@ -55,7 +55,10 @@ Legend: 🔴 high · 🟠 medium · 🟡 low · Status: ☐ open · ☑ fixed ·
 - No check for an existing active subscription, and no stable Stripe customer reuse → a user can subscribe twice (double billing, duplicate customers).
 - **Fix:** check `subscriptions` for an active sub before creating a subscription session; reuse a stable per-user Stripe customer.
 
-#### BUG-5 — Chat filters (contacts/spam/inappropriate) are client-only ☐
+#### BUG-5 — Chat + Q&A content filters were client-only ☑ FIXED (2026-06-05)
+> New `submit-content` edge function (service role) runs the SAME filters (`_shared/text-filters.ts`, verbatim copy) + re-implements participant/owner authz. Direct INSERT/UPDATE policies on messages & item_questions dropped; claim's initial auto-message moved into claim_item. Frontend hooks reroute through it. Per-surface: message=inappropriate; question=contact+inappropriate+spam; answer=contact+inappropriate. Original (now-resolved) description below.
+
+#### BUG-5 (orig) — Chat filters (contacts/spam/inappropriate) are client-only
 - **Files:** `src/lib/{contactFilter,spamFilter,inappropriateFilter}.ts` + message insert in `src/hooks/useItemClaim.ts:122`
 - Messages are inserted directly via `supabase.from("messages").insert(...)`; filters run only in the browser → bypassable via direct API calls (share contacts / banned content).
 - **Fix:** enforce filtering server-side (DB `BEFORE INSERT` trigger or a send-message edge function).
@@ -68,7 +71,10 @@ Legend: 🔴 high · 🟠 medium · 🟡 low · Status: ☐ open · ☑ fixed ·
 #### BUG-7 — Edit-mode moderation skipped existing images ☑ FIXED (2026-06-05)
 - Confirmed by test: Gemini's OpenAI-compat endpoint returns `400 "Cannot fetch content from the provided URL"` — it does NOT fetch remote URLs, and `moderate-item` only forwarded `data:` images, so existing already-uploaded photos (edit mode) went un-moderated. Fix: `moderate-item` now fetches http(s) image URLs server-side and inlines them as base64 before sending to Gemini. Deployed.
 
-#### BUG-25 — Item moderation is client-side only (direct insert bypasses it) ☐ (architectural; same class as BUG-5)
+#### BUG-25 — Item moderation was client-side only (direct insert bypassed it) ☑ FIXED (2026-06-05)
+> New `publish-item` edge function (service role) moderates via moderate-item (which now inlines image URLs, BUG-7) THEN writes the item. Direct items INSERT/UPDATE policies dropped (owner DELETE + status-change RPCs kept). PublishItem uploads images then calls publish-item; on block it cleans up the uploaded images + offers appeal. Original description below.
+
+#### BUG-25 (orig) — Item moderation is client-side only (direct insert bypasses it)
 - `PublishItem` calls `moderate-item` then inserts the item, but the `items` INSERT RLS policy doesn't require a passing moderation decision. A user can `supabase.from('items').insert(...)` directly (or invoke moderate-item, ignore the result, and insert anyway) → publish prohibited content unmoderated. Fix (product/architecture): route publish through an edge function that moderates THEN inserts (or insert as `status='pending_review'` and approve server-side). Not a one-line change.
 
 #### BUG-9 — Subscription period read from wrong place (Premium forever) ☑ FIXED (2026-06-05)
