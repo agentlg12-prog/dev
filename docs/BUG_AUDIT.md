@@ -203,7 +203,9 @@ raw `.then` data-load effects in PublishItem/ItemDetail can setState after unmou
 - [x] Double-submit: claim `disabled={isCreating}`, publish `disabled={submitting}`, checkout embedded ✓
 - Low/noted: image-preview object URLs aren't revoked on unmount (only on remove/publish) — minor leak, browser reclaims on navigation.
 
-### H. Email & deliverability ☑ DONE — DEEP (2026-06-05)
+### H. Email & deliverability ☑ DONE — DEEP RE-CHECK (2026-06-05)
+2nd pass — full DNS/auth verification: **DKIM** complete valid RSA key (218 chars, ends `…AQAB`), `d=re-token.app` → **aligned** with the From domain so DMARC passes via DKIM alignment ✓; **DMARC** exactly one record (no duplicates) ✓; **SPF** on `send.re-token.app` + **MX** `feedback-smtp.eu-west-1.amazonses.com` for Resend bounce handling ✓; no conflicting root SPF ✓. Hook `from = "RE-KEY <noreply@re-token.app>"` (DKIM-aligned), `to=[user.email]` ✓. **email_change nuance resolved**: the app exposes no email-change UI (no updateUser/new_email), so that flow never fires. All authentication (SPF+DKIM+DMARC) is correctly configured and aligned.
+
 - [x] **All 6 auth email templates render** ✓ (tested /preview: signup/magiclink/recovery/email_change/reauthentication/invite all 200 + valid HTML)
 - [x] Supabase Auth config verified via Management API: `hook_send_email_enabled=true`, URI correct, `rate_limit_email_sent=996` (raised), `mailer_autoconfirm=false`, OTP exp 3600s, site_url=re-token.app ✓
 - [x] SPF on `send.re-token.app` (`v=spf1 include:amazonses.com ~all`, Resend/SES) ✓; DKIM `resend._domainkey` ✓; Resend send verified earlier (Gmail delivered)
