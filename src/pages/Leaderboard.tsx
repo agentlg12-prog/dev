@@ -7,6 +7,7 @@ import {
   useMyMonthlyPoints,
 } from "@/hooks/useLeaderboard";
 import { useI18n } from "@/i18n/I18nContext";
+import { LOCALE_TAG } from "@/i18n/translations";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMemo, useState } from "react";
 import { Trophy, Crown, Medal, MapPin, AlertCircle, Search, Globe, Navigation, HelpCircle } from "lucide-react";
@@ -55,7 +56,7 @@ const getRankRowClass = (index: number, isMe: boolean) => {
 };
 
 const Leaderboard = () => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
   const { urbanAreaId: selectedUrbanArea, setUrbanAreaId, source, resolving, refreshFromGeo } = useDefaultUrbanArea();
@@ -77,7 +78,7 @@ const Leaderboard = () => {
   const isOutsideTop = !!user && myRankInList === 0 && (myGlobalRank ?? 0) > 0;
   const hasNoMonthlyPoints = !!myProfile && myMonthlyPoints === 0;
 
-  const monthLabel = new Date().toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+  const monthLabel = new Date().toLocaleDateString(LOCALE_TAG[locale], { month: "long", year: "numeric" });
   const initials = (myProfile?.display_name || "")
     .split(" ")
     .slice(0, 2)

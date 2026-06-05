@@ -12,7 +12,7 @@ const FLAG: Record<Locale, string> = {
 };
 
 const LanguageSwitcher = () => {
-  const { locale, setLocale, locales } = useI18n();
+  const { locale, setLocale, locales, t } = useI18n();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -48,6 +48,7 @@ const LanguageSwitcher = () => {
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-label={t("lang.label")}
         onClick={() => setOpen((current) => !current)}
         className="flex w-full items-center justify-between gap-1.5 p-2 text-muted-foreground transition-colors hover:text-foreground sm:w-auto sm:justify-start"
       >

@@ -255,10 +255,21 @@ With `server.url` remote-loading, the return path has two distinct gaps:
 #### BUG-26 — Test suite couldn't run (vitest resolved config root to the parent folder) ☑ FIXED (2026-06-05)
 - `npm test` failed at load: *"Cannot find module …/Claude/src/test/setup.ts"* — vitest walked up and used a **stray parent-dir config** (`C:\Users\djlor\Desktop\Claude\{package.json,vite.config.ts,vitest.config.ts}`, outside the git repo) as its root, resolving `./src/test/setup.ts` one level too high. Fix: pin `root: __dirname` + absolute `setupFiles` in `vitest.config.ts`. Tests now pass (1/1). **Note for user:** those three stray files in `Desktop\Claude\` are not part of the repo and look accidental — consider deleting them to avoid future tooling confusion (left untouched, outside project scope).
 
-### L. i18n & accessibility
-- [ ] Missing/unused translation keys across it/en/de/es/fr; hardcoded Italian strings in components
-- [ ] a11y: labels, alt text, focus management, color contrast, keyboard nav
-- [ ] Currency/number/date formatting per locale
+### L. i18n & accessibility ☑ DONE (2026-06-05) — 5 fixes applied; BUG-27 (hardcoded IT pages) open
+- [x] **Translation completeness: PERFECT** ✓ — all 5 locales (it/en/de/es/fr) have **identical key sets, 0 missing**. (Programmatic diff: 312 keys each after cleanup.)
+- [x] **`profile.someone_claimed` was used-but-undefined → showed the raw key** (the `|| "Qualcuno…"` fallback was dead: `t()` returns the key string, never ""). Added the key to all 5 locales. ✅
+- [x] **Removed 130 dead `call.*` keys** (26×5) — orphaned after the WebRTC call feature was deleted (Area G). ✅
+- [x] **Locale now persisted + `<html lang>` synced** — `setLocale` didn't save → language reset to the browser default on every reload; and `index.html` is static `lang="en"` while the app defaults to **Italian** (wrong for screen readers/SEO). `I18nProvider` now reads/writes `localStorage("rekey.locale")` and updates `document.documentElement.lang` on change. ✅
+- [x] **a11y:** all `<img>` have `alt` (22 imgs / 27 alt attrs) ✓; `LanguageSwitcher` already handled Escape + outside-click + `aria-expanded` — **added the missing `aria-label`** on the icon-only trigger. ✅ No user-controlled `dangerouslySetInnerHTML` (Area G). Low/noted: admin tables use `toLocaleString()` without a locale (admin-only).
+- [x] **Date formatting:** Leaderboard month label was hardcoded `it-IT` → now locale-aware via new `LOCALE_TAG[locale]`. ✅ (Premium/Profile subscription dates still hardcoded `it-IT` — folded into BUG-27.)
+- [x] t() has **no interpolation** support (`t(key)=>string`); phrases with variables are string-concatenated — relevant to BUG-27 remediation.
+
+#### BUG-27 — Hardcoded Italian strings on some pages (not wired to i18n) ☐ 🟡 (i18n gap)
+- Non-Italian users see **Italian** on these surfaces (the strings never go through `t()`):
+  - **`Premium.tsx`** — largely untranslated (~8+ literals: "Hai già usato il tuo sblocco gratuito…", "Gestisci abbonamento", "Apertura…", "Termina il / Si rinnova il" + `toLocaleDateString("it-IT")`).
+  - **`Profile.tsx`** — subscription line "termina/rinnovo il {it-IT date}".
+  - **`Appeals.tsx` / `PublishItem.tsx`** — a few toast/error literals ("Oggetto: …", "Il contenuto non rispetta…", "Geolocalizzazione non disponibile").
+- **Fix (feature work, not surgical):** add ~20 keys × 5 locales and route these through `t()` (and `LOCALE_TAG[locale]` for dates). Premium is the bulk. Left as a tracked TODO — translating whole pages inline risks quality issues. Logged in `TODO.md` §6.
 
 ### M. Data integrity & config
 - [ ] FK cascades / orphan cleanup on item/user/claim deletion
