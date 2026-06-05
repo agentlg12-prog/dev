@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "app.re_token.exchange"
+    namespace = "app.re_key.exchange"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.re_token.exchange"
+        applicationId "app.re_key.exchange"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

@@ -1,4 +1,4 @@
-package app.re_token.exchange;
+package app.re_key.exchange;
 
 import android.os.Bundle;
 import android.webkit.WebSettings;
