@@ -203,12 +203,13 @@ raw `.then` data-load effects in PublishItem/ItemDetail can setState after unmou
 - [x] Double-submit: claim `disabled={isCreating}`, publish `disabled={submitting}`, checkout embedded ✓
 - Low/noted: image-preview object URLs aren't revoked on unmount (only on remove/publish) — minor leak, browser reclaims on navigation.
 
-### H. Email & deliverability
-- [ ] DMARC record for re-token.app (Yahoo deliverability — pending)
-- [ ] SPF/DKIM verified (Gmail works → ok); sender reputation warm-up
-- [ ] Supabase Auth email rate limit raised
-- [ ] All auth email types render + send (signup/magiclink/recovery/email_change/reauthentication/invite)
-- [ ] Transactional emails (purchase confirmation) — currently TODO in webhook comment; wire up?
+### H. Email & deliverability ☑ DONE — DEEP (2026-06-05)
+- [x] **All 6 auth email templates render** ✓ (tested /preview: signup/magiclink/recovery/email_change/reauthentication/invite all 200 + valid HTML)
+- [x] Supabase Auth config verified via Management API: `hook_send_email_enabled=true`, URI correct, `rate_limit_email_sent=996` (raised), `mailer_autoconfirm=false`, OTP exp 3600s, site_url=re-token.app ✓
+- [x] SPF on `send.re-token.app` (`v=spf1 include:amazonses.com ~all`, Resend/SES) ✓; DKIM `resend._domainkey` ✓; Resend send verified earlier (Gmail delivered)
+- [ ] ❌ **DMARC STILL MISSING** for re-token.app — Yahoo silently drops, and Gmail/Yahoo bulk-sender rules increasingly require it. ACTION: add a `_dmarc` TXT record (provided to user). Only open Area-H item.
+- [ ] Transactional emails (purchase confirmation, claim notifications) NOT wired — `enqueue_email` has no callers; payments-webhook has a TODO. Feature gap, not a bug (users get in-app notifications + Stripe receipt). Wire up via submit-content-style send if wanted.
+- Low/noted: email_change confirmation recipient nuance (secure email change sends to old+new) — app is passwordless (magic link + Google) and likely never triggers email change.
 
 ### I. Cron jobs & background
 - [ ] pg_cron jobs present + correct: expire-pending-claims (5m), send-pickup-reminders (15m), recompute-clusters (3:30), finalize-monthly-winners (monthly), email dispatcher (if still used)
