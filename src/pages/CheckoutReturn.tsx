@@ -15,10 +15,24 @@ export default function CheckoutReturn() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
+  // The Stripe webhook credits keys / activates Premium ASYNCHRONOUSLY, so the
+  // balance may not be updated the instant we land here. Poll-refetch the
+  // relevant queries for ~12s (keys + subscription + premium daily unlock) so the
+  // UI reflects the purchase without a manual refresh (BUG-2).
   useEffect(() => {
-    if (sessionId && user) {
+    if (!sessionId || !user) return;
+    let cancelled = false;
+    let attempts = 0;
+    const tick = () => {
+      if (cancelled) return;
       queryClient.invalidateQueries({ queryKey: ["user-keys", user.id] });
-    }
+      queryClient.invalidateQueries({ queryKey: ["subscription", user.id] });
+      queryClient.invalidateQueries({ queryKey: ["premium-daily-unlock", user.id] });
+      attempts++;
+      if (attempts < 6) setTimeout(tick, 2000);
+    };
+    tick();
+    return () => { cancelled = true; };
   }, [sessionId, user, queryClient]);
 
   return (
