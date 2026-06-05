@@ -118,7 +118,22 @@ Each area is a checklist to sweep systematically. We tackle one area at a time; 
 #### BUG-13 — claim_item bypassed ban enforcement ☑ FIXED (2026-06-05)
 #### BUG-14 — Native (Capacitor) OAuth + magic-link don't complete (no deep-link handler) ☐ (mobile-only, pre-release)
 
-### D. RLS & database security
+### 🔴 HIGH / CRITICAL (Area D, found 2026-06-05)
+
+#### BUG-18 — Key-minting RPCs callable by users (unlimited free keys) ☑ FIXED 🔴 CRITICAL
+- `add_user_keys(uuid,int)` had EXECUTE granted to `authenticated`; `add_user_tokens(uuid,int)` to **PUBLIC (incl. anon)**. Any user could `rpc('add_user_keys',{p_user_id:self,p_amount:999999})` and mint unlimited keys. Fix: `20260605180000_lock_key_minting_rpcs.sql` revokes EXECUTE from public/anon/authenticated (service_role only; internal SECURITY DEFINER callers run as postgres). Verified.
+
+#### BUG-15 — user_profiles writable on any column (self-unban / point inflation) ☑ FIXED 🔴 HIGH
+- See `20260605160000_lock_user_profiles_columns.sql`. Column-restricted INSERT/UPDATE to display_name/country/avatar_url/urban_area_id.
+
+#### BUG-16 — claims directly insertable (free unlocks, bypass claim_item) ☑ FIXED 🔴 HIGH
+- The claims INSERT policy let users `insert into claims` directly (free unlock, no key charged, arbitrary status). Owner UPDATE policy had no WITH CHECK. Fix: `20260605170000_claims_writes_via_rpc_only.sql` drops both — claim writes go only through SECURITY DEFINER RPCs.
+
+#### BUG-12 — sensitive profile columns readable by all authenticated ☑ FIXED (see 20260605160000)
+#### BUG-17 — add_user_tokens SECURITY DEFINER without search_path ☑ FIXED (search_path pinned)
+
+### D. RLS & database security ☑ DONE (2026-06-05)
+**Authoritative check via pg_policies/Management API.** All public tables have RLS enabled; `stripe_processed_events`/`token_burns` have 0 policies = service-role only (correct). Verified safe: user_tokens (SELECT-own only, no user write), subscriptions (service_role write), user_roles (admin write), notifications (service_role insert), messages/item_likes (own + ban check). Storage: avatars fully folder-scoped; item-images upload not folder-restricted (low — storage abuse only). Fixed: BUG-12/15/16/17/18. Low/noted (not fixed): items UPDATE has no WITH CHECK (owner can edit own item freely — low); moderation_decisions self-UPDATE (logs only, client-side enforcement — low); promote_next_claim + cron fns (expire_pending_claims/send_pickup_reminders) executable by anon/auth (maintenance/no-op — low; left to avoid breaking pg_cron).
 - [ ] Per-table RLS: items, claims, messages, user_tokens, subscriptions, profiles, moderation_decisions, notifications, device_tokens, urban_areas, appeals
 - [ ] Can a user read/modify another user's rows? (esp. user_tokens balance, subscriptions, claims, messages)
 - [ ] Storage policies: item-images (public read; write own folder), avatars
