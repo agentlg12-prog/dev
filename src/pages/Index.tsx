@@ -12,13 +12,15 @@ import { useState, useCallback, useMemo, useEffect, lazy, Suspense } from "react
 // Leaflet (+ react-leaflet) is heavy and only needed in map view, which is not
 // the default. Lazy-load it so list-view visitors never download the map bundle.
 const ItemsMap = lazy(() => import("@/components/ItemsMap"));
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import { List, Map as MapIcon, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import AddressAutocomplete, { type AddressSuggestion } from "@/components/AddressAutocomplete";
 import { scrollToSectionWithRetry } from "@/lib/scrollToSection";
+import { useConsent } from "@/contexts/ConsentContext";
+import { geolocationAllowed } from "@/lib/consent";
 
 const FALLBACK_ITEMS = [
   { id: "00000000-0000-0000-0000-000000000001", title: "Sedia in legno", address: "2,3 km", image_url: "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop", category: "arredamento", latitude: 41.9028, longitude: 12.4964 },
@@ -44,6 +46,7 @@ const distanceKm = (a: { lat: number; lng: number }, b: { lat: number; lng: numb
 const Index = () => {
   const { data: items, isLoading } = useItems();
   const { t } = useI18n();
+  const { openPreferences } = useConsent();
   const location = useLocation();
   const [category, setCategory] = useState("all");
   const [radius, setRadius] = useState(10);
@@ -89,6 +92,13 @@ const Index = () => {
   }, []);
 
   const handleLocateMe = useCallback(() => {
+    // ePrivacy: don't touch the device location without prior consent. If the
+    // user hasn't granted geolocation, open the consent dialog instead of
+    // triggering the browser's native permission prompt.
+    if (!geolocationAllowed()) {
+      openPreferences("geolocation");
+      return;
+    }
     if (!("geolocation" in navigator)) {
       setManualOpen(true);
       return;
@@ -107,7 +117,7 @@ const Index = () => {
         setManualOpen(true);
       }
     );
-  }, [t, reverseGeocode]);
+  }, [t, reverseGeocode, openPreferences]);
 
   const handleManualConfirm = () => {
     if (!manualSelected) return;
@@ -118,9 +128,11 @@ const Index = () => {
     setGeoDenied(false);
   };
 
-  // Prefetch geolocation silently on mount so the map view opens instantly
+  // Prefetch geolocation silently on mount so the map view opens instantly.
+  // Only if the user has consented to geolocation (ePrivacy art. 5(3)).
   useEffect(() => {
     if (userPos) return;
+    if (!geolocationAllowed()) return;
     if (!("geolocation" in navigator)) return;
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
@@ -259,7 +271,22 @@ const Index = () => {
       <HowItWorks />
       <FAQ />
 
-      <footer className="py-8 text-center text-sm text-muted-foreground border-t border-border">
+      <footer className="py-8 text-center text-sm text-muted-foreground border-t border-border space-y-3">
+        <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <Link to="/privacy" className="hover:text-foreground transition-colors">
+            {t("footer.privacy")}
+          </Link>
+          <Link to="/terms" className="hover:text-foreground transition-colors">
+            {t("footer.terms")}
+          </Link>
+          <button
+            type="button"
+            onClick={() => openPreferences()}
+            className="hover:text-foreground transition-colors"
+          >
+            {t("footer.consent")}
+          </button>
+        </nav>
         <p>{t("footer.copy")}</p>
       </footer>
 

@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { I18nProvider } from "@/i18n/I18nContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { ConsentProvider } from "@/contexts/ConsentContext";
 import ScrollToTop from "@/components/ScrollToTop";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import Index from "./pages/Index.tsx";
@@ -32,6 +33,8 @@ const AdminLayout = lazy(() => import("./pages/admin/AdminLayout.tsx"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard.tsx"));
 const AdminModeration = lazy(() => import("./pages/admin/AdminModeration.tsx"));
 const AdminUsers = lazy(() => import("./pages/admin/AdminUsers.tsx"));
+const Privacy = lazy(() => import("./pages/Privacy.tsx"));
+const Terms = lazy(() => import("./pages/Terms.tsx"));
 
 const queryClient = new QueryClient();
 
@@ -56,6 +59,7 @@ const App = () => (
           <AppealDialog />
           <BrowserRouter>
             <ScrollToTop />
+            <ConsentProvider>
             <ErrorBoundary>
             <Suspense fallback={<RouteFallback />}>
             <Routes>
@@ -71,6 +75,8 @@ const App = () => (
               <Route path="/leaderboard" element={<Leaderboard />} />
               <Route path="/premium" element={<Premium />} />
               <Route path="/appeals" element={<Appeals />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/terms" element={<Terms />} />
               <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />
                 <Route path="moderation" element={<AdminModeration />} />
@@ -83,6 +89,7 @@ const App = () => (
             </Routes>
             </Suspense>
             </ErrorBoundary>
+            </ConsentProvider>
           </BrowserRouter>
         </TooltipProvider>
       </AuthProvider>

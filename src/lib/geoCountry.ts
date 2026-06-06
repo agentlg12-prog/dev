@@ -2,8 +2,12 @@
  * Detects the user's country via browser geolocation + free reverse-geocoding.
  * Returns null if permission denied, unavailable, or the request fails.
  */
+import { geolocationAllowed } from "@/lib/consent";
+
 export async function detectCountry(): Promise<string | null> {
   if (typeof navigator === "undefined" || !navigator.geolocation) return null;
+  // ePrivacy: no device location without prior consent.
+  if (!geolocationAllowed()) return null;
 
   const coords = await new Promise<GeolocationCoordinates | null>((resolve) => {
     navigator.geolocation.getCurrentPosition(

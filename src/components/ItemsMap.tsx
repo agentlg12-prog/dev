@@ -6,6 +6,7 @@ import { useI18n } from "@/i18n/I18nContext";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { geolocationAllowed } from "@/lib/consent";
 
 const DefaultIcon = L.icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
@@ -122,7 +123,9 @@ const ItemsMap = ({ items, userPosition, radiusKm, onUserPositionChange }: Items
     if (askedRef.current) return;
     askedRef.current = true;
 
-    if (!("geolocation" in navigator)) {
+    // ePrivacy: only read the device location with prior consent; otherwise fall
+    // back to the manual address dialog instead of the native permission prompt.
+    if (!geolocationAllowed() || !("geolocation" in navigator)) {
       setAskLocationOpen(true);
       return;
     }

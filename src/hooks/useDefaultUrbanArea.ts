@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyProfile } from "@/hooks/useLeaderboard";
+import { geolocationAllowed } from "@/lib/consent";
 
 const STORAGE_KEY = "rekey.leaderboard.urbanAreaId";
 
@@ -24,6 +25,8 @@ async function reverseGeocode(lat: number, lng: number): Promise<{ city: string;
 }
 
 async function resolveFromGeo(): Promise<string | null> {
+  // ePrivacy: no device location without prior consent.
+  if (!geolocationAllowed()) return null;
   if (!("geolocation" in navigator)) return null;
   const pos = await new Promise<GeolocationPosition | null>((resolve) => {
     navigator.geolocation.getCurrentPosition(

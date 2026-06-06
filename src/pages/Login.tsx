@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate, useLocation, Link } from "react-router-dom";
@@ -20,6 +21,8 @@ const Login = () => {
   const [submitting, setSubmitting] = useState(false);
   const [sentEmail, setSentEmail] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(0);
+  // P0-2: explicit acceptance of Terms + Privacy before creating an account.
+  const [accepted, setAccepted] = useState(false);
 
   useEffect(() => {
     if (user) navigate(redirectTo, { replace: true });
@@ -49,6 +52,10 @@ const Login = () => {
   };
 
   const handleGoogleLogin = async () => {
+    if (!accepted) {
+      toast.error(t("login.accept_required"));
+      return;
+    }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: window.location.origin + redirectTo },
@@ -59,6 +66,10 @@ const Login = () => {
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
+    if (!accepted) {
+      toast.error(t("login.accept_required"));
+      return;
+    }
     setSubmitting(true);
     try {
       await sendMagicLink(email);
@@ -131,6 +142,21 @@ const Login = () => {
           </div>
         ) : (
           <>
+            <div className="flex items-start gap-2 text-left mb-4">
+              <Checkbox
+                id="accept-terms"
+                checked={accepted}
+                onCheckedChange={(v) => setAccepted(v === true)}
+                className="mt-0.5"
+              />
+              <Label htmlFor="accept-terms" className="text-xs text-muted-foreground font-normal leading-relaxed">
+                {t("login.accept_pre")}{" "}
+                <Link to="/terms" className="underline hover:text-foreground">{t("login.accept_terms")}</Link>{" "}
+                {t("login.accept_and")}{" "}
+                <Link to="/privacy" className="underline hover:text-foreground">{t("login.accept_privacy")}</Link>.
+              </Label>
+            </div>
+
             <form onSubmit={handleEmailSubmit} className="flex flex-col gap-3 text-left mb-4">
               <div className="space-y-1.5">
                 <Label htmlFor="email">{t("login.email")}</Label>
@@ -147,7 +173,7 @@ const Login = () => {
                 type="submit"
                 size="lg"
                 className="w-full rounded-lg"
-                disabled={submitting || !email}
+                disabled={submitting || !email || !accepted}
               >
                 {submitting ? t("login.submitting") : t("login.signin")}
               </Button>
@@ -168,6 +194,7 @@ const Login = () => {
                 size="lg"
                 className="w-full rounded-lg text-base font-medium"
                 onClick={handleGoogleLogin}
+                disabled={!accepted}
               >
                 <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>

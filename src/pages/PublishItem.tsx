@@ -14,6 +14,7 @@ import { openAppeal } from "@/lib/appeal";
 import Header from "@/components/Header";
 import AddressAutocomplete, { type AddressSuggestion } from "@/components/AddressAutocomplete";
 import { usePublisherProgress } from "@/hooks/usePublisherProgress";
+import { geolocationAllowed, requestConsent } from "@/lib/consent";
 import keyIcon from "@/assets/logo.svg";
 
 const CATEGORIES = ["arredamento", "elettronica", "vestiti", "libri", "sport", "cucina", "altro"] as const;
@@ -577,6 +578,11 @@ const PublishItem = () => {
               <button
                 type="button"
                 onClick={() => {
+                  // ePrivacy: require geolocation consent before the native prompt.
+                  if (!geolocationAllowed()) {
+                    requestConsent("geolocation");
+                    return;
+                  }
                   if (!("geolocation" in navigator)) {
                     toast.error("Geolocalizzazione non disponibile");
                     return;

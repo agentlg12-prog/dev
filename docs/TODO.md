@@ -119,3 +119,44 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 - [ ] 🟡 **File "fantasma" nella cartella padre** — `C:\Users\djlor\Desktop\Claude\{package.json, vite.config.ts, vitest.config.ts}` sono **fuori dal repo** e sembrano accidentali (causavano il fallimento dei test, ora aggirato con `root: __dirname`). Valutare di eliminarli.
 - [ ] 🟡 **Revocare il Cloudflare API token** condiviso per aggiungere il DMARC, se non più necessario.
 - [ ] 🟡 **Setup Stripe LIVE** (vedi sezione 2) — promemoria pre-go-live.
+
+---
+
+## 12. Conformità legale UE (GDPR / ePrivacy / DSA / AI Act / consumatori)
+
+> **Fonte:** `ReToken_Analisi_Legale_UE.pdf` (legal review, 5 giu 2026). Piano verificato **punto su punto contro il codice attuale** il 2026-06-05.
+> **Legenda stato:** ✅ già conforme/fatto · 🟡 parziale · ❌ da fare · 📄 documento/contrattuale (fuori dal codice).
+> Priorità legale: 🔴 **P0** = bloccante pre-lancio · 🟠 **P1** = settimane · 🟡 **P2** = medio termine.
+>
+> **Nota:** l'hardening del 5 giu 2026 (RLS lock, moderazione server-side, fuzzing coordinate, cancellazione completa, idempotenza Stripe) ha **già chiuso 2 dei P0** della review (cancellazione account, coordinate esatte). I gap residui sono in gran parte **contenuti legali + UI/UX + documenti**, non architettura.
+
+### P0 — Bloccanti (pre-lancio / promozione)
+
+- [x] 🔴 ✅ **P0-1 — Informativa Privacy** (GDPR artt. 12-14) — **FATTO in codice (5 giu)**: pagina `src/pages/Privacy.tsx` + route `/privacy` + link nel footer (`Index.tsx`) e nella schermata di accesso (`Login.tsx`). Testo redatto sui trattamenti reali (finalità, basi, destinatari Supabase/Stripe/Google/OSM, trasferimenti, retention, diritti, art. 22, minori). **Residuo manuale:** validazione legale/DPO, compilare `[DA COMPLETARE]` (ragione sociale/indirizzo, e-mail privacy), localizzazione (→ P2-19).
+- [x] 🔴 ✅ **P0-2 — Termini di Servizio** (DSA art. 14) — **FATTO in codice (5 giu)**: pagina `src/pages/Terms.tsx` + route `/terms` + link nel footer; **checkbox di accettazione obbligatoria** al signup in `Login.tsx` (gating sia su magic-link sia su Google). Contenuti: regole/moderazione, contenuti vietati, ricorsi/Appelli, natura Key, Premium, premi, contatto. **Residuo manuale:** validazione legale, `[DA COMPLETARE]`, localizzazione (→ P2-19); valutare la registrazione del consenso lato server (timestamp/versione T&C).
+- [x] 🔴 ✅ **P0-3 — Consenso geolocalizzazione + banner consensi** (ePrivacy art. 5(3)) — **FATTO in codice (5 giu)**: store di consenso `src/lib/consent.ts` (localStorage + eventi) + `ConsentProvider`/`useConsent` (`src/contexts/ConsentContext.tsx`) + `ConsentBanner.tsx` (banner globale + dialog "Personalizza" con categorie Essenziali/Geo/Preferenze/Notifiche) + voce "Cookie e consensi" nel footer. **Tutte e 6 le chiamate `navigator.geolocation` ora gateate** dietro il consenso (`Index.tsx` ×2, `ItemsMap.tsx`, `useDefaultUrbanArea.ts`, `geoCountry.ts`, `PublishItem.tsx`): senza consenso si apre il dialog o il fallback indirizzo, mai il prompt nativo. **Residuo:** gateare la registrazione push (`usePushNotifications`) dietro `notificationsAllowed()` e il write `rekey.leaderboard.urbanAreaId` dietro `preferencesAllowed()` (piccoli follow-up).
+- [ ] 🟠 🟡 **P0-4 — Mascheramento posizione** (GDPR art. 5(1)(c)) — **PARZIALE**. ✅ Coordinate già sfocate 300–500 m (tabella `item_locations` service-role, mig. `20260605270000`). ❌ Resta pubblico il **testo dell'indirizzo esatto** `items.address` (popup mappa `ItemsMap.tsx` L221, card, `Profile.tsx`). Da fare: non esporre il civico esatto nelle SELECT pubbliche → mostrare solo zona/quartiere e rivelare l'indirizzo completo **solo alle due parti dopo lo sblocco**. *Dove:* SELECT/RPC `items`, `ItemsMap.tsx`, `ItemCard.tsx`, `ItemDetail.tsx`.
+- [x] ✅ **P0-5 — Cancellazione account completa** (GDPR art. 17) — **FATTO** (BUG-29). `delete_user_data` cancella tutte le tabelle + annulla gli abbonamenti Stripe prima di `auth.admin.deleteUser`. *Residuo minore:* avatar in Storage non cancellati (valutare); i log di soppressione email di norma si conservano.
+- [ ] 🔴 ❌ **P0-6 — Age-gate** (GDPR art. 8; DSA art. 28) — **assente**: `Login.tsx` non verifica l'età. Aggiungere age-gate con soglia per paese (IT/ES 14, FR 15, DE 16, UK 13) + consenso genitoriale dove richiesto. *Dove:* `Login.tsx` (step pre-signup) + eventuale campo profilo.
+- [ ] 🔴 ❌ **P0-7 — Checkout Key: rinuncia al recesso + info precontrattuali** (Dir. 2011/83, 2019/770) — **assente**: `Checkout.tsx`/`KeyShop.tsx` mostrano solo lo Stripe embedded checkout. Aggiungere step esplicito *"acconsento all'esecuzione immediata e rinuncio al recesso di 14 gg"* + info precontrattuali (prezzo totale, natura delle Key, condizioni di rimborso, identità del professionista). *Dove:* `Checkout.tsx`, `KeyShop.tsx`.
+- [ ] 🔴 📄 **P0-8 — DPIA** (GDPR art. 35) — **da redigere** (documento). Geolocalizzazione + profilazione + premi/ban + potenziali minori → probabilmente obbligatoria prima del lancio su larga scala.
+
+### P1 — Alta priorità (settimane)
+
+- [ ] 🟠 ❌ **P1-9 — Export dati utente** (GDPR artt. 15/20) — **assente**: nessun pulsante "scarica i miei dati" in `Profile.tsx`. Implementare edge function che restituisce JSON/CSV (profilo, items, claims, messaggi, punti, transazioni) + bottone in Profile.
+- [ ] 🟠 🟡 **P1-10 — Motivazione moderazione (DSA art. 17) + Notice&Action (art. 16)** — **PARZIALE**. ✅ `moderate-item` produce `reason`+`category` e logga ogni decisione (`moderation_decisions`). ❌ Manca lo *statement of reasons* DSA completo (riferimento alla regola violata, indicazione "decisione automatizzata", mezzi di ricorso) consegnato all'utente, e un meccanismo per **segnalare contenuti illegali di terzi** (il "report" attuale in `ItemDetail.tsx` è solo per dispute di ritiro, non notice&action).
+- [ ] 🟠 🟡 **P1-11 — Ricorsi allineati a DSA art. 20** — **PARZIALE**: esistono `Appeals`/`AdminAppeals`/`moderation_appeals`. Allineare: tempistiche dichiarate, garanzia di **revisione umana** (non solo automatizzata), esito motivato. (Collegato a TODO §7 "Appeal spam — ownership check".)
+- [ ] 🟠 ❌ **P1-12 — Informativa moderazione IA + revisione umana** (GDPR art. 22; AI Act art. 50) — disclosure all'utente che la moderazione è gestita da IA + opzione esplicita di revisione umana. *Dove:* UI publish/moderation + informativa. (AI Act art. 50 applicabile dal **2 ago 2026**.)
+- [ ] 🟠 ❌ **P1-13 — Policy di retention + job di cancellazione** (GDPR art. 5(1)(e)) — **assente**: i cron esistono solo per premi/email, nessuna pulizia dati. Definire tempi (messaggi, log moderazione/email, account inattivi) + pg_cron di cancellazione. *Dove:* migrazione DB + cron.
+- [ ] 🟠 📄 **P1-14 — DPA fornitori + trasferimenti** (art. 28; capo V) — **contrattuale**. ✅ Geocoding già proxato server-side (`geocode-search`/Photon; nessuna chiamata diretta Nominatim dal browser). Restano: firmare DPA con Supabase/Stripe/Google, verificare hosting UE + SCC/DPF.
+- [ ] 🟠 📄 **P1-15 — Registro dei trattamenti** (art. 30) — **da redigere** (la Parte 1 della review è la base).
+- [ ] 🟠 🟡 **P1-16 — Premium: rinnovo + reminder + disdetta** (Dir. 2023/2673) — **PARZIALE**. ✅ `Premium.tsx` mostra prezzo, data di rinnovo/fine, "Disdici quando vuoi", disdetta via Stripe Customer Portal. ❌ Mancano: reminder pre-rinnovo, recap precontrattuale + link ai T&C, verifica che il portale soddisfi il "pulsante di disdetta" facilmente accessibile. (Vedi anche stringhe hardcoded BUG-27.)
+- [ ] 🟠 📄 **P1-17 — Regolamento leaderboard + parere manifestazioni a premio** — redigere regolamento (criteri, periodo, premi, anti-abuso); far valutare a un legale la qualificazione IT (DPR 430/2001) e gli equivalenti DE/FR/ES; garantire una via di partecipazione **senza obbligo d'acquisto**.
+
+### P2 — Medio termine (strutturali)
+
+- [ ] 🟡 📄 **P2-18 — DPO/referente privacy + procedura data breach** (artt. 33-34) — governance.
+- [ ] 🟡 ❌ **P2-19 — Localizzare i testi legali per paese** (incl. **Impressum** per la Germania) — dipende da P0-1/P0-2. *Dove:* i18n + pagine legali.
+- [ ] 🟡 🟡 **P2-20 — Blindare la natura closed-loop delle Key** — tecnicamente ok (nessun trasferimento tra utenti, nessuna conversione in denaro; feature call/queue già rimosse). Esplicitare nei T&C: le Key non sono moneta, non rimborsabili in contanti, sorte del saldo alla chiusura account/servizio.
+- [ ] 🟡 ✅ **P2-21 — Sicurezza** (art. 32) — base solida (RLS, lock policy, moderazione server-side, idempotenza Stripe). Restano i rate-limit e gli irrobustimenti già elencati in TODO §7/§8.
+- [ ] 🟡 ❌ **P2-22 — Dashboard KPI di conformità** — vedi Parte 5 della review (% consensi registrati, tempi di evasione richieste interessati, % decisioni motivate, zero record orfani dopo delete, copertura DPA). *Dove:* `/admin`.
