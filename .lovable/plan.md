@@ -36,5 +36,5 @@ Componente shadcn: `Command` + `Dialog` (CommandDialog) — già disponibili.
 - Riuso `useUrbanAreas()` esistente per la lista.
 - Per la geolocalizzazione riuso il pattern già presente in `src/pages/Index.tsx` (navigator.geolocation + reverse geocode Nominatim) → poi chiamo `resolve_urban_area` RPC con city/country.
 - Nessuna modifica DB, nessuna modifica RPC, nessuna logica punti toccata.
-- localStorage key: `retoken.leaderboard.urbanAreaId` (stringa UUID o `"all"`).
+- localStorage key: `rekey.leaderboard.urbanAreaId` (stringa UUID o `"all"`).
 - Se la geo è negata silenziosamente al primo accesso, non mostro errori: passo direttamente ai fallback.

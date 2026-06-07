@@ -12,7 +12,7 @@ Deno.serve(async (req) => {
 
   // Identify ourselves properly to the upstream geocoders (Nominatim's usage
   // policy requires a valid User-Agent with a contact URL).
-  const UA = "RE-KEY/1.0 (+https://re-token.app)";
+  const UA = "RE-KEY/1.0 (+https://rekey.city)";
 
   try {
     const url = new URL(req.url);

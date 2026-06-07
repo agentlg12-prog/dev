@@ -1,7 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 import { ViteImageOptimizer } from "vite-plugin-image-optimizer";
 
@@ -16,7 +15,6 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
-    mode === "development" && componentTagger(),
     ViteImageOptimizer({
       logStats: false,
       cache: false,
@@ -58,10 +56,10 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ["**/*.{js,css,html,ico,svg,woff2}"],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/re-token\.app\/.*/i,
+            urlPattern: /^https:\/\/rekey\.city\/.*/i,
             handler: "NetworkFirst",
             options: {
-              cacheName: "re-token-cache",
+              cacheName: "rekey-cache",
               expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 },
             },
           },

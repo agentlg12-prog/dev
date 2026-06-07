@@ -64,8 +64,8 @@ Totale stimato: **~4–5 giornate** di lavoro.
 
 ### Step
 1. **Account + dominio Resend**
-   - Creare account Resend, aggiungere il dominio `re-token.app` (e/o sottodominio
-     mittente `notify.re-token.app`).
+   - Creare account Resend, aggiungere il dominio `rekey.city` (e/o sottodominio
+     mittente `notify.rekey.city`).
    - Pubblicare i record DNS richiesti: **SPF**, **DKIM**, **DMARC**. Attendere la verifica.
 2. **Secret Supabase** (Dashboard → Edge Functions → Secrets):
    - aggiungere `RESEND_API_KEY`
@@ -82,7 +82,7 @@ Totale stimato: **~4–5 giornate** di lavoro.
          "Idempotency-Key": payload.idempotency_key ?? payload.message_id,
        },
        body: JSON.stringify({
-         from: payload.from,            // "RE-KEY <noreply@re-token.app>"
+         from: payload.from,            // "RE-KEY <noreply@rekey.city>"
          to: payload.to,
          subject: payload.subject,
          html: payload.html,
@@ -106,7 +106,7 @@ Totale stimato: **~4–5 giornate** di lavoro.
    email transazionale (es. conferma acquisto chiavi).
 
 **Definition of done:** nessun riferimento a `@lovable.dev/email-js`, `api.lovable.dev`,
-`LOVABLE_SEND_URL`; email recapitate da `re-token.app`.
+`LOVABLE_SEND_URL`; email recapitate da `rekey.city`.
 
 ---
 

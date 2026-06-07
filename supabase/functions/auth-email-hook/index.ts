@@ -65,9 +65,9 @@ function buildConfirmationUrl(emailData: any): string {
 
 // Configuration
 const SITE_NAME = "RE-KEY"
-const ROOT_DOMAIN = "re-token.app"
-const FROM_DOMAIN = "re-token.app"
-const SENDER_DOMAIN = "notify.re-token.app"
+const ROOT_DOMAIN = "rekey.city"
+const FROM_DOMAIN = "rekey.city"
+const SENDER_DOMAIN = "notify.rekey.city"
 
 // Sample data for preview mode ONLY
 const SAMPLE_PROJECT_URL = `https://${ROOT_DOMAIN}`

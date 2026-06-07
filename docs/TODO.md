@@ -26,7 +26,7 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 
 ## 3. Mobile (Capacitor / iOS / Android)
 
-> Architettura attuale: `capacitor.config.ts` usa `server.url = https://re-token.app` → l'app nativa è un **wrapper che carica il sito live**. Da valutare per il rischio rifiuto App Store (Apple 4.2 "minimum functionality").
+> Architettura attuale: `capacitor.config.ts` usa `server.url = https://rekey.city` → l'app nativa è un **wrapper che carica il sito live**. Da valutare per il rischio rifiuto App Store (Apple 4.2 "minimum functionality").
 
 - [ ] 🟠 🔒 **Push notifications — attivare Firebase (Android) + APNs (iOS)** (BUG-23) — oggi **non funzionano su device reali**. **Tutto il codice è già pronto**, manca solo creare il progetto Firebase e fornire 2 credenziali.
 
@@ -44,7 +44,7 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 
   **iOS (dopo, 🔒💸 richiede Apple Developer):** in Firebase → Cloud Messaging carica una **APNs auth key** (creata su Apple Developer), abilita la Push capability in Xcode + entitlement `aps-environment`. Lo stesso `send-push-notification` invia anche a iOS (instrada via FCM).
 - [ ] 🟠 🔒 **Deep-link return per login nativo** (BUG-14) — su app nativa magic-link e Google OAuth **non completano la sessione**:
-  - Magic link: il link email apre il **browser di sistema**, non l'app. Servono **Universal Links (iOS)** + **App Links (Android)**: hostare `public/.well-known/apple-app-site-association` e `assetlinks.json` su re-token.app + registrare i domini in Xcode/Manifest.
+  - Magic link: il link email apre il **browser di sistema**, non l'app. Servono **Universal Links (iOS)** + **App Links (Android)**: hostare `public/.well-known/apple-app-site-association` e `assetlinks.json` su rekey.city + registrare i domini in Xcode/Manifest.
   - Aggiungere un listener `App.addListener('appUrlOpen', …)` che chiama `supabase.auth.exchangeCodeForSession(url)`.
   - Google OAuth: lanciarlo in **browser esterno** (`@capacitor/browser` / Custom Tabs / ASWebAuthenticationSession) — Google blocca l'OAuth dentro le WebView.
 - [ ] 🟠 🔒 💸 **Firma di release** — le pipeline producono build **non firmate** (`assembleDebug` su Android, `CODE_SIGNING_ALLOWED=NO` su iOS). Per la pubblicazione servono keystore Android (AAB firmato) + certificati/provisioning iOS (richiede Apple Developer).
@@ -55,8 +55,8 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 ## 4. Email & deliverability
 
 - [ ] 🟠 **Cablare le email transazionali** — `enqueue_email` è infrastruttura **dormiente** (zero chiamanti; nel `payments-webhook` c'è un TODO). Oggi gli utenti ricevono solo notifiche in-app + la ricevuta Stripe. Da fare se si vogliono email di: conferma acquisto, nuova richiesta/claim, promemoria ritiro. (Inviare via Resend come fa `auth-email-hook`, oppure attivare il worker `process-email-queue` + relativo cron.)
-- [ ] 🟡 **Irrigidire il DMARC** — oggi `p=none` (solo monitoraggio). Dopo qualche settimana di reputazione del dominio, passare a `p=quarantine` poi `p=reject`. Record: `_dmarc.re-token.app`.
-- [ ] 🟡 **Reputazione dominio nuovo** — `re-token.app` è nuovo; con Yahoo/alcuni provider la consegna può richiedere qualche giorno di "warm-up" (SPF+DKIM+DMARC ✅ già a posto).
+- [ ] 🟡 **Irrigidire il DMARC** — oggi `p=none` (solo monitoraggio). Dopo qualche settimana di reputazione del dominio, passare a `p=quarantine` poi `p=reject`. Record: `_dmarc.rekey.city`.
+- [ ] 🟡 **Reputazione dominio nuovo** — `rekey.city` e' nuovo; con Yahoo/alcuni provider la consegna puo' richiedere qualche giorno di "warm-up" (SPF+DKIM+DMARC gia' a posto).
 
 ---
 
@@ -98,7 +98,7 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 
 ## 9. Fix cosmetici (BUG-8) ✅ FATTO (2026-06-05)
 
-- [x] ✅ `geocode-search` — User-Agent aggiornato a `RE-KEY/1.0 (+https://re-token.app)`.
+- [x] ✅ `geocode-search` — User-Agent aggiornato a `RE-KEY/1.0 (+https://rekey.city)`.
 - [x] ✅ `useItemClaim.ts` — gestione `premium_daily_limit_reached` unificata (il branch era oscurato dal match esatto → la rejection server/race veniva ingoiata in silenzio; ora toast+refresh per entrambi i percorsi).
 - [x] ✅ Chiamate dirette a Nominatim dal browser (erano **5**, non 1) tutte instradate via `geocode-search` (aggiunta modalità **reverse** lato server). Nessun `nominatim.openstreetmap.org` rimasto in `src/`.
 
