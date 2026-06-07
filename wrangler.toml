@@ -2,6 +2,7 @@
 # The build produces dist/ which is served as static assets.
 name = "treasure-exchange"
 compatibility_date = "2026-06-03"
+account_id = "1fb934ead8dee74690e6786dea57246c"
 
 [assets]
 directory = "dist"
