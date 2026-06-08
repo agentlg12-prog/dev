@@ -26,7 +26,8 @@ import keyIcon from "@/assets/logo.svg";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { useMyProfile } from "@/hooks/useLeaderboard";
+import { useMyProfile, useUrbanAreas } from "@/hooks/useLeaderboard";
+import { formatUrbanAreaName } from "@/lib/urbanAreaName";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useSubscription } from "@/hooks/useSubscription";
 import { generateFunnyName } from "@/lib/nameGenerator";
@@ -39,7 +40,7 @@ const Profile = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, loading, signOut } = useAuth();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { theme, toggleTheme } = useTheme();
   const { balance } = useUserKeys();
   const { data: myItems = [] } = useMyItems();
@@ -55,6 +56,11 @@ const Profile = () => {
   const [republishConfirm, setRepublishConfirm] = useState<{ id: string; title: string } | null>(null);
 
   const { data: myProfile, refetch: refetchProfile } = useMyProfile() as { data: any; refetch: () => void };
+  const { data: urbanAreas = [] } = useUrbanAreas();
+  const myUrbanAreaName = (() => {
+    const ua = urbanAreas.find((a) => a.id === myProfile?.urban_area_id);
+    return ua ? formatUrbanAreaName(ua.name, locale) : null;
+  })();
   const { isPremium, subscription } = useSubscription();
   const queryClient = useQueryClient();
   const [nameInput, setNameInput] = useState("");
@@ -158,24 +164,14 @@ const Profile = () => {
     setSavingProfile(true);
     try {
       const trimmedCountry = countryInput.trim() || null;
-      // Resolve Urban Area from the free-text input. The RPC tries it as a city alias first
-      // (so "Milano" matches "Milano Urban Area"), then falls back to null.
-      let urbanAreaId: string | null = null;
-      if (trimmedCountry) {
-        const { data: uaId } = await supabase.rpc("resolve_urban_area", {
-          p_city: trimmedCountry,
-          p_country: "Italy",
-          p_lat: null,
-          p_lng: null,
-        });
-        urbanAreaId = (uaId as string | null) ?? null;
-      }
+      // NB: do NOT touch urban_area_id here — it's the user's FIRST registered
+      // position (set via geo consent / leaderboard / a published item's address,
+      // first-write-wins) and must not be overwritten by editing the country.
       const { error } = await supabase.from("user_profiles").upsert(
         {
           user_id: user.id,
           display_name: nameInput.trim() || generateFunnyName(),
           country: trimmedCountry,
-          urban_area_id: urbanAreaId,
         },
         { onConflict: "user_id" }
       );
@@ -472,6 +468,14 @@ const Profile = () => {
                     <MapPin className="w-3.5 h-3.5" />
                     {detectingCountry ? t("profile.detecting") : t("profile.detect_country")}
                   </Button>
+                </div>
+              </div>
+              {/* Urban area: the first registered position (read-only). */}
+              <div className="space-y-1.5">
+                <Label className="text-xs">{t("profile.urban_area")}</Label>
+                <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm text-foreground">
+                  <MapPin className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                  <span className="truncate">{myUrbanAreaName || t("profile.urban_area_none")}</span>
                 </div>
               </div>
               <Button

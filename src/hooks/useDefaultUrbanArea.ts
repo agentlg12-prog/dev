@@ -66,16 +66,15 @@ export function useDefaultUrbanArea() {
     }
   }, []);
 
-  // Persist the chosen/resolved area onto the user's profile so they actually
-  // appear in that area's leaderboard (the leaderboard filters by
-  // user_profiles.urban_area_id). Best-effort; "all" is not a real area.
+  // Register the resolved area onto the user's profile so they appear in that
+  // area's leaderboard. First-write-wins (the RPC keeps an already-set area), so
+  // this records the FIRST place a position was registered for the user; later
+  // browsing other areas in the leaderboard doesn't change it. "all" isn't real.
   const persistToProfile = useCallback(
     async (id: string) => {
       if (!user || !id || id === "all") return;
       try {
-        await supabase
-          .from("user_profiles")
-          .upsert({ user_id: user.id, urban_area_id: id }, { onConflict: "user_id" });
+        await supabase.rpc("register_user_urban_area", { p_area_id: id });
         queryClient.invalidateQueries({ queryKey: ["my-profile"] });
         queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
         queryClient.invalidateQueries({ queryKey: ["my-leaderboard-rank"] });

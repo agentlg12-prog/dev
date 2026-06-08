@@ -15,6 +15,7 @@ import Header from "@/components/Header";
 import AddressAutocomplete, { type AddressSuggestion } from "@/components/AddressAutocomplete";
 import { usePublisherProgress } from "@/hooks/usePublisherProgress";
 import { geolocationAllowed, requestConsent } from "@/lib/consent";
+import { registerUrbanAreaFromCoords } from "@/lib/urbanArea";
 import keyIcon from "@/assets/logo.svg";
 
 const CATEGORIES = ["arredamento", "elettronica", "vestiti", "libri", "sport", "cucina", "altro"] as const;
@@ -417,6 +418,10 @@ const PublishItem = () => {
         setSubmitting(false);
         return;
       }
+
+      // Publishing with an address registers the user's urban area (first-write-
+      // wins) — same logic as the leaderboard — so it counts as a position.
+      void registerUrbanAreaFromCoords(coords.lat, coords.lng);
 
       toast.success(editId ? t("publish.updated") : t("publish.success"));
 
