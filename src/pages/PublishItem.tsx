@@ -465,12 +465,12 @@ const PublishItem = () => {
               />
               <img src={keyIcon} alt="" className="w-5 h-5 relative" style={{ imageRendering: "pixelated" }} />
             </div>
-            <div className="flex-1 min-w-0">
+            <div className="flex-1 min-w-0 text-center">
               <p className="text-[13px] font-semibold text-foreground leading-snug">
                 {t("publish.reward_title")}
               </p>
               {pubProgress ? (
-                <div className="flex items-center gap-1.5 mt-1.5">
+                <div className="flex items-center justify-center gap-1.5 mt-1.5">
                   {[0, 1, 2].map((i) => (
                     <div
                       key={i}
