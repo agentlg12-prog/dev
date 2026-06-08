@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyProfile } from "@/hooks/useLeaderboard";
 import { geolocationAllowed } from "@/lib/consent";
+import { useAuth } from "@/contexts/AuthContext";
+import { useQueryClient } from "@tanstack/react-query";
 
 const STORAGE_KEY = "rekey.leaderboard.urbanAreaId";
 
@@ -50,6 +52,8 @@ async function resolveFromGeo(): Promise<string | null> {
 
 export function useDefaultUrbanArea() {
   const { data: myProfile } = useMyProfile() as { data: any };
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [urbanAreaId, setUrbanAreaIdState] = useState<string>("all");
   const [source, setSource] = useState<UrbanAreaSource>("fallback");
   const [resolving, setResolving] = useState(true);
@@ -62,13 +66,34 @@ export function useDefaultUrbanArea() {
     }
   }, []);
 
+  // Persist the chosen/resolved area onto the user's profile so they actually
+  // appear in that area's leaderboard (the leaderboard filters by
+  // user_profiles.urban_area_id). Best-effort; "all" is not a real area.
+  const persistToProfile = useCallback(
+    async (id: string) => {
+      if (!user || !id || id === "all") return;
+      try {
+        await supabase
+          .from("user_profiles")
+          .upsert({ user_id: user.id, urban_area_id: id }, { onConflict: "user_id" });
+        queryClient.invalidateQueries({ queryKey: ["my-profile"] });
+        queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
+        queryClient.invalidateQueries({ queryKey: ["my-leaderboard-rank"] });
+      } catch {
+        /* best-effort */
+      }
+    },
+    [user, queryClient]
+  );
+
   const setUrbanAreaId = useCallback(
     (id: string, src: UrbanAreaSource = "manual") => {
       setUrbanAreaIdState(id);
       setSource(src);
       persist(id);
+      void persistToProfile(id);
     },
-    [persist]
+    [persist, persistToProfile]
   );
 
   const refreshFromGeo = useCallback(async () => {
@@ -78,10 +103,11 @@ export function useDefaultUrbanArea() {
       setUrbanAreaIdState(id);
       setSource("geo");
       persist(id);
+      void persistToProfile(id);
     }
     setResolving(false);
     return id;
-  }, [persist]);
+  }, [persist, persistToProfile]);
 
   // Initial resolution: geo → storage → profile → fallback
   useEffect(() => {
@@ -116,6 +142,7 @@ export function useDefaultUrbanArea() {
         setUrbanAreaIdState(geoId);
         setSource("geo");
         persist(geoId);
+        void persistToProfile(geoId);
         setResolving(false);
         return;
       }

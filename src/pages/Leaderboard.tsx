@@ -61,10 +61,10 @@ const Leaderboard = () => {
   const navigate = useNavigate();
   const { urbanAreaId: selectedUrbanArea, setUrbanAreaId, source, resolving, refreshFromGeo } = useDefaultUrbanArea();
   const [searchOpen, setSearchOpen] = useState(false);
-  const { data: entries = [], isLoading, isError, refetch, isRefetching } = useLeaderboard();
+  const { data: entries = [], isLoading, isError, refetch, isRefetching } = useLeaderboard(selectedUrbanArea);
   const { data: urbanAreas = [] } = useUrbanAreas();
   const { data: myProfile } = useMyProfile() as { data: any };
-  const { data: myGlobalRank } = useMyLeaderboardRank();
+  const { data: myGlobalRank } = useMyLeaderboardRank(selectedUrbanArea);
   const { data: myMonthlyPoints = 0 } = useMyMonthlyPoints();
 
   const currentUrbanAreaName = useMemo(() => {
