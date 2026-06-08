@@ -156,7 +156,7 @@ export const useItemClaim = (itemId: string) => {
       queryClient.invalidateQueries({ queryKey: ["user-claim", itemId, user?.id] });
       queryClient.invalidateQueries({ queryKey: ["user-keys"] });
       queryClient.invalidateQueries({ queryKey: ["item", itemId] });
-      toast({ title: "Claim annullato", description: "La chiave è stata rimborsata e l'oggetto è tornato disponibile." });
+      toast({ title: "Claim annullato", description: "La chiave è stata restituita e l'oggetto è tornato disponibile." });
     },
     onError: (error: any) => {
       toast({ title: "Errore", description: error.message, variant: "destructive" });

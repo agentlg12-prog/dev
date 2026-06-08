@@ -71,7 +71,8 @@ const Terms = () => {
           <p>
             Le Key sono una valuta interna all'app che serve a sbloccare oggetti. Si acquistano in euro tramite Stripe.
             Le Key <strong>non sono moneta, non sono rimborsabili in denaro contante e non sono trasferibili tra
-            utenti</strong>; possono essere utilizzate solo all'interno di RE-KEY. Prima dell'acquisto ti vengono
+            utenti</strong>; possono essere utilizzate solo all'interno di RE-KEY. Quando un ritiro non va a buon fine,
+            la chiave viene restituita all'utente. Prima dell'acquisto ti vengono
             indicati il prezzo totale, la quantità e le condizioni. Trattandosi di contenuto digitale fornito
             immediatamente, acconsentendo all'esecuzione immediata <strong>perdi il diritto di recesso di 14 giorni</strong>
             sulle Key già utilizzate.
