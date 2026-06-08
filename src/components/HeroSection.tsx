@@ -71,9 +71,9 @@ const HeroSection = () => {
           <span className="text-primary">{t("hero.title3")}</span>
         </h2>
         <p className="hero-3d-text relative text-lg sm:text-xl max-w-2xl mx-auto mb-8 flex flex-wrap justify-center items-center gap-x-3 gap-y-1 tracking-tight">
-          <span className="font-normal text-foreground/85">{t("hero.subtitle1")}</span>
-          <span className="font-semibold text-foreground">{t("hero.subtitle2")}</span>
-          <span className="font-bold text-primary border-b-2 border-primary/20 pb-0.5">{t("hero.subtitle3")}</span>
+          <span className="font-medium text-foreground drop-shadow-sm">{t("hero.subtitle1")}</span>
+          <span className="font-bold text-foreground drop-shadow-sm">{t("hero.subtitle2")}</span>
+          <span className="font-extrabold text-primary border-b-2 border-primary/30 pb-0.5 drop-shadow-sm">{t("hero.subtitle3")}</span>
         </p>
       </div>
 
