@@ -470,7 +470,7 @@ const ItemDetail = () => {
         <div>
 
         {(!isOwner || isInNegotiation) && (
-        <div className="rounded-xl border border-border p-3 mb-4 space-y-2">
+        <div className="panel-bump p-3 mb-4 space-y-2">
           {/* Info box: what happens when you exchange a token */}
           {!isOwner && !userClaim && !isUserClaimer && (
             <div className="space-y-2 bg-primary/5 rounded-lg p-3">
@@ -563,7 +563,7 @@ const ItemDetail = () => {
 
         {/* Private Chat (always visible for claimer + owner when claim active) */}
         {showChat && (
-          <div className="rounded-xl border border-border mb-4">
+          <div className="panel-bump mb-4">
           <div className="border-b border-border px-4 py-2 flex items-center justify-between gap-2">
               <h3 className="font-semibold text-foreground flex items-center gap-2 text-sm">
                 <Lock className="w-4 h-4" />
