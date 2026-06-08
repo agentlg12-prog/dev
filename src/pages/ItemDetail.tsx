@@ -620,7 +620,7 @@ const ItemDetail = () => {
 
         {/* Public Q&A — hidden for claimer/owner with active claim */}
         {!showChat && (
-        <div className="rounded-xl border border-border mb-4">
+        <div className="panel-bump mb-4">
           <div className="border-b border-border px-4 py-2">
             <h3 className="font-semibold text-foreground flex items-center gap-2 text-sm">
               <MessageCircle className="w-4 h-4" />
