@@ -392,12 +392,12 @@ const ItemDetail = () => {
             ? item.image_urls
             : [item.image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop"];
           return (
-            <div className="relative panel-bump overflow-hidden mb-3">
+            <div className="relative mb-3">
               <Carousel setApi={setCarouselApi} opts={{ loop: images.length > 1 }} className="w-full">
                 <CarouselContent>
                   {images.map((url, idx) => (
                     <CarouselItem key={idx}>
-                      <div className="overflow-hidden bg-secondary h-[22vh] sm:h-[28vh] lg:h-[45vh] flex items-center justify-center">
+                      <div className="rounded-xl overflow-hidden bg-secondary h-[22vh] sm:h-[28vh] lg:h-[45vh] flex items-center justify-center">
                         <img
                           src={url}
                           alt={`${item.title} ${idx + 1}`}
