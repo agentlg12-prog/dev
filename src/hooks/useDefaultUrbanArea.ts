@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyProfile } from "@/hooks/useLeaderboard";
-import { geolocationAllowed } from "@/lib/consent";
+import { geolocationAllowed, requestConsent, subscribe } from "@/lib/consent";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -97,6 +97,13 @@ export function useDefaultUrbanArea() {
   );
 
   const refreshFromGeo = useCallback(async () => {
+    // Explicit "use my location": if geo consent hasn't been granted yet, open
+    // the consent banner instead of silently doing nothing. The user grants it
+    // and taps again (or the effect below re-resolves once consent flips on).
+    if (!geolocationAllowed()) {
+      requestConsent("geolocation");
+      return null;
+    }
     setResolving(true);
     const id = await resolveFromGeo();
     if (id) {
@@ -108,6 +115,17 @@ export function useDefaultUrbanArea() {
     setResolving(false);
     return id;
   }, [persist, persistToProfile]);
+
+  // If the user grants geolocation consent (e.g. via the banner opened by
+  // refreshFromGeo) while still on "all", resolve their area immediately.
+  useEffect(() => {
+    const unsub = subscribe((state) => {
+      if (state.geolocation && urbanAreaId === "all") {
+        void refreshFromGeo();
+      }
+    });
+    return unsub;
+  }, [urbanAreaId, refreshFromGeo]);
 
   // Initial resolution: geo → storage → profile → fallback
   useEffect(() => {
