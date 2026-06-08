@@ -60,12 +60,11 @@ const HeroSection = () => {
             imageRendering: "pixelated",
           }}
         />
+        {/* Soft overlay to keep text readable */}
+        <div className="absolute inset-0 bg-background/50" />
       </div>
 
-      {/* Background overlay for text legibility */}
-      <div className="absolute inset-0 z-[1] bg-background/50" />
-
-      <div style={{ perspective: '800px' }} className="relative z-10 w-full flex flex-col items-center">
+      <div style={{ perspective: '800px' }} className="relative w-full flex flex-col items-center">
         <h2 className="hero-3d-text hero-3d-title relative text-4xl sm:text-5xl lg:text-6xl font-extrabold text-foreground mb-6 leading-tight">
           {t("hero.title1")}<br />
           {t("hero.title2")}<br />
