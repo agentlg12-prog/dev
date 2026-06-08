@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useDefaultUrbanArea } from "@/hooks/useDefaultUrbanArea";
 import UrbanAreaSearchDialog from "@/components/UrbanAreaSearchDialog";
+import { formatUrbanAreaName } from "@/lib/urbanAreaName";
 
 const getRankMedal = (index: number) => {
   const base =
@@ -70,7 +71,8 @@ const Leaderboard = () => {
   const currentUrbanAreaName = useMemo(() => {
     if (resolving && selectedUrbanArea === "all") return t("items.loading");
     if (selectedUrbanArea === "all") return t("leaderboard.all_countries");
-    return urbanAreas.find((ua) => ua.id === selectedUrbanArea)?.name ?? t("leaderboard.all_countries");
+    const found = urbanAreas.find((ua) => ua.id === selectedUrbanArea);
+    return found ? formatUrbanAreaName(found.name, locale) : t("leaderboard.all_countries");
   }, [selectedUrbanArea, urbanAreas, resolving, t]);
 
   const myRankInList = user ? entries.findIndex((e) => e.user_id === user.id) + 1 : 0;

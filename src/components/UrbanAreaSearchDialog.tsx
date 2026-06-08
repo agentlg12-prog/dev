@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/command";
 import { Check, Globe, MapPin, Navigation } from "lucide-react";
 import { useUrbanAreas, type UrbanArea } from "@/hooks/useLeaderboard";
+import { formatUrbanAreaName } from "@/lib/urbanAreaName";
 
 interface Props {
   open: boolean;
@@ -23,7 +24,7 @@ interface Props {
 const UrbanAreaSearchDialog = ({ open, onOpenChange, currentId, onSelect, onUseLocation }: Props) => {
   const { data: urbanAreas = [] } = useUrbanAreas();
   const [locating, setLocating] = useState(false);
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const grouped = useMemo(() => {
     const map = new Map<string, UrbanArea[]>();
@@ -77,7 +78,7 @@ const UrbanAreaSearchDialog = ({ open, onOpenChange, currentId, onSelect, onUseL
                 }}
               >
                 <MapPin className="w-4 h-4 mr-2 text-muted-foreground" />
-                {ua.name}
+                {formatUrbanAreaName(ua.name, locale)}
                 {currentId === ua.id && <Check className="w-4 h-4 ml-auto text-primary" />}
               </CommandItem>
             ))}
