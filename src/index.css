@@ -320,6 +320,9 @@
 
 .hero-3d-subtitle {
   transform-style: preserve-3d;
+  text-shadow:
+    0 0 12px hsl(0 0% 100% / 0.55),
+    0 0 24px hsl(0 0% 100% / 0.35);
 }
 
 /* Respect reduced-motion preferences */
