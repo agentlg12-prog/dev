@@ -74,7 +74,7 @@ export function useDefaultUrbanArea() {
     async (id: string) => {
       if (!user || !id || id === "all") return;
       try {
-        await supabase.rpc("register_user_urban_area", { p_area_id: id });
+        await supabase.rpc("register_user_urban_area" as any, { p_area_id: id });
         queryClient.invalidateQueries({ queryKey: ["my-profile"] });
         queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
         queryClient.invalidateQueries({ queryKey: ["my-leaderboard-rank"] });
