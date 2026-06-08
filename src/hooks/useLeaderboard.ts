@@ -20,12 +20,12 @@ export interface UrbanArea {
  * Monthly leaderboard for a given Urban Area (or all if undefined/"all").
  * Points come from `point_events` filtered by current month_key (server-side).
  */
-export function useLeaderboard(urbanAreaId?: string) {
+export function useLeaderboard(_urbanAreaId?: string) {
   return useQuery({
-    queryKey: ["leaderboard", "monthly", urbanAreaId || "all"],
+    queryKey: ["leaderboard", "monthly", "all"],
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_monthly_leaderboard", {
-        p_urban_area_id: urbanAreaId && urbanAreaId !== "all" ? urbanAreaId : null,
+        p_urban_area_id: null,
         p_month_key: null,
         p_limit: 50,
       });
@@ -82,15 +82,15 @@ export function useMyProfile() {
   });
 }
 
-export function useMyLeaderboardRank(urbanAreaId?: string) {
+export function useMyLeaderboardRank(_urbanAreaId?: string) {
   return useQuery({
-    queryKey: ["my-leaderboard-rank", "monthly", urbanAreaId || "all"],
+    queryKey: ["my-leaderboard-rank", "monthly", "all"],
     queryFn: async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return null;
       const { data, error } = await supabase.rpc("get_user_monthly_rank", {
         p_user_id: user.id,
-        p_urban_area_id: urbanAreaId && urbanAreaId !== "all" ? urbanAreaId : null,
+        p_urban_area_id: null,
         p_month_key: null,
       });
       if (error) throw error;

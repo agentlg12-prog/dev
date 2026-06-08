@@ -1,3 +1,4 @@
+import { useI18n } from "@/i18n/I18nContext";
 import { useMemo, useState } from "react";
 import {
   CommandDialog,
@@ -22,6 +23,7 @@ interface Props {
 const UrbanAreaSearchDialog = ({ open, onOpenChange, currentId, onSelect, onUseLocation }: Props) => {
   const { data: urbanAreas = [] } = useUrbanAreas();
   const [locating, setLocating] = useState(false);
+  const { t } = useI18n();
 
   const grouped = useMemo(() => {
     const map = new Map<string, UrbanArea[]>();
@@ -42,13 +44,13 @@ const UrbanAreaSearchDialog = ({ open, onOpenChange, currentId, onSelect, onUseL
 
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange}>
-      <CommandInput placeholder="Cerca una Urban Area…" />
+      <CommandInput placeholder={t("loc.city_placeholder")} />
       <CommandList>
-        <CommandEmpty>Nessuna Urban Area trovata.</CommandEmpty>
+        <CommandEmpty>Nessun risultato.</CommandEmpty>
         <CommandGroup>
           <CommandItem value="__geo__" onSelect={handleLocate} disabled={locating}>
             <Navigation className="w-4 h-4 mr-2 text-primary" />
-            {locating ? "Rilevamento posizione…" : "Usa la mia posizione"}
+            {locating ? t("items.loading") : t("loc.use_my_location")}
           </CommandItem>
           <CommandItem
             value="__all__ tutte"
@@ -58,7 +60,7 @@ const UrbanAreaSearchDialog = ({ open, onOpenChange, currentId, onSelect, onUseL
             }}
           >
             <Globe className="w-4 h-4 mr-2 text-muted-foreground" />
-            Tutte le Urban Area
+            {t("leaderboard.all_countries")}
             {currentId === "all" && <Check className="w-4 h-4 ml-auto text-primary" />}
           </CommandItem>
         </CommandGroup>

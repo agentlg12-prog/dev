@@ -61,17 +61,17 @@ const Leaderboard = () => {
   const navigate = useNavigate();
   const { urbanAreaId: selectedUrbanArea, setUrbanAreaId, source, resolving, refreshFromGeo } = useDefaultUrbanArea();
   const [searchOpen, setSearchOpen] = useState(false);
-  const { data: entries = [], isLoading, isError, refetch, isRefetching } = useLeaderboard(selectedUrbanArea);
+  const { data: entries = [], isLoading, isError, refetch, isRefetching } = useLeaderboard();
   const { data: urbanAreas = [] } = useUrbanAreas();
   const { data: myProfile } = useMyProfile() as { data: any };
-  const { data: myGlobalRank } = useMyLeaderboardRank(selectedUrbanArea);
+  const { data: myGlobalRank } = useMyLeaderboardRank();
   const { data: myMonthlyPoints = 0 } = useMyMonthlyPoints();
 
   const currentUrbanAreaName = useMemo(() => {
-    if (resolving && selectedUrbanArea === "all") return "Rilevamento posizione…";
-    if (selectedUrbanArea === "all") return "Scegli la tua Urban Area";
-    return urbanAreas.find((ua) => ua.id === selectedUrbanArea)?.name ?? "Urban Area";
-  }, [selectedUrbanArea, urbanAreas, resolving]);
+    if (resolving && selectedUrbanArea === "all") return t("items.loading");
+    if (selectedUrbanArea === "all") return t("leaderboard.all_countries");
+    return urbanAreas.find((ua) => ua.id === selectedUrbanArea)?.name ?? t("leaderboard.all_countries");
+  }, [selectedUrbanArea, urbanAreas, resolving, t]);
 
   const myRankInList = user ? entries.findIndex((e) => e.user_id === user.id) + 1 : 0;
   const myRank = myRankInList > 0 ? myRankInList : (myGlobalRank ?? 0);
@@ -164,7 +164,7 @@ const Leaderboard = () => {
             </div>
             {hasNoMonthlyPoints && (
               <p className="text-xs text-muted-foreground text-center mt-3 pt-3 border-t border-border/50">
-                Completa il tuo primo scambio per entrare in classifica
+                {t("leaderboard.empty")}
               </p>
             )}
           </div>
