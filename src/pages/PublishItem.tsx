@@ -455,8 +455,8 @@ const PublishItem = () => {
 
         {/* Publisher reward milestone */}
         {!editId && (
-          <div className="ui-card rounded-xl border border-primary/20 px-4 py-3 grid grid-cols-[1fr_auto_1fr] items-center mb-5">
-            <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 relative justify-self-center">
+          <div className="relative ui-card rounded-xl border border-primary/20 px-4 py-3 flex items-center justify-center mb-5">
+            <div className="absolute left-[12%] top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center shrink-0">
               <span aria-hidden className="absolute inset-0 rounded-full bg-primary/60 animate-key-radar" />
               <span
                 aria-hidden
@@ -491,7 +491,6 @@ const PublishItem = () => {
                 </div>
               ) : null}
             </div>
-            <div aria-hidden />
           </div>
         )}
 
