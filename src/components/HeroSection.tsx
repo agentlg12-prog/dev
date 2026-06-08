@@ -76,13 +76,13 @@ const HeroSection = () => {
       </div>
 
       <div className="relative w-full max-w-xs sm:max-w-none mx-auto flex flex-col sm:flex-row gap-4 justify-center">
-        <Button variant="hero" size="lg" className="btn-bump w-full sm:w-auto rounded-lg px-8 py-3.5 backdrop-blur-sm bg-primary/85 hover:bg-primary/95" onClick={() => navigate("/publish")}>
+        <Button variant="hero" size="lg" className="w-full sm:w-auto rounded-lg px-8 py-3.5 shadow-lg backdrop-blur-sm bg-primary/85 hover:bg-primary/95" onClick={() => navigate("/publish")}>
           {t("hero.cta2")}
         </Button>
-        <Button variant="hero-outline" size="lg" className="btn-bump w-full sm:w-auto justify-center rounded-lg px-8 py-3.5 gap-2 bg-background/80 backdrop-blur-sm" onClick={() => scrollToSection("items", { offset: 20 })}>
+        <Button variant="hero-outline" size="lg" className="w-full sm:w-auto justify-center rounded-lg px-8 py-3.5 gap-2 bg-background/80 backdrop-blur-sm shadow-lg" onClick={() => scrollToSection("items", { offset: 20 })}>
           {t("hero.cta1")}
         </Button>
-        <Button variant="ghost" size="sm" className="btn-bump rounded-lg px-3 py-1.5 h-8 text-xs gap-1.5 bg-background/70 backdrop-blur-sm self-center" onClick={() => navigate("/leaderboard")}>
+        <Button variant="ghost" size="sm" className="rounded-lg px-3 py-1.5 h-8 text-xs gap-1.5 bg-background/70 backdrop-blur-sm shadow-md self-center" onClick={() => navigate("/leaderboard")}>
           <Trophy className="w-3.5 h-3.5 shrink-0" />
           {t("hero.cta_leaderboard")}
         </Button>
