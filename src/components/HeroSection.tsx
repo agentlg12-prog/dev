@@ -71,7 +71,7 @@ const HeroSection = () => {
           <span className="text-primary">{t("hero.title3")}</span>
         </h2>
         <p className="hero-3d-text hero-3d-subtitle relative text-lg sm:text-xl max-w-xl mx-auto mb-8 text-foreground/90">
-          {t("hero.subtitle1")} {t("hero.subtitle2")} {t("hero.subtitle3")}
+          {t("hero.subtitle1")} <span className="font-bold text-primary">{t("hero.subtitle2")}</span> {t("hero.subtitle3")}
         </p>
       </div>
 
