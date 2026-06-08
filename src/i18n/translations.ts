@@ -136,7 +136,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     // Language
     "lang.label": "Lingua",
     "profile.someone_claimed": "Qualcuno ha sbloccato",
-    "nav.tokens": "chiavi",
+    "nav.tokens": "CHIAVI",
     "nav.faq": "FAQ",
     "shop.title": "Acquista chiavi",
     "shop.subtitle": "Le chiavi servono per sbloccare oggetti. Se il ritiro fallisce, la chiave viene restituita automaticamente.",
