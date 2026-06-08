@@ -315,12 +315,10 @@
 }
 
 .hero-3d-title {
-  transform: rotateX(6deg);
   transform-style: preserve-3d;
 }
 
 .hero-3d-subtitle {
-  transform: rotateX(3deg);
   transform-style: preserve-3d;
 }
 
