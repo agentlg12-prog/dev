@@ -32,7 +32,7 @@ export function usePushNotifications(userId: string | undefined) {
           // Register via RPC so the token is reclaimed from any previous user on
           // this device (a physical device belongs to one user at a time). A plain
           // upsert can't delete another user's row under RLS (BUG-24).
-          await supabase.rpc("register_device_token" as any, {
+          await supabase.rpc("register_device_token", {
             p_token: token.value,
             p_platform: platform,
           });

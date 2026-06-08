@@ -64,18 +64,14 @@ const HeroSection = () => {
         <div className="absolute inset-0 bg-background/50" />
       </div>
 
-      <div style={{ perspective: '800px' }} className="relative w-full flex flex-col items-center">
-        <h2 className="hero-3d-text hero-3d-title relative text-4xl sm:text-5xl lg:text-6xl font-extrabold text-foreground mb-6 leading-tight">
-          {t("hero.title1")}<br />
-          {t("hero.title2")}<br />
-          <span className="text-primary">{t("hero.title3")}</span>
-        </h2>
-        <p className="hero-3d-text hero-3d-subtitle relative text-lg sm:text-xl font-medium text-foreground/90 max-w-xl mx-auto mb-8">
-          {t("hero.subtitle1")}
-          <span className="underline underline-offset-4 decoration-black decoration-2">{t("hero.subtitle2")}</span>
-          {t("hero.subtitle3")}
-        </p>
-      </div>
+      <h2 className="relative text-4xl sm:text-5xl lg:text-6xl font-extrabold text-foreground mb-6 leading-tight [text-shadow:0_1px_2px_hsl(var(--background)/0.8)]">
+        {t("hero.title1")}<br />
+        {t("hero.title2")}<br />
+        <span className="text-primary">{t("hero.title3")}</span>
+      </h2>
+      <p className="relative text-lg sm:text-xl font-medium text-foreground/90 max-w-xl mx-auto mb-8 [text-shadow:0_1px_2px_hsl(var(--background)/0.8)]">
+        {t("hero.subtitle")}
+      </p>
 
       <div className="relative w-full max-w-xs sm:max-w-none mx-auto flex flex-col sm:flex-row gap-4 justify-center">
         <Button variant="hero" size="lg" className="w-full sm:w-auto rounded-lg px-8 py-3.5 shadow-lg backdrop-blur-sm bg-primary/85 hover:bg-primary/95" onClick={() => navigate("/publish")}>

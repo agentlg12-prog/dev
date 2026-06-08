@@ -307,32 +307,15 @@
   box-shadow: none;
 }
 
-/* 3D text — raised/embossed look, no drop shadow */
-.hero-3d-text {
-  text-shadow:
-    0 1px 0 hsl(var(--foreground) / 0.18),
-    0 -1px 0 hsl(var(--foreground) / 0.10);
-}
-
-.hero-3d-title {
-  transform-style: preserve-3d;
-}
-
-.hero-3d-subtitle {
-  transform-style: preserve-3d;
-}
-
 /* Respect reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
   .item-card-bump,
   .btn-tactile,
-  .ui-card,
-  .hero-3d-text {
+  .ui-card {
     transition: none;
   }
   .item-card-bump:hover,
-  .btn-tactile:hover,
-  .hero-3d-text:hover {
+  .btn-tactile:hover {
     transform: none;
   }
   .hero-bg-scroll {

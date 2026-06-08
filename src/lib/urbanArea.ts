@@ -36,7 +36,7 @@ export async function registerUrbanAreaFromCoords(lat: number, lng: number): Pro
       p_lng: lng,
     });
     if (areaId) {
-      await supabase.rpc("register_user_urban_area" as any, { p_area_id: areaId as string });
+      await supabase.rpc("register_user_urban_area", { p_area_id: areaId as string });
     }
   } catch {
     /* best-effort */
