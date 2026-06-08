@@ -255,6 +255,35 @@ export type Database = {
           },
         ]
       }
+      item_locations: {
+        Row: {
+          item_id: string
+          latitude: number
+          longitude: number
+          updated_at: string
+        }
+        Insert: {
+          item_id: string
+          latitude: number
+          longitude: number
+          updated_at?: string
+        }
+        Update: {
+          item_id?: string
+          latitude?: number
+          longitude?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "item_locations_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: true
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       item_questions: {
         Row: {
           answer: string | null
@@ -946,6 +975,13 @@ export type Database = {
         Args: { p_month_key?: string }
         Returns: number
       }
+      fuzz_coordinate: {
+        Args: { p_lat: number; p_lng: number }
+        Returns: {
+          lat: number
+          lng: number
+        }[]
+      }
       get_admin_daily_stats: {
         Args: { p_days?: number }
         Returns: {
@@ -983,6 +1019,13 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_item_exact_location: {
+        Args: { p_item_id: string }
+        Returns: {
+          latitude: number
+          longitude: number
+        }[]
+      }
       get_monthly_leaderboard: {
         Args: {
           p_limit?: number
@@ -997,6 +1040,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_my_premium_last_unlock: { Args: never; Returns: string }
       get_queue_position: {
         Args: { p_item_id: string; p_user_id: string }
         Returns: number
@@ -1054,6 +1098,14 @@ export type Database = {
         }[]
       }
       recompute_urban_area_autonomy: { Args: never; Returns: undefined }
+      register_device_token: {
+        Args: { p_platform: string; p_token: string }
+        Returns: undefined
+      }
+      register_user_urban_area: {
+        Args: { p_area_id: string }
+        Returns: undefined
+      }
       republish_item: { Args: { p_item_id: string }; Returns: undefined }
       resolve_urban_area: {
         Args: {
@@ -1065,6 +1117,10 @@ export type Database = {
         Returns: string
       }
       send_pickup_reminders: { Args: never; Returns: number }
+      set_item_location: {
+        Args: { p_item_id: string; p_lat: number; p_lng: number }
+        Returns: undefined
+      }
       set_user_admin_role: {
         Args: { p_grant: boolean; p_user_id: string }
         Returns: undefined
