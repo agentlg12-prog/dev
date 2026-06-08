@@ -27,7 +27,7 @@ export function usePremiumDailyUnlock() {
       if (!user) return null;
       // premium_last_unlock_at is no longer directly SELECTable by clients
       // (privacy); read own value via a SECURITY DEFINER function.
-      const { data, error } = await supabase.rpc("get_my_premium_last_unlock");
+      const { data, error } = await supabase.rpc("get_my_premium_last_unlock" as any);
       if (error) throw error;
       return (data as string | null) ?? null;
     },

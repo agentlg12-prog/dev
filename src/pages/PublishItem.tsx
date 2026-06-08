@@ -137,8 +137,8 @@ const PublishItem = () => {
       // items.latitude/longitude are the FUZZED public coords (BUG-22). For edit
       // prefill we need the owner's EXACT coords, otherwise re-saving would drift
       // the public marker away from the true point. Read them via the owner RPC.
-      const { data: exact } = await supabase.rpc("get_item_exact_location", { p_item_id: editId });
-      const loc: any = Array.isArray(exact) ? exact[0] : exact;
+      const { data: exact } = await supabase.rpc("get_item_exact_location" as any, { p_item_id: editId });
+      const loc: any = Array.isArray(exact) ? exact[0] : (exact as any);
       const lat = loc?.latitude ?? data.latitude ?? null;
       const lng = loc?.longitude ?? data.longitude ?? null;
       if (lat != null && lng != null) {
