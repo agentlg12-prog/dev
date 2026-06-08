@@ -324,6 +324,65 @@
   transform-style: preserve-3d;
 }
 
+/* ── 3D Bump button (same treatment as .item-card-bump) ─────── */
+.btn-bump {
+  position: relative;
+  transition:
+    transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 180ms ease !important;
+  box-shadow:
+    -1px -1px 0px 0px rgba(255,255,255,0.85),
+    1px  1px  0px 0px rgba(0,0,0,0.04),
+    0 4px 8px -2px rgba(0,0,0,0.10),
+    0 8px 20px -4px rgba(0,0,0,0.10),
+    0 2px 0px 0px hsl(var(--border)),
+    inset 0 1px 0 0 rgba(255,255,255,0.6) !important;
+}
+.btn-bump:hover {
+  transform: translateY(-4px) scale(1.012);
+  box-shadow:
+    -1px -1px 0px 0px rgba(255,255,255,0.9),
+    1px  1px  0px 0px rgba(0,0,0,0.05),
+    0 8px 16px -2px rgba(0,0,0,0.13),
+    0 16px 36px -6px rgba(0,0,0,0.12),
+    0 3px 0px 0px hsl(var(--border)),
+    inset 0 1px 0 0 rgba(255,255,255,0.7) !important;
+}
+.btn-bump:active {
+  transform: translateY(1px) scale(0.995);
+  box-shadow:
+    -1px -1px 0px 0px rgba(255,255,255,0.6),
+    1px  1px  0px 0px rgba(0,0,0,0.08),
+    0 1px 4px -1px rgba(0,0,0,0.10),
+    0 2px 8px -2px rgba(0,0,0,0.08),
+    0 1px 0px 0px hsl(var(--border)),
+    inset 0 1px 3px 0 rgba(0,0,0,0.06) !important;
+}
+.dark .btn-bump {
+  box-shadow:
+    -1px -1px 0px 0px rgba(255,255,255,0.06),
+    1px  1px  0px 0px rgba(0,0,0,0.4),
+    0 4px 8px -2px rgba(0,0,0,0.35),
+    0 8px 20px -4px rgba(0,0,0,0.30),
+    0 2px 0px 0px rgba(0,0,0,0.5),
+    inset 0 1px 0 0 rgba(255,255,255,0.04) !important;
+}
+.dark .btn-bump:hover {
+  box-shadow:
+    -1px -1px 0px 0px rgba(255,255,255,0.08),
+    1px  1px  0px 0px rgba(0,0,0,0.5),
+    0 8px 16px -2px rgba(0,0,0,0.45),
+    0 16px 36px -6px rgba(0,0,0,0.35),
+    0 3px 0px 0px rgba(0,0,0,0.6),
+    inset 0 1px 0 0 rgba(255,255,255,0.05) !important;
+}
+.dark .btn-bump:active {
+  box-shadow:
+    0 1px 4px -1px rgba(0,0,0,0.35),
+    0 1px 0px 0px rgba(0,0,0,0.5),
+    inset 0 1px 3px 0 rgba(0,0,0,0.3) !important;
+}
+
 /* Respect reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
   .item-card-bump,
