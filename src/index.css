@@ -307,38 +307,20 @@
   box-shadow: none;
 }
 
-/* 3D text effect — subtle extrusion with layered shadows */
+/* 3D text — raised/embossed look, no drop shadow */
 .hero-3d-text {
   text-shadow:
-    0 1px 0 hsl(var(--primary) / 0.20),
-    0 2px 0 hsl(var(--primary) / 0.15),
-    0 3px 0 hsl(var(--primary) / 0.10),
-    0 4px 0 hsl(var(--primary) / 0.07),
-    0 5px 0 hsl(var(--primary) / 0.05),
-    0 6px 12px rgba(0, 0, 0, 0.15);
-  transform: translateZ(0);
-  transition: text-shadow 0.3s ease, transform 0.3s ease;
-}
-
-.hero-3d-text:hover {
-  text-shadow:
-    0 1px 0 hsl(var(--primary) / 0.25),
-    0 2px 0 hsl(var(--primary) / 0.20),
-    0 3px 0 hsl(var(--primary) / 0.15),
-    0 4px 0 hsl(var(--primary) / 0.10),
-    0 5px 0 hsl(var(--primary) / 0.08),
-    0 6px 0 hsl(var(--primary) / 0.05),
-    0 8px 16px rgba(0, 0, 0, 0.20);
-  transform: translateY(-2px) translateZ(0);
+    0 1px 0 hsl(var(--background) / 0.9),
+    0 -1px 0 hsl(var(--foreground) / 0.12);
 }
 
 .hero-3d-title {
-  transform: rotateX(2deg) translateZ(12px);
+  transform: rotateX(6deg);
   transform-style: preserve-3d;
 }
 
 .hero-3d-subtitle {
-  transform: rotateX(1deg) translateZ(6px);
+  transform: rotateX(3deg);
   transform-style: preserve-3d;
 }
 
