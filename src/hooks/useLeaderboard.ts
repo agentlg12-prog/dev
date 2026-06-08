@@ -66,9 +66,13 @@ export function useMyProfile() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return null;
 
+      // NB: do NOT use select("*") — banned_at/banned_by/banned_reason/
+      // premium_last_unlock_at had their column SELECT revoked from `authenticated`
+      // (privacy hardening), so select("*") returns 42501 and the profile never
+      // loads, which silently breaks first-login nickname/avatar auto-generation.
       const { data, error } = await supabase
         .from("user_profiles")
-        .select("*")
+        .select("id, user_id, display_name, points, created_at, updated_at, country, avatar_url, urban_area_id")
         .eq("user_id", user.id)
         .maybeSingle();
 
