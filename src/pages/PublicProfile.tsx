@@ -42,7 +42,7 @@ const RatingCard = ({
   data: SideRating;
   t: (k: string) => string;
 }) => (
-  <div className="rounded-xl border border-border p-4 sm:p-5">
+  <div className="panel-bump p-4 sm:p-5">
     <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground mb-3">
       {icon}
       <span>{title}</span>

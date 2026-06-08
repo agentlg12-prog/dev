@@ -133,7 +133,7 @@ const Leaderboard = () => {
 
         {/* My rank card */}
         {user && myProfile && (
-          <div className="rounded-xl border border-border bg-card p-4 mb-6 ui-card">
+          <div className="panel-bump p-4 mb-6">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-gradient-to-b from-primary to-amber-600 flex items-center justify-center ring-1 ring-amber-700/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] shrink-0">
                 <span className="text-sm font-bold text-primary-foreground">{initials}</span>
@@ -207,7 +207,7 @@ const Leaderboard = () => {
         {isLoading ? (
           <div className="text-center text-muted-foreground py-12">{t("items.loading")}</div>
         ) : isError ? (
-          <div className="text-center py-12 rounded-xl border border-border bg-secondary/30">
+          <div className="text-center py-12 panel-bump">
             <AlertCircle className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
             <p className="text-muted-foreground mb-4">Impossibile caricare la classifica.</p>
             <Button size="sm" onClick={() => refetch()} disabled={isRefetching}>
