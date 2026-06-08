@@ -138,7 +138,7 @@ const PublishItem = () => {
       // prefill we need the owner's EXACT coords, otherwise re-saving would drift
       // the public marker away from the true point. Read them via the owner RPC.
       const { data: exact } = await supabase.rpc("get_item_exact_location", { p_item_id: editId });
-      const loc: any = Array.isArray(exact) ? exact[0] : exact;
+      const loc: any = Array.isArray(exact) ? exact[0] : (exact ?? null);
       const lat = loc?.latitude ?? data.latitude ?? null;
       const lng = loc?.longitude ?? data.longitude ?? null;
       if (lat != null && lng != null) {
