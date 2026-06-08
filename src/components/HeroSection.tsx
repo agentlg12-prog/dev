@@ -60,8 +60,6 @@ const HeroSection = () => {
             imageRendering: "pixelated",
           }}
         />
-        {/* Soft overlay to keep text readable */}
-        <div className="absolute inset-0 bg-background/50" />
       </div>
 
       <div style={{ perspective: '800px' }} className="relative w-full flex flex-col items-center">
