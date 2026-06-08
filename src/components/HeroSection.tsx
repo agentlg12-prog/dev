@@ -72,10 +72,6 @@ const HeroSection = () => {
         </h2>
         <p
           className="hero-3d-text relative text-lg sm:text-xl max-w-2xl mx-auto mb-8 flex flex-wrap justify-center items-center gap-x-3 gap-y-1 tracking-tight"
-          style={{
-            WebkitTextStroke: '1px hsl(0 0% 100% / 0.9)',
-            textShadow: '0 1px 0 hsl(0 0% 100% / 0.8), 0 2px 0 hsl(0 0% 100% / 0.5), 0 3px 4px hsl(0 0% 0% / 0.25)',
-          }}
         >
           <span className="font-normal text-foreground/90">{t("hero.subtitle1")}</span>
           <span className="font-semibold text-foreground/95">{t("hero.subtitle2")}</span>
