@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { scrollToSection } from "@/lib/scrollToSection";
 import UserAvatar from "@/components/UserAvatar";
 import logoImg from "@/assets/logo.svg";
+import wordmark from "@/assets/logo-wordmark.svg";
 
 const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -91,8 +92,12 @@ const Header = () => {
             height={32}
             className="w-8 h-8 transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-105"
           />
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground whitespace-nowrap">
-            RE-KEY<span className="text-primary">.</span>
+          <h1 className="m-0 leading-none">
+            <img
+              src={wordmark}
+              alt="RE-KEY"
+              className="h-5 sm:h-6 w-auto transition-transform duration-300 group-hover:scale-105"
+            />
           </h1>
         </div>
 
