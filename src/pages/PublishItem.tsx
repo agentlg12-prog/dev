@@ -455,7 +455,7 @@ const PublishItem = () => {
 
         {/* Publisher reward milestone */}
         {!editId && (
-          <div className="ui-card rounded-xl border border-primary/20 px-4 py-3 flex items-center gap-3 mb-5">
+          <div className="ui-card rounded-xl border border-primary/20 px-4 py-3 flex items-center justify-center gap-3 mb-5">
             <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 relative">
               <span aria-hidden className="absolute inset-0 rounded-full bg-primary/60 animate-key-radar" />
               <span
@@ -465,7 +465,7 @@ const PublishItem = () => {
               />
               <img src={keyIcon} alt="" className="w-5 h-5 relative" style={{ imageRendering: "pixelated" }} />
             </div>
-            <div className="flex-1 min-w-0 text-center">
+            <div className="min-w-0 text-center">
               <p className="text-[13px] font-semibold text-foreground leading-snug">
                 {t("publish.reward_title")}
               </p>
