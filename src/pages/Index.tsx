@@ -279,6 +279,9 @@ const Index = () => {
           <Link to="/terms" className="hover:text-foreground transition-colors">
             {t("footer.terms")}
           </Link>
+          <Link to="/dpia" className="hover:text-foreground transition-colors">
+            DPIA
+          </Link>
           <button
             type="button"
             onClick={() => openPreferences()}
