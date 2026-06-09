@@ -311,7 +311,7 @@ const ItemDetail = () => {
       await activeChat.sendMessage({ content: chatInput.trim(), itemId: item.id });
       setChatInput("");
     } catch (error: any) {
-      toast({ title: "Errore", description: error?.message ?? "Messaggio non inviato", variant: "destructive" });
+      toast({ title: t("general.error"), description: error?.message ?? t("general.message_not_sent"), variant: "destructive" });
     }
   };
 

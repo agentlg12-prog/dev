@@ -288,7 +288,7 @@ const PublishItem = () => {
       setImagePreviews((prev) => [...prev, ...newPreviews]);
     } catch (err) {
       console.error("Image change error:", err);
-      toast.error("Errore nell'aggiunta dell'immagine");
+      toast.error(t("publish.image_error"));
     } finally {
       try { e.target.value = ""; } catch {}
     }
@@ -318,7 +318,7 @@ const PublishItem = () => {
       return;
     }
     if (!coords || !addressSelected) {
-      toast.error("Seleziona una posizione dai suggerimenti o usa il rilevamento automatico");
+      toast.error(t("publish.position_required"));
       return;
     }
 
@@ -410,13 +410,13 @@ const PublishItem = () => {
         }
         const reason =
           (result.reason && String(result.reason).trim()) ||
-          "Il contenuto non rispetta le regole della community.";
+          t("publish.content_rejected");
         const decisionId: string | null = result.decision_id ?? null;
         toast.error(reason, {
           duration: 9000,
           description: decisionId ? `Rif. ${decisionId.slice(0, 8)}` : undefined,
           action: decisionId
-            ? { label: "Richiedi riesame", onClick: () => openAppeal({ decisionId, kind: "item", reason }) }
+            ? { label: t("publish.appeal_btn"), onClick: () => openAppeal({ decisionId, kind: "item", reason }) }
             : undefined,
         });
         setSubmitting(false);
@@ -593,7 +593,7 @@ const PublishItem = () => {
                     return;
                   }
                   if (!("geolocation" in navigator)) {
-                    toast.error("Geolocalizzazione non disponibile");
+                    toast.error(t("publish.geo_unavailable"));
                     return;
                   }
                   setLocating(true);
@@ -647,7 +647,7 @@ const PublishItem = () => {
                         setCoords({ lat, lng });
                         setAddress(label);
                         setAddressSelected({ display_name: label, short_label: label, lat, lng });
-                        toast.error("Impossibile ottenere il nome dell'indirizzo. Inseriscilo manualmente nel campo qui sotto.");
+                        toast.error(t("publish.address_error"));
                       } finally {
                         setLocating(false);
                       }
@@ -664,21 +664,21 @@ const PublishItem = () => {
                       }
                       setLocating(false);
                       console.error("Geolocation error:", err);
-                      let msg = "Impossibile rilevare la posizione";
+                      let msg = t("publish.detecting");
                       if (err.code === err.PERMISSION_DENIED) {
-                        msg = "Permesso negato. Consenti la geolocalizzazione nelle impostazioni del browser oppure inserisci manualmente l'indirizzo.";
+                        msg = t("publish.permission_denied");
                       } else if (err.code === err.POSITION_UNAVAILABLE) {
-                        msg = "Posizione non disponibile. Inserisci manualmente l'indirizzo.";
+                        msg = t("publish.position_unavailable");
                       } else if (err.code === err.TIMEOUT) {
-                        msg = "Timeout: il rilevamento sta impiegando troppo tempo. Riprova o inserisci manualmente.";
+                        msg = t("publish.detection_timeout");
                       }
                       toast.error(msg);
-                  };
-                  navigator.geolocation.getCurrentPosition(
-                    onSuccess,
-                    (e) => onError(e, false),
-                    { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
-                  );
+                    };
+                    navigator.geolocation.getCurrentPosition(
+                      onSuccess,
+                      (e) => onError(e, false),
+                      { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
+                    );
                 }}
                 className="flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
               >

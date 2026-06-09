@@ -12,16 +12,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { useI18n } from "@/i18n/I18nContext";
 import { APPEAL_EVENT, type OpenAppealPayload } from "@/lib/appeal";
 import { ShieldAlert, CheckCircle2 } from "lucide-react";
 
-/**
- * Global dialog mounted once in App. Listens for `lovable:open-appeal` events
- * dispatched via openAppeal() and lets the user file a review request for any
- * moderation decision (item publication or chat message).
- */
 export default function AppealDialog() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [payload, setPayload] = useState<OpenAppealPayload | null>(null);
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -47,11 +44,11 @@ export default function AppealDialog() {
 
   const submit = async () => {
     if (!payload || !user) {
-      toast.error("Devi essere connesso per richiedere un riesame.");
+      toast.error(t("appeal.login_required"));
       return;
     }
     if (message.trim().length < 10) {
-      toast.error("Spiega in almeno 10 caratteri perché ritieni la decisione errata.");
+      toast.error(t("appeal.min_chars"));
       return;
     }
     setSubmitting(true);
@@ -63,12 +60,11 @@ export default function AppealDialog() {
     });
     setSubmitting(false);
     if (error) {
-      // Unique constraint -> appello già esistente
       if (error.code === "23505") {
-        toast.error("Hai già inviato un appello per questa decisione. Controlla in /appeals.");
+        toast.error(t("appeal.already_submitted"));
       } else {
         console.error("appeal insert error", error);
-        toast.error("Impossibile inviare la richiesta, riprova.");
+        toast.error(t("appeal.submit_error"));
       }
       return;
     }
@@ -85,10 +81,10 @@ export default function AppealDialog() {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-primary" />
-                Richiesta inviata
+                {t("appeal.request_sent")}
               </DialogTitle>
               <DialogDescription>
-                Il nostro team revisionerà la decisione il prima possibile. Puoi seguire lo stato delle tue richieste nella pagina <b>Appelli</b> del tuo profilo.
+                {t("appeal.request_sent_desc")}
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -100,12 +96,12 @@ export default function AppealDialog() {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <ShieldAlert className="w-5 h-5 text-primary" />
-                Richiedi un riesame
+                {t("appeal.request_review")}
               </DialogTitle>
               <DialogDescription>
                 {payload?.reason
-                  ? `Motivo del blocco: ${payload.reason}`
-                  : "Pensi che questa decisione di moderazione sia errata? Scrivi una breve spiegazione e il nostro team la rivedrà."}
+                  ? `${t("appeal.block_reason")}: ${payload.reason}`
+                  : t("appeal.question")}
               </DialogDescription>
             </DialogHeader>
             {payload && (
@@ -117,16 +113,16 @@ export default function AppealDialog() {
             <Textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              aria-label="Spiega perché ritieni la decisione sbagliata"
-              placeholder="Spiega perché ritieni la decisione sbagliata…"
+              aria-label={t("appeal.aria_explain")}
+              placeholder={t("appeal.placeholder")}
               maxLength={2000}
               rows={5}
               className="resize-none"
             />
             <DialogFooter className="gap-2">
-              <Button variant="ghost" onClick={close} disabled={submitting}>Annulla</Button>
+              <Button variant="ghost" onClick={close} disabled={submitting}>{t("appeal.cancel")}</Button>
               <Button onClick={submit} disabled={submitting || message.trim().length < 10}>
-                {submitting ? "Invio…" : "Invia richiesta"}
+                {submitting ? t("appeal.submitting") : t("appeal.submit_btn")}
               </Button>
             </DialogFooter>
           </>

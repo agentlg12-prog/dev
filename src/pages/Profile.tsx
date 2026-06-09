@@ -376,7 +376,7 @@ const Profile = () => {
             <div className="panel-bump p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 {theme === "dark" ? <Moon className="w-5 h-5 text-muted-foreground" /> : <Sun className="w-5 h-5 text-muted-foreground" />}
-                <p className="font-medium text-foreground">{theme === "dark" ? "Dark mode" : "Light mode"}</p>
+                <p className="font-medium text-foreground">{theme === "dark" ? t("profile.dark_mode") : t("profile.light_mode")}</p>
               </div>
               <Button variant="outline" size="sm" className="rounded-lg gap-1.5" onClick={toggleTheme}>
                 {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}

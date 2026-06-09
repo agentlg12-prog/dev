@@ -148,7 +148,7 @@ const Index = () => {
 
   const handleMapViewClick = () => {
     if (!userPos && geoDenied) {
-      toast.error("Per usare la mappa, consenti l'accesso alla posizione o inserisci un indirizzo manualmente.");
+      toast.error(t("index.map_geo_required"));
       setManualOpen(true);
       return;
     }

@@ -58,7 +58,7 @@ const Header = () => {
   const handleActivePickups = () => {
     setMenuOpen(false);
     if (!activeClaims || activeClaims.length === 0) {
-      toast.info("Non hai ritiri in corso al momento.");
+      toast.info(t("header.no_active_claims"));
       return;
     }
     navigate("/profile", { state: { tab: "pickups" } });
