@@ -1,7 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 import { ViteImageOptimizer } from "vite-plugin-image-optimizer";
 
@@ -16,7 +15,6 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
-    mode === "development" && componentTagger(),
     ViteImageOptimizer({
       logStats: false,
       cache: false,
@@ -78,10 +76,6 @@ export default defineConfig(({ mode }) => ({
   build: {
     rollupOptions: {
       output: {
-        // Keep the React/router framework in a stable, separately-cached chunk so
-        // app-code updates (frequent, PWA autoUpdate) don't bust the framework cache.
-        // Heavy feature libs (leaflet/recharts/stripe) are split automatically by the
-        // route-level React.lazy boundaries that import them.
         manualChunks(id) {
           if (
             /[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)
