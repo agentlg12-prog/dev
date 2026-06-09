@@ -31,7 +31,7 @@ Node 26 è su PATH del Bash tool (`node`/`npm`/`npx` funzionano dalla cartella d
 - **Ogni push su `main` deploya in automatico** via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): Node 22 → `npm ci` → `npm run build` → `wrangler deploy` (~1 min).
 - Verifica: `gh run list --workflow=deploy.yml`. L'hash del bundle live sta in `<script src="/assets/index-*.js">` dell'HTML servito.
 - Android APK: `.github/workflows/build-apk.yml` · iOS: `codemagic.yaml`.
-- ⚠️ Le **edge function Supabase NON** vengono deployate dalla CI (serve la service-role key) → vanno deployate a mano.
+- ⚠️ Le **edge function Supabase NON** vengono deployate dalla CI → deploy manuale con `npx supabase functions deploy <nome>` (la CLI locale è già linkata al progetto e autenticata; dalla cartella padre usare `npx supabase --workdir treasure-exchange functions deploy <nome>`).
 
 ## Struttura
 ```

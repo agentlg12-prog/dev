@@ -19,7 +19,7 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 ## 2. Pagamenti (Stripe)
 
 - [ ] 🔴 💸 **Attivare la modalità LIVE (pagamenti reali)** — oggi gira in **sandbox/test** (chiavi `sk_test`/`pk_test`). Per incassare davvero servono: chiavi `sk_live`/`pk_live`, ri-creare i **prezzi (price) in live**, creare un **webhook endpoint live** con il signing secret, e impostare i secret live nelle env (Supabase functions + frontend). L'`environment` è già propagato end-to-end nel codice → manca solo la configurazione delle credenziali/prezzi live.
-- [x] ✅ 🟠 **Gestione rimborsi / chargeback** (2026-06-12) — handler `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed` in `payments-webhook` con `revoke_keys_for_charge_event()` RPC. Code committed, edge function deploy blocked (serve service role key).
+- [x] ✅ 🟠 **Gestione rimborsi / chargeback** (2026-06-12) — handler `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed` in `payments-webhook` con `revoke_keys_for_charge_event()` RPC. **Deployata in produzione il 2026-06-09** (`payments-webhook` v9).
 - [ ] 🟡 **Riuso cliente Stripe stabile** — alla ri-sottoscrizione dopo scadenza si può creare un customer duplicato. Salvare/riusare uno `stripe_customer_id` stabile per utente (minore, follow-up di BUG-4 già fixato).
 
 ---
@@ -79,7 +79,7 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 
 ## 7. Sicurezza — irrobustimenti (bassi/rimandati)
 
-- [x] ✅ 🟡 **Rate limiting** (2026-06-12) — tabella `rate_limits` + RPC `check_rate_limit()` + pg_cron daily purge. Edge functions aggiornate (moderate-item: 10/min, geocode-search: 30/min, get-stripe-price: 20/min). Migration deployata, edge function deploy blocked (serve service role key).
+- [x] ✅ 🟡 **Rate limiting** (2026-06-12) — tabella `rate_limits` + RPC `check_rate_limit()` + pg_cron daily purge. Edge functions aggiornate (moderate-item: 10/min, geocode-search: 30/min, get-stripe-price: 20/min). Migration deployata; **edge functions deployate in produzione il 2026-06-09**.
 - [ ] 🟡 **Appeal spam** — l'INSERT su `moderation_appeals` non verifica che la decisione appartenga a chi fa ricorso → spam di appelli. Aggiungere il controllo di ownership.
 - [ ] 🟡 **Storage `item-images`** — l'upload non è ristretto alla cartella dell'utente (solo abuso di storage, basso). Valutare policy folder-scoped come per `avatars`.
 - [ ] 🟡 **send-push** — invia il `link` passato nella richiesta invece del `notif.link` verificato (resta comunque solo path interni).
