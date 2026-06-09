@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Shield, CheckCircle, AlertTriangle, FileText, Users } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -13,6 +14,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useI18n } from "@/i18n/I18nContext";
 
 function Kpi({ label, value }: { label: string; value: number | string }) {
   return (
@@ -30,6 +32,8 @@ function Kpi({ label, value }: { label: string; value: number | string }) {
 }
 
 export default function AdminDashboard() {
+  const { t } = useI18n();
+
   const kpisQ = useQuery({
     queryKey: ["admin", "kpis"],
     queryFn: async () => {
@@ -57,7 +61,17 @@ export default function AdminDashboard() {
     },
   });
 
+  const complianceQ = useQuery({
+    queryKey: ["admin", "compliance"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_admin_compliance_kpis");
+      if (error) throw error;
+      return data as Record<string, number>;
+    },
+  });
+
   const k = kpisQ.data ?? {};
+  const c = complianceQ.data ?? {};
 
   return (
     <div className="space-y-6">
@@ -135,6 +149,31 @@ export default function AdminDashboard() {
           ) : (
             <p className="text-sm text-muted-foreground">Nessun blocco negli ultimi 30 giorni.</p>
           )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Shield className="w-4 h-4" />
+            Conformità GDPR / DSA
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mb-4">
+            <Kpi label="Consensi totali" value={c.consents_total ?? "—"} />
+            <Kpi label="Consensi 30g" value={c.consents_30d ?? "—"} />
+            <Kpi label="DSAR totali" value={c.dsar_total ?? "—"} />
+            <Kpi label="DSAR 30g" value={c.dsar_30d ?? "—"} />
+            <Kpi label="Tempizzo appello (h)" value={c.avg_appeal_hours ?? "—"} />
+            <Kpi label="Decisioni motivate %" value={`${c.moderation_motivated_pct ?? "—"}%`} />
+            <Kpi label="Records orfani" value={c.orphan_records ?? "—"} />
+            <Kpi label="DPA copertura %" value={`${c.dpa_coverage_pct ?? "—"}%`} />
+          </div>
+          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1"><CheckCircle className="w-3 h-3 text-green-500" /> 0 record orfani = coerente</span>
+            <span className="flex items-center gap-1"><AlertTriangle className="w-3 h-3 text-amber-500" /> DPA: aggiornare manualmente</span>
+          </div>
         </CardContent>
       </Card>
     </div>
