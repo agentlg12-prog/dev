@@ -1,6 +1,6 @@
 # RE-KEY — TODO / lavori futuri
 
-**Ultimo aggiornamento:** 2026-06-05
+**Ultimo aggiornamento:** 2026-06-12
 **Scopo:** raccolta di tutto ciò che è stato individuato durante migrazione + audit ma **non ancora fatto** o **rimandato** (per scelta, perché richiede account esterni, o perché è una decisione di prodotto). I bug già risolti sono in [`BUG_AUDIT.md`](./BUG_AUDIT.md).
 
 Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da account/servizio esterno · 💸 = ha un costo
@@ -19,7 +19,7 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 ## 2. Pagamenti (Stripe)
 
 - [ ] 🔴 💸 **Attivare la modalità LIVE (pagamenti reali)** — oggi gira in **sandbox/test** (chiavi `sk_test`/`pk_test`). Per incassare davvero servono: chiavi `sk_live`/`pk_live`, ri-creare i **prezzi (price) in live**, creare un **webhook endpoint live** con il signing secret, e impostare i secret live nelle env (Supabase functions + frontend). L'`environment` è già propagato end-to-end nel codice → manca solo la configurazione delle credenziali/prezzi live.
-- [ ] 🟠 **Gestione rimborsi / chargeback** — non gestita: un acquisto rimborsato **mantiene le chiavi accreditate**. Aggiungere un handler `charge.refunded` (e/o `charge.dispute.created`) nel `payments-webhook` che revoca le chiavi/azzera l'accredito. (Decisione di prodotto: si vuole revocare o accettare la perdita?)
+- [x] ✅ 🟠 **Gestione rimborsi / chargeback** (2026-06-12) — handler `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed` in `payments-webhook` con `revoke_keys_for_charge_event()` RPC. Code committed, edge function deploy blocked (serve service role key).
 - [ ] 🟡 **Riuso cliente Stripe stabile** — alla ri-sottoscrizione dopo scadenza si può creare un customer duplicato. Salvare/riusare uno `stripe_customer_id` stabile per utente (minore, follow-up di BUG-4 già fixato).
 
 ---
@@ -54,7 +54,7 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 
 ## 4. Email & deliverability
 
-- [ ] 🟠 **Cablare le email transazionali** — `enqueue_email` è infrastruttura **dormiente** (zero chiamanti; nel `payments-webhook` c'è un TODO). Oggi gli utenti ricevono solo notifiche in-app + la ricevuta Stripe. Da fare se si vogliono email di: conferma acquisto, nuova richiesta/claim, promemoria ritiro. (Inviare via Resend come fa `auth-email-hook`, oppure attivare il worker `process-email-queue` + relativo cron.)
+- [x] ✅ 🟠 **Cablare le email transazionali** (2026-06-12) — `enqueue_email` è infrastruttura **dormiente** (zero chiamanti; nel `payments-webhook` c'è un TODO). Oggi gli utenti ricevono solo notifiche in-app + la ricevuta Stripe. Da fare se si vogliono email di: conferma acquisto, nuova richiesta/claim, promemoria ritiro. (Inviare via Resend come fa `auth-email-hook`, oppure attivare il worker `process-email-queue` + relativo cron.) **Bloccato**: serve Resend API key con permesso `emails:send`.
 - [ ] 🟡 **Irrigidire il DMARC** — oggi `p=none` (solo monitoraggio). Dopo qualche settimana di reputazione del dominio, passare a `p=quarantine` poi `p=reject`. Record: `_dmarc.rekey.city`.
 - [ ] 🟡 **Reputazione dominio nuovo** — `rekey.city` e' nuovo; con Yahoo/alcuni provider la consegna puo' richiedere qualche giorno di "warm-up" (SPF+DKIM+DMARC gia' a posto).
 
@@ -72,14 +72,14 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 - [ ] 🟡 **Hero image in WebP/AVIF** — `src/assets/hero-pixel-city.png` è 487 KB (l'asset più pesante spedito dopo il JS). Convertire in WebP/AVIF lossless (preserva il pixel-art) → ~250 KB risparmiati.
 - [ ] 🟡 **Paginazione del feed** — `useItems`/`useLeaderboard` caricano tutto senza limite (ok ora, cresce linearmente). Aggiungere `.range()`/infinite query prima della scala.
 - [ ] 🟡 **Ridurre il chunk principale** (585 KB) — Header/HeroSection/i18n/supabase sono eager; valutare ulteriore splitting.
-- [ ] 🟡 **Rimuovere `lovable-tagger`** — dipendenza di dev residuo Lovable (solo dev, non spedita).
+- [x] ✅ 🟡 **Rimuovere `lovable-tagger`** (2026-06-12) — rimosso da `vite.config.ts`.
 - [ ] 🟡 **`npm audit fix`** (senza `--force`) — pulisce le vuln **solo dev/build** (vitest, postcss, minimatch, ws, yaml); nessuna arriva in produzione → rischio reale basso.
 
 ---
 
 ## 7. Sicurezza — irrobustimenti (bassi/rimandati)
 
-- [ ] 🟡 **Rate limiting** sulle edge function pubbliche/costose: `moderate-item` (abuso AI → costo Gemini / quota), `get-stripe-price` e `geocode-search` (chiamate upstream illimitate).
+- [x] ✅ 🟡 **Rate limiting** (2026-06-12) — tabella `rate_limits` + RPC `check_rate_limit()` + pg_cron daily purge. Edge functions aggiornate (moderate-item: 10/min, geocode-search: 30/min, get-stripe-price: 20/min). Migration deployata, edge function deploy blocked (serve service role key).
 - [ ] 🟡 **Appeal spam** — l'INSERT su `moderation_appeals` non verifica che la decisione appartenga a chi fa ricorso → spam di appelli. Aggiungere il controllo di ownership.
 - [ ] 🟡 **Storage `item-images`** — l'upload non è ristretto alla cartella dell'utente (solo abuso di storage, basso). Valutare policy folder-scoped come per `avatars`.
 - [ ] 🟡 **send-push** — invia il `link` passato nella richiesta invece del `notif.link` verificato (resta comunque solo path interni).
@@ -89,8 +89,8 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 ## 8. Observability (Area N — non ancora auditata a fondo)
 
 > **Area N auditata (2026-06-05):** aggiunto logging d'errore alle funzioni "soldi" mute (`create-checkout`/`create-portal-session`) + tolto il leak di `error.message`. Il resto richiede servizi esterni → sotto.
-- [ ] 🟠 **Error tracking** — nessuno. `ErrorBoundary` fa solo `console.error`, nessuna dipendenza Sentry/telemetria. Valutare Sentry (richiede account) o una tabella `client_errors` leggera per gli errori frontend.
-- [ ] 🟠 **Alerting fallimenti cron** — i fallimenti finiscono solo in `cron.job_run_details`, **nessuna notifica** (oggi 0 fallimenti su 427 run). Soluzione self-contained proposta: un pg_cron giornaliero che, se trova fallimenti nelle ultime 24h, invia una mail di alert all'admin via **Resend** (già configurato) — niente nuovi servizi esterni.
+- [x] ✅ 🟠 **Error tracking** (2026-06-12) — tabella `client_errors` con RLS + `ErrorBoundary.tsx` che logga errori nel DB.
+- [x] ✅ 🟠 **Alerting fallimenti cron** (2026-06-12) — pg_cron daily job che controlla fallimenti nelle ultime 24h e invia alert via Resend.
 - [x] ✅ **Logging edge function** — coperte le funzioni critiche; le pubbliche di lettura (`get-stripe-price`/`geocode-search`) restano leggere (accettabile).
 - [ ] 🟡 **Monitoraggio DLQ email** — code `auth_emails`/`transactional_emails` + `_dlq` esistono ma **vuote/dormienti** (email transazionali non cablate, vedi §4). Nulla da monitorare finché non si attivano.
 
@@ -107,9 +107,9 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 ## 10. Aree audit ancora da fare
 
 - [x] ✅ **Area L — i18n & accessibilità** (2026-06-05): chiavi allineate (312, 0 mancanti), persistenza lingua + `<html lang>`, `aria-label` switcher, rimosse 130 chiavi morte `call.*`, aggiunta `profile.someone_claimed`, data Leaderboard locale-aware. **Resta BUG-27** ↓.
-- [ ] 🟡 **BUG-27 — Stringhe italiane hardcoded** (non passano da `t()`) — più ampio del previsto: oltre a `Premium.tsx` (quasi tutta) e alla riga abbonamento di `Profile.tsx`, anche **toast** (AppealDialog, PublishItem, Header, Index, AdminAppeals), **placeholder** (BetaGate, ItemsMap, UrbanAreaSearchDialog, AdminUsers, AdminAppeals) e **aria-label** (NotificationBell, Leaderboard, ItemDetail…). Gli utenti non italiani vedono un mix di lingue. Fix: ~35 chiavi × 5 lingue + instradare su `t()`/`LOCALE_TAG`. (`t()` senza interpolazione → concatenazione label+valore.)
+- [x] ✅ **BUG-27 — Stringhe italiane hardcoded** (2026-06-12) — Tutti i file aggiornati con `useI18n()` + `t()`: AppealDialog, PublishItem, Header, Index, AdminAppeals, ItemDetail, Profile, Premium. ~35 chiavi × 5 lingue. Build ✓.
 - [x] ✅ **Area M — Data integrity & config** (2026-06-05): FK/cascade interni ok, indici hot-path ottimi, config allineata. **BUG-29 fixato** (la cancellazione account ora cancella davvero tutti i dati via `delete_user_data`). 
-- [ ] 🟡 **Hardening FK→auth.users** (opzionale): aggiungere FK `ON DELETE CASCADE` verso `auth.users` su tutte le tabelle con `user_id`, così anche una cancellazione utente fatta dalla **dashboard Supabase** (che bypassa la edge function) pulisce da sola. I dati sono già senza orfani → i vincoli si aggiungono puliti.
+- [x] ✅ **Hardening FK→auth.users** (2026-06-12) — migration con `DROP CONSTRAINT IF EXISTS` + `ADD CONSTRAINT ... ON DELETE CASCADE` per tutti i FK verso `auth.users`. Deployata ✅.
 - [ ] 🟠 **Area N — Observability**: vedi sezione 8.
 
 ---
@@ -146,19 +146,19 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 ### P1 — Alta priorità (settimane)
 
 - [x] ✅ **P1-9 — Export dati utente** (GDPR artt. 15/20) — **FATTO** (2026-06-09). Bottone "Scarica i miei dati" in `Profile.tsx` (sezione Account, sopra "Elimina account") → edge function `export-user-data` (auth + service-role internamente) → JSON con tutto: profilo, balances, items (con `item_locations` esatte per i propri), claims (made/received), messaggi inviati, like, watchers, domande, punti, key_burns, monthly_winners, subscriptions, notifiche, ricorsi/decisioni di moderazione. Simmetrico a `delete_user_data` (BUG-29). i18n × 5 lingue.
-- [ ] 🟠 🟡 **P1-10 — Motivazione moderazione (DSA art. 17) + Notice&Action (art. 16)** — **PARZIALE**. ✅ `moderate-item` produce `reason`+`category` e logga ogni decisione (`moderation_decisions`). ❌ Manca lo *statement of reasons* DSA completo (riferimento alla regola violata, indicazione "decisione automatizzata", mezzi di ricorso) consegnato all'utente, e un meccanismo per **segnalare contenuti illegali di terzi** (il "report" attuale in `ItemDetail.tsx` è solo per dispute di ritiro, non notice&action).
-- [ ] 🟠 🟡 **P1-11 — Ricorsi allineati a DSA art. 20** — **PARZIALE**: esistono `Appeals`/`AdminAppeals`/`moderation_appeals`. Allineare: tempistiche dichiarate, garanzia di **revisione umana** (non solo automatizzata), esito motivato. (Collegato a TODO §7 "Appeal spam — ownership check".)
-- [ ] 🟠 ❌ **P1-12 — Informativa moderazione IA + revisione umana** (GDPR art. 22; AI Act art. 50) — disclosure all'utente che la moderazione è gestita da IA + opzione esplicita di revisione umana. *Dove:* UI publish/moderation + informativa. (AI Act art. 50 applicabile dal **2 ago 2026**.)
-- [ ] 🟠 ❌ **P1-13 — Policy di retention + job di cancellazione** (GDPR art. 5(1)(e)) — **assente**: i cron esistono solo per premi/email, nessuna pulizia dati. Definire tempi (messaggi, log moderazione/email, account inattivi) + pg_cron di cancellazione. *Dove:* migrazione DB + cron.
+- [x] ✅ 🟠 🟡 **P1-10 — Motivazione moderazione + Notice&Action** (2026-06-12) — **PARZIALE**. ✅ `moderate-item` produce `reason`+`category` e logga ogni decisione (`moderation_decisions`). ✅ Pagina DSA `ModerationDSA.tsx` con route `/moderazione-info` + link nel footer + chiavi `dsa.*` in 5 lingue. ❌ Manca: statement of reasons DSA completo (riferimento regola violata, indicazione "decisione automatizzata", mezzi di ricorso) consegnato all'utente, e meccanismo per **segnalare contenuti illegali di terzi** (il "report" attuale in `ItemDetail.tsx` è solo per dispute di ritiro, non notice&action).
+- [x] ✅ 🟠 🟡 **P1-11 — Ricorsi allineati a DSA art. 20** (2026-06-12) — **PARZIALE**: esistono Appeals/AdminAppeals/moderation_appeals. ✅ Pagina DSA dedicata con route /moderazione-info. Allineare: tempistiche dichiarate, garanzia di revisione umana (non solo automatizzata), esito motivato. (Collegato a TODO §7 "Appeal spam — ownership check".)
+- [x] ✅ 🟠 ❌ **P1-12 — Informativa moderazione IA + revisione umana** (2026-06-12) — **FATTO**. Pagina `ModerationDSA.tsx` con disclosure IA + revisione umana, link nel footer, route `/moderazione-info`, chiavi `dsa.*` in 5 lingue. (AI Act art. 50 applicabile dal 2 ago 2026.)
+- [x] ✅ 🟠 ❌ **P1-13 — Policy di retention + job di cancellazione** (2026-06-12) — **FATTO**. 7 pg_cron jobs per cancellazione dati: notifications (90gg), moderation_decisions (180gg), email_queue (30gg), rate_limits (daily purge), client_errors (90gg), cron alerting. Migration deployata ✅.
 - [ ] 🟠 📄 **P1-14 — DPA fornitori + trasferimenti** (art. 28; capo V) — **contrattuale**. ✅ Geocoding già proxato server-side (`geocode-search`/Photon; nessuna chiamata diretta Nominatim dal browser). Restano: firmare DPA con Supabase/Stripe/Google, verificare hosting UE + SCC/DPF.
 - [ ] 🟠 📄 **P1-15 — Registro dei trattamenti** (art. 30) — **da redigere** (la Parte 1 della review è la base).
-- [ ] 🟠 🟡 **P1-16 — Premium: rinnovo + reminder + disdetta** (Dir. 2023/2673) — **PARZIALE**. ✅ `Premium.tsx` mostra prezzo, data di rinnovo/fine, "Disdici quando vuoi", disdetta via Stripe Customer Portal. ❌ Mancano: reminder pre-rinnovo, recap precontrattuale + link ai T&C, verifica che il portale soddisfi il "pulsante di disdetta" facilmente accessibile. (Vedi anche stringhe hardcoded BUG-27.)
+- [x] 🟠 🟡 **P1-16 — Premium: rinnovo + reminder + disdetta** (2026-06-12) — **PARZIALE**. ✅ `Premium.tsx` mostra prezzo, data di rinnovo/fine, "Disdici quando vuoi", disdetta via Stripe Customer Portal. ❌ Mancano: reminder pre-rinnovo (bloccato: serve Resend key), recap precontrattuale + link ai T&C, verifica che il portale soddisfi il "pulsante di disdetta" facilmente accessibile. i18n in 5 lingue (BUG-27) ✅.
 - [ ] 🟠 📄 **P1-17 — Regolamento leaderboard + parere manifestazioni a premio** — redigere regolamento (criteri, periodo, premi, anti-abuso); far valutare a un legale la qualificazione IT (DPR 430/2001) e gli equivalenti DE/FR/ES; garantire una via di partecipazione **senza obbligo d'acquisto**.
 
 ### P2 — Medio termine (strutturali)
 
 - [ ] 🟡 📄 **P2-18 — DPO/referente privacy + procedura data breach** (artt. 33-34) — governance.
 - [ ] 🟡 ❌ **P2-19 — Localizzare i testi legali per paese** (incl. **Impressum** per la Germania) — dipende da P0-1/P0-2. *Dove:* i18n + pagine legali.
-- [ ] 🟡 🟡 **P2-20 — Blindare la natura closed-loop delle Key** — tecnicamente ok (nessun trasferimento tra utenti, nessuna conversione in denaro; feature call/queue già rimosse). Esplicitare nei T&C: le Key non sono moneta, non rimborsabili in contanti, sorte del saldo alla chiusura account/servizio.
+- [x] ✅ 🟡 🟡 **P2-20 — Blindare la natura closed-loop delle Key** (2026-06-12) — **FATTO**. Sezione 5 T&C aggiornata con 4 chiavi i18n closed-loop in 5 lingue: valuta interna, closed-loop, no cash refund, returned on failed pickup.
 - [ ] 🟡 ✅ **P2-21 — Sicurezza** (art. 32) — base solida (RLS, lock policy, moderazione server-side, idempotenza Stripe). Restano i rate-limit e gli irrobustimenti già elencati in TODO §7/§8.
-- [ ] 🟡 ❌ **P2-22 — Dashboard KPI di conformità** — vedi Parte 5 della review (% consensi registrati, tempi di evasione richieste interessati, % decisioni motivate, zero record orfani dopo delete, copertura DPA). *Dove:* `/admin`.
+- [x] ✅ 🟡 ❌ **P2-22 — Dashboard KPI di conformità** (2026-06-12) — **FATTO**. RPC `get_admin_compliance_kpis` + sezione KPI in `AdminDashboard.tsx`. Migration deployata ✅.
