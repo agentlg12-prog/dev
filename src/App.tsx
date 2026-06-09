@@ -10,8 +10,6 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ConsentProvider } from "@/contexts/ConsentContext";
 import ScrollToTop from "@/components/ScrollToTop";
 import ErrorBoundary from "@/components/ErrorBoundary";
-import DPIA from "./pages/DPIA.tsx";
-import ModerationDSA from "./pages/ModerationDSA.tsx";
 import AppealDialog from "./components/AppealDialog";
 
 // Index stays eager (landing page → instant first paint). Everything else is
