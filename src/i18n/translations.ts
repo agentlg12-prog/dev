@@ -465,6 +465,11 @@ export const translations: Record<Locale, Record<string, string>> = {
     "error.title": "Qualcosa è andato storto",
     "error.description": "Si è verificato un errore imprevisto. Ricarica la pagina per continuare.",
     "error.reload": "Ricarica",
+    // Terms - Key closed-loop (P2-20)
+    "terms.key_internal_currency": "Le Key sono una valuta interna: non sono denaro reale, non hanno equivalente in contanti e non possono essere convertite in valuta (€, $, ecc.).",
+    "terms.key_closed_loop": "Le Key circolano solo all'interno della piattaforma RE-KEY (closed-loop): non puoi trasferirle ad altri utenti, non puoi prelevarle e non puoi venderle fuori dall'app.",
+    "terms.key_no_cash_out": "Se non utilizzi le Key, non hai diritto al rimborso in denaro: le Key scadono secondo i termini del tuo abbonamento o dopo 12 mesi dall'acquisto (per Key non Premium).",
+    "terms.key_returned_on_fail": "Se un ritiro non va a buon fine (oggetto non disponibile, annullato dal donatore, ecc.), la chiave viene automaticamente restituita al tuo saldo.",
     // DSA Moderation info page
     "dsa.title": "Moderazione e conformità DSA",
     "dsa.notice.title": "Notice & Action — Segnala contenuti",
@@ -928,6 +933,11 @@ export const translations: Record<Locale, Record<string, string>> = {
     "error.title": "Something went wrong",
     "error.description": "An unexpected error occurred. Reload the page to continue.",
     "error.reload": "Reload",
+    // Terms - Key closed-loop (P2-20)
+    "terms.key_internal_currency": "Keys are an internal currency: they are not real money, have no cash equivalent and cannot be converted to currency ($, €, etc.).",
+    "terms.key_closed_loop": "Keys circulate only within the RE-KEY platform (closed-loop): you cannot transfer them to another user, you cannot withdraw them, and you cannot sell them outside the app.",
+    "terms.key_no_cash_out": "If you do not use your Keys, you have no right to a cash refund: Keys expire according to your subscription terms or after 12 months from purchase (for non-Premium Keys).",
+    "terms.key_returned_on_fail": "If a pickup fails (item unavailable, cancelled by the donor, etc.), the key is automatically returned to your balance.",
     // DSA Moderation info page
     "dsa.title": "Moderation & DSA Compliance",
     "dsa.notice.title": "Notice & Action — Report content",
@@ -1391,6 +1401,11 @@ export const translations: Record<Locale, Record<string, string>> = {
     "error.title": "Etwas ist schiefgelaufen",
     "error.description": "Ein unerwarteter Fehler ist aufgetreten. Lade die Seite neu, um fortzufahren.",
     "error.reload": "Neu laden",
+    // Terms - Key closed-loop (P2-20)
+    "terms.key_internal_currency": "Keys sind eine interne Währung: Sie sind kein echtes Geld, haben keinen Gegenwert in Bargeld und können nicht in Währungen (€, $ usw.) umgewandelt werden.",
+    "terms.key_closed_loop": "Keys zirkulieren nur innerhalb der RE-KEY-Plattform (Closed-Loop): Du kannst sie nicht an andere Nutzer überweisen, nicht abheben und nicht außerhalb der App verkaufen.",
+    "terms.key_no_cash_out": "Wenn du deine Keys nicht verwendest, hast du keinen Anspruch auf Rückerstattung in bar: Keys verfallen gemäß deinen Abonnementbedingungen oder nach 12 Monaten ab Kauf (für nicht-Premium-Keys).",
+    "terms.key_returned_on_fail": "Wenn eine Abholung fehlschlägt (Artikel nicht verfügbar, vom Spender storniert usw.), wird der Key automatisch deinem Guthaben gutgeschrieben.",
   },
   es: {
     "nav.explore": "Explorar",
@@ -1834,6 +1849,11 @@ export const translations: Record<Locale, Record<string, string>> = {
     "error.title": "Algo salió mal",
     "error.description": "Se produjo un error inesperado. Recarga la página para continuar.",
     "error.reload": "Recargar",
+    // Terms - Key closed-loop (P2-20)
+    "terms.key_internal_currency": "Las Keys son una moneda interna: no son dinero real, no equivalen a efectivo y no se pueden convertir a divisas (€, $, etc.).",
+    "terms.key_closed_loop": "Las Keys solo circulan dentro de la plataforma RE-KEY (closed-loop): no puedes transferirlas a otro usuario, no puedes retirarlas ni puedes venderlas fuera de la aplicación.",
+    "terms.key_no_cash_out": "Si no usas tus Keys, no tienes derecho a reembolso en efectivo: las Keys caducan según los términos de tu suscripción o después de 12 meses desde la compra (para Keys no Premium).",
+    "terms.key_returned_on_fail": "Si una recogida falla (objeto no disponible, cancelado por el donante, etc.), la key se devuelve automáticamente a tu saldo.",
   },
   fr: {
     "nav.explore": "Explorer",
@@ -2277,6 +2297,11 @@ export const translations: Record<Locale, Record<string, string>> = {
     "error.title": "Quelque chose s'est mal passé",
     "error.description": "Une erreur inattendue s'est produite. Recharge la page pour continuer.",
     "error.reload": "Recharger",
+    // Terms - Key closed-loop (P2-20)
+    "terms.key_internal_currency": "Les Keys sont une monnaie interne: ce n'est pas de l'argent réel, elles n'ont pas d'équivalent en espèces et ne peuvent pas être converties en devises (€, $, etc.).",
+    "terms.key_closed_loop": "Les Keys circulent uniquement au sein de la plateforme RE-KEY (closed-loop): tu ne peux pas les transférer à un autre utilisateur, tu ne peux pas les retirer et tu ne peux pas les vendre en dehors de l'app.",
+    "terms.key_no_cash_out": "Si tu n'utilises pas tes Keys, tu n'as pas droit à un remboursement en espèces: les Keys expirent selon les conditions de ton abonnement ou après 12 mois à compter de l'achat (pour les Keys non Premium).",
+    "terms.key_returned_on_fail": "Si un retrait échoue (objet indisponible, annulé par le donateur, etc.), la key est automatiquement remise sur ton solde.",
   },
 };
 

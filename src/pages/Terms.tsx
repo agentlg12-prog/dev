@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Header from "@/components/Header";
+import { useI18n } from "@/i18n/I18nContext";
 
 // Termini di servizio (DSA art. 14 + tutela del consumatore per Key/Premium).
 // Lingua: italiano (mercato primario); localizzazione tracciata come P2-19.
@@ -18,6 +19,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 );
 
 const Terms = () => {
+  const { t } = useI18n();
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -69,14 +71,16 @@ const Terms = () => {
 
         <Section title="5. Chiavi (Key)">
           <p>
-            Le Key sono una valuta interna all'app che serve a sbloccare oggetti. Si acquistano in euro tramite Stripe.
-            Le Key <strong>non sono moneta, non sono rimborsabili in denaro contante e non sono trasferibili tra
-            utenti</strong>; possono essere utilizzate solo all'interno di RE-KEY. Quando un ritiro non va a buon fine,
-            la chiave viene restituita all'utente. Prima dell'acquisto ti vengono
+            {t("terms.key_internal_currency")}{" "}
+            {t("terms.key_closed_loop")}{" "}
+            {t("terms.key_no_cash_out")}{" "}
+            {t("terms.key_returned_on_fail")}
+          </p>
+          <p>
+            Le Key si acquistano in euro tramite Stripe. Prima dell'acquisto ti vengono
             indicati il prezzo totale, la quantità e le condizioni. Trattandosi di contenuto digitale fornito
             immediatamente, acconsentendo all'esecuzione immediata <strong>perdi il diritto di recesso di 14 giorni</strong>
-            sulle Key già utilizzate.
-          </p>
+            sulle Key già utilizzate. </p>
         </Section>
 
         <Section title="6. Abbonamento Premium">
