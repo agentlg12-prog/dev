@@ -141,7 +141,7 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 - [x] ~~**P0-6 — Age-gate**~~ — **Rimosso dal backlog** (non richiesto).
 - [x] ✅ **P0-7 — Checkout Key: rinuncia al recesso + info precontrattuali** (Dir. 2011/83, 2019/770) — **FATTO** (2026-06-09). Aggiunto step di consenso pre-checkout con: riepilogo ordine (quantità, sconto, totale), info sulla natura delle Key (valuta interna, non moneta, non trasferibili, restituite se ritiro fallisce), identità del venditore, checkbox di consenso all'esecuzione immediata e rinuncia espressa al recesso di 14 gg con nota legale art. 59 co. 1 lett. a) D.Lgs. 206/2005. Tradotto in 5 lingue.
   - ⚠️ **Residuo**: la ragione sociale del venditore è un placeholder `[DA COMPLETARE]` — da compilare prima del go-live.
-- [ ] 🔴 📄 **P0-8 — DPIA** (GDPR art. 35) — **da redigere** (documento). Geolocalizzazione + profilazione + premi/ban + potenziali minori → probabilmente obbligatoria prima del lancio su larga scala.
+- [x] ✅ **P0-8 — DPIA** (GDPR art. 35) — **FATTO** (2026-06-12). Documento completo in inglese: `docs/DPIA.md` + pagina HTML `/dpia` con link nel footer. Copre: assessment dei rischi, flussi dati, misure tecniche e organizzative, valutazione AI moderazione, geolocalizzazione, trasferimenti extra-UE, procedura breach, diritti degli utenti. Da rivedere prima del go-live su larga scala.
 
 ### P1 — Alta priorità (settimane)
 
