@@ -8,7 +8,7 @@ import { useMyClaims } from "@/hooks/useMyClaims";
 import { useMyWithdrawnItems } from "@/hooks/useMyWithdrawnItems";
 import Header from "@/components/Header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2, Pencil, RotateCcw, AlertTriangle, LogOut, Trophy, MapPin, Upload, Sparkles, Moon, Sun } from "lucide-react";
+import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2, Pencil, RotateCcw, AlertTriangle, LogOut, Trophy, MapPin, Upload, Sparkles, Moon, Sun, Download, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -49,6 +49,7 @@ const Profile = () => {
   const { data: withdrawnItems = [], refetch: refetchWithdrawn } = useMyWithdrawnItems();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [activeTab, setActiveTab] = useState("profile");
   const [republishing, setRepublishing] = useState<string | null>(null);
   const [itemToDelete, setItemToDelete] = useState<{ id: string; title: string } | null>(null);
@@ -140,6 +141,30 @@ const Profile = () => {
     } finally {
       setDeleting(false);
       setDeleteOpen(false);
+    }
+  };
+
+  // GDPR art. 15 / 20: download all personal data as a JSON file.
+  const handleExportData = async () => {
+    if (!user) return;
+    setExporting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("export-user-data");
+      if (error || !data) throw error || new Error("no data");
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `rekey-data-export-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast({ title: t("profile.export_done") });
+    } catch {
+      toast({ title: t("profile.export_error"), variant: "destructive" });
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -559,6 +584,25 @@ const Profile = () => {
                   ))}
                 </div>
               )}
+            </div>
+
+            {/* Export personal data (GDPR art. 15 / 20) */}
+            <div className="rounded-xl border border-border p-4">
+              <h2 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                <Download className="w-4 h-4" />
+                {t("profile.export_title")}
+              </h2>
+              <p className="text-sm text-muted-foreground mb-3">{t("profile.export_desc")}</p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-lg gap-1.5"
+                onClick={handleExportData}
+                disabled={exporting}
+              >
+                {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                {exporting ? t("profile.exporting") : t("profile.export_button")}
+              </Button>
             </div>
 
             {/* Delete account */}
