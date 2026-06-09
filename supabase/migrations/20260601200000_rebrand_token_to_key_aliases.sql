@@ -74,13 +74,14 @@ grant select on public.monthly_winners_keys to authenticated, anon;
 -- L'RPC esistente add_user_tokens resta in vita per back-compat (webhook
 -- Stripe gia' deployato, sessioni di pagamento in flight). I nuovi
 -- chiamanti TypeScript usano add_user_keys.
-create or replace function public.add_user_keys(p_user_id uuid, p_amount integer)
+-- Overload con metadata per tracciare charge_id (necessario per refund)
+create or replace function public.add_user_keys(p_user_id uuid, p_amount integer, p_metadata jsonb default null)
 returns void
 language sql
 security definer
 set search_path = public
 as $$
-  select public.add_user_tokens(p_user_id, p_amount);
+  select public.add_user_tokens(p_user_id, p_amount, p_metadata);
 $$;
 
 comment on function public.add_user_keys(uuid, integer) is

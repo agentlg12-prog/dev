@@ -20,7 +20,8 @@ alter table public.stripe_processed_events enable row level security;
 create or replace function public.credit_keys_for_stripe_event(
   p_event_id text,
   p_user_id  uuid,
-  p_amount   integer
+  p_amount   integer,
+  p_charge_id text default null
 ) returns boolean
 language plpgsql
 security definer
@@ -38,7 +39,12 @@ begin
     return false; -- duplicate delivery → already credited, skip
   end if;
 
-  perform public.add_user_keys(p_user_id, p_amount);
+  -- Call add_user_keys with charge_id in metadata for refund tracking
+  if p_charge_id is not null then
+    perform public.add_user_keys(p_user_id, p_amount, jsonb_build_object('stripe_charge_id', p_charge_id));
+  else
+    perform public.add_user_keys(p_user_id, p_amount);
+  end if;
   return true;
 end;
 $$;

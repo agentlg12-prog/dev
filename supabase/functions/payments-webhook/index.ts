@@ -23,6 +23,11 @@ serve(async (req) => {
       case "checkout.session.completed":
         await handleCheckoutCompleted(event.id, event.data.object);
         break;
+      case "charge.refunded":
+      case "charge.dispute.created":
+      case "charge.dispute.closed":
+        await handleChargeback(event.id, event.type, event.data.object);
+        break;
       case "customer.subscription.created":
       case "customer.subscription.updated":
         await handleSubscriptionUpsert(event.data.object, env);
@@ -61,10 +66,12 @@ async function handleCheckoutCompleted(eventId: string, session: any) {
 
   // Idempotent credit: dedups by Stripe event id and credits in one transaction.
   // Throws on DB error → outer handler returns non-2xx → Stripe retries safely.
+  const chargeId = session.payment_intent?.charges?.data?.[0]?.id;
   const { data: credited, error: rpcError } = await supabase.rpc("credit_keys_for_stripe_event", {
     p_event_id: eventId,
     p_user_id: userId,
     p_amount: keyAmount,
+    p_charge_id: chargeId || null,
   });
   if (rpcError) {
     throw new Error(`Failed to credit keys for event ${eventId}: ${rpcError.message}`);
@@ -118,4 +125,19 @@ async function handleSubscriptionDeleted(subscription: any, env: StripeEnv) {
     .eq("stripe_subscription_id", subscription.id)
     .eq("environment", env);
   if (error) throw new Error(`Subscription delete failed for ${subscription.id}: ${error.message}`);
+}
+
+async function handleChargeback(eventId: string, eventType: string, charge: any) {
+  console.log("Chargeback/refund event:", eventType, "for charge:", charge.id);
+
+  const chargeId = charge.id;
+  const { data: result, error: rpcError } = await supabase.rpc("revoke_keys_for_charge_event", {
+    p_charge_id: chargeId,
+    p_stripe_event_id: eventId,
+  });
+
+  if (rpcError) {
+    throw new Error(`Failed to revoke keys for charge ${chargeId}: ${rpcError.message}`);
+  }
+  console.log("Chargeback handled:", result);
 }
