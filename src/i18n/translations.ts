@@ -461,6 +461,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     // General
     "general.error": "Errore",
     "general.portal_error": "Errore portale",
+    // Error boundary
+    "error.title": "Qualcosa è andato storto",
+    "error.description": "Si è verificato un errore imprevisto. Ricarica la pagina per continuare.",
+    "error.reload": "Ricarica",
   },
   en: {
     "nav.explore": "Explore",
@@ -900,6 +904,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     // General
     "general.error": "Error",
     "general.portal_error": "Portal error",
+    // Error boundary
+    "error.title": "Something went wrong",
+    "error.description": "An unexpected error occurred. Reload the page to continue.",
+    "error.reload": "Reload",
   },
   de: {
     "nav.explore": "Entdecken",
@@ -1339,6 +1347,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     // General
     "general.error": "Fehler",
     "general.portal_error": "Portalfehler",
+    // Error boundary
+    "error.title": "Etwas ist schiefgelaufen",
+    "error.description": "Ein unerwarteter Fehler ist aufgetreten. Lade die Seite neu, um fortzufahren.",
+    "error.reload": "Neu laden",
   },
   es: {
     "nav.explore": "Explorar",
@@ -1778,6 +1790,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     // General
     "general.error": "Error",
     "general.portal_error": "Error del portal",
+    // Error boundary
+    "error.title": "Algo salió mal",
+    "error.description": "Se produjo un error inesperado. Recarga la página para continuar.",
+    "error.reload": "Recargar",
   },
   fr: {
     "nav.explore": "Explorer",
@@ -2217,6 +2233,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     // General
     "general.error": "Erreur",
     "general.portal_error": "Erreur du portail",
+    // Error boundary
+    "error.title": "Quelque chose s'est mal passé",
+    "error.description": "Une erreur inattendue s'est produite. Recharge la page pour continuer.",
+    "error.reload": "Recharger",
   },
 };
 

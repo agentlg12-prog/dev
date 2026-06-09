@@ -11,12 +11,13 @@ import { Sparkles, Check, Crown, Settings } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getStripeEnvironment } from "@/lib/stripe";
 import { toast } from "@/hooks/use-toast";
-import { t } from "@/i18n";
+import { useI18n } from "@/i18n/I18nContext";
 
 export default function Premium() {
   const { user, loading } = useAuth();
   const { subscription, isPremium } = useSubscription();
   const { usedToday } = usePremiumDailyUnlock();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
   const [showCheckout, setShowCheckout] = useState(false);
@@ -75,8 +76,8 @@ export default function Premium() {
             {subscription?.current_period_end && (
               <p className="text-sm text-muted-foreground">
                 {subscription.cancel_at_period_end
-                  ? t("premium.cancel_at", { date: new Date(subscription.current_period_end).toLocaleDateString("it-IT") })
-                  : t("premium.renews_at", { date: new Date(subscription.current_period_end).toLocaleDateString("it-IT") })}
+                  ? t("premium.cancel_at").replace("{date}", new Date(subscription.current_period_end).toLocaleDateString("it-IT"))
+                  : t("premium.renews_at").replace("{date}", new Date(subscription.current_period_end).toLocaleDateString("it-IT"))}
               </p>
             )}
             <div className="flex flex-col sm:flex-row gap-2 justify-center pt-2">
