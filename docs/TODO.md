@@ -116,6 +116,7 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 
 ## 11. Housekeeping
 
+- [ ] 🟡 **Ragione sociale / dati legali** — placeholder `[DA COMPLETARE]` presenti in Terms.tsx, Checkout.tsx (identità venditore) e Privacy.tsx. Da compilare con ragione sociale, indirizzo, email privacy prima del go-live.
 - [ ] 🟡 **File "fantasma" nella cartella padre** — `C:\Users\djlor\Desktop\Claude\{package.json, vite.config.ts, vitest.config.ts}` sono **fuori dal repo** e sembrano accidentali (causavano il fallimento dei test, ora aggirato con `root: __dirname`). Valutare di eliminarli.
 - [ ] 🟡 **Revocare il Cloudflare API token** condiviso per aggiungere il DMARC, se non più necessario.
 - [ ] 🟡 **Setup Stripe LIVE** (vedi sezione 2) — promemoria pre-go-live.
@@ -139,6 +140,7 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 - [x] ✅ **P0-5 — Cancellazione account completa** (GDPR art. 17) — **FATTO** (BUG-29). `delete_user_data` cancella tutte le tabelle + annulla gli abbonamenti Stripe prima di `auth.admin.deleteUser`. *Residuo minore:* avatar in Storage non cancellati (valutare); i log di soppressione email di norma si conservano.
 - [x] ~~**P0-6 — Age-gate**~~ — **Rimosso dal backlog** (non richiesto).
 - [x] ✅ **P0-7 — Checkout Key: rinuncia al recesso + info precontrattuali** (Dir. 2011/83, 2019/770) — **FATTO** (2026-06-09). Aggiunto step di consenso pre-checkout con: riepilogo ordine (quantità, sconto, totale), info sulla natura delle Key (valuta interna, non moneta, non trasferibili, restituite se ritiro fallisce), identità del venditore, checkbox di consenso all'esecuzione immediata e rinuncia espressa al recesso di 14 gg con nota legale art. 59 co. 1 lett. a) D.Lgs. 206/2005. Tradotto in 5 lingue.
+  - ⚠️ **Residuo**: la ragione sociale del venditore è un placeholder `[DA COMPLETARE]` — da compilare prima del go-live.
 - [ ] 🔴 📄 **P0-8 — DPIA** (GDPR art. 35) — **da redigere** (documento). Geolocalizzazione + profilazione + premi/ban + potenziali minori → probabilmente obbligatoria prima del lancio su larga scala.
 
 ### P1 — Alta priorità (settimane)
