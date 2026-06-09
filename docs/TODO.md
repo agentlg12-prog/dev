@@ -1,7 +1,7 @@
 # RE-KEY — TODO / lavori futuri
 
 **Ultimo aggiornamento:** 2026-06-12
-**Scopo:** raccolta di tutto ciò che è stato individuato durante migrazione + audit ma **non ancora fatto** o **rimandato** (per scelta, perché richiede account esterni, o perché è una decisione di prodotto). I bug già risolti sono in [`BUG_AUDIT.md`](./BUG_AUDIT.md).
+**Scopo:** raccolta di tutto ciò che è stato individuato durante migrazione + audit ma **non ancora fatto** o **rimandato** (per scelta, perché richiede account esterni, o perché è una decisione di prodotto). I bug già risolti sono in [`BUG_AUDIT.md`](./audits/BUG_AUDIT.md).
 
 Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da account/servizio esterno · 💸 = ha un costo
 

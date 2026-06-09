@@ -5,6 +5,11 @@ name: Deploy to Cloudflare
 on:
   push:
     branches: [main]
+    # Documentation-only changes don't affect the built site, so skip the
+    # production rebuild/deploy for them (manual runs still work via dispatch).
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
   workflow_dispatch:
 
 # Never run two production deploys at once.
