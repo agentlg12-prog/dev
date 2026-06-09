@@ -3,6 +3,9 @@ import keyIcon from "@/assets/logo.svg";
 
 const STORAGE_KEY = "rekey_beta_auth";
 const PASSWORD = import.meta.env.VITE_BETA_PASSWORD as string | undefined;
+// The gate protects only the public production domain: the workers.dev alias
+// of the prod worker, rekey-dev and localhost stay open for testing.
+const GATED_HOSTS = ["rekey.city", "www.rekey.city"];
 
 export default function BetaGate({ children }: { children: React.ReactNode }) {
   const [unlocked, setUnlocked] = useState(false);
@@ -10,8 +13,9 @@ export default function BetaGate({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState(false);
   const [shaking, setShaking] = useState(false);
 
-  // Skip gate if no password is configured
-  const gateEnabled = Boolean(PASSWORD);
+  // Skip gate if no password is configured or off the production domain
+  const gateEnabled =
+    Boolean(PASSWORD) && GATED_HOSTS.includes(window.location.hostname);
 
   useEffect(() => {
     if (!gateEnabled) return;

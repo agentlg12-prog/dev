@@ -64,7 +64,7 @@ docs/                documentazione (vedi docs/README.md)
 
 ## Convenzioni & trappole (leggere prima di toccare il codice)
 - **Il clone locale resta indietro** rispetto a `origin/main` (si pusha anche da altri ambienti / agenti cloud): **fai `git fetch` prima** di diagnosticare "cosa c'è in produzione".
-- **BetaGate** — tutta l'app è dietro password (`VITE_BETA_PASSWORD`). Per testare in browser: `sessionStorage.setItem('rekey_beta_auth','1')` poi reload.
+- **BetaGate** — l'app è dietro password (`VITE_BETA_PASSWORD`) **solo su rekey.city** (`GATED_HOSTS` in `BetaGate.tsx`): l'alias workers.dev del worker prod, `rekey-dev` e localhost restano aperti. Per testare il gate in browser: `sessionStorage.setItem('rekey_beta_auth','1')` poi reload.
 - **Code splitting** in `App.tsx`: `Index` è **eager** (landing → first paint), il resto è `lazy()`. **Ogni componente usato in `<Routes>` deve avere il suo import**: un import mancante = `ReferenceError: X is not defined` = **pagina bianca** (già successo, commit `c65cfe5`). ⚠️ Non fidarti dei tool "rimuovi import inutilizzati": `Index` e le route sono usati **solo nel JSX**, e vengono visti come falsi-positivi.
 - **i18n** — ogni stringa visibile passa da `t()`; aggiungi le chiavi in **tutte e 5** le lingue in `src/i18n/translations.ts`.
 - **Privacy** — coordinate sfocate (300–500 m) + indirizzo testuale mascherato, protetti via RLS. Non esporre `item_locations` / coordinate esatte nelle SELECT pubbliche.
