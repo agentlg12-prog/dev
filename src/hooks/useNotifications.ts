@@ -6,7 +6,15 @@ import { useEffect } from "react";
 export interface Notification {
   id: string;
   user_id: string;
-  type: "claim_request" | "like_received" | "public_question" | "private_message";
+  // The DB also emits reminder/expiry types not listed here; the UI renders
+  // them with the default bell icon.
+  type:
+    | "claim_request"
+    | "like_received"
+    | "public_question"
+    | "private_message"
+    | "keys_purchased"
+    | (string & {});
   content: string;
   link: string | null;
   item_id: string | null;

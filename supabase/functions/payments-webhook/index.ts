@@ -81,6 +81,22 @@ async function handleCheckoutCompleted(eventId: string, session: any) {
     return;
   }
   console.log(`Added ${keyAmount} keys to user ${userId} (event ${eventId})`);
+
+  // Purchase confirmation: in-app notification → the DB triggers fan it out
+  // to push (trg_dispatch_push) and email (trg_dispatch_email). Failure here
+  // must not make Stripe retry the event (keys are already credited).
+  const { error: notifError } = await supabase.from("notifications").insert({
+    user_id: userId,
+    type: "keys_purchased",
+    content:
+      keyAmount === 1
+        ? "Acquisto completato: 1 Key aggiunta al tuo account."
+        : `Acquisto completato: ${keyAmount} Key aggiunte al tuo account.`,
+    link: "/profile",
+  });
+  if (notifError) {
+    console.error(`Failed to insert keys_purchased notification for ${userId}:`, notifError.message);
+  }
 }
 
 async function handleSubscriptionUpsert(subscription: any, env: StripeEnv) {

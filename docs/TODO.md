@@ -54,7 +54,7 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 
 ## 4. Email & deliverability
 
-- [x] ✅ 🟠 **Cablare le email transazionali** (2026-06-12) — `enqueue_email` è infrastruttura **dormiente** (zero chiamanti; nel `payments-webhook` c'è un TODO). Oggi gli utenti ricevono solo notifiche in-app + la ricevuta Stripe. Da fare se si vogliono email di: conferma acquisto, nuova richiesta/claim, promemoria ritiro. (Inviare via Resend come fa `auth-email-hook`, oppure attivare il worker `process-email-queue` + relativo cron.) **Bloccato**: serve Resend API key con permesso `emails:send`.
+- [x] ✅ 🟠 **Cablare le email transazionali** (2026-06-09) — **FATTO e deployato.** Resend API key (`emails:send`) impostata come secret `RESEND_API_KEY`. Pipeline: trigger `trg_dispatch_email` su `notifications` (migration `20260613000000`) → edge function `send-transactional-email` (proof-of-trigger, dedup `email_send_log` + `Idempotency-Key`, rispetta `suppressed_emails`) → Resend. Tipi emailati: `claim_request`, `pickup_reminder_day1/day2`, `keys_purchased` (notifica inserita da `payments-webhook` al checkout). Il worker `process-email-queue` resta dormiente (scelta: invio diretto come `auth-email-hook`). Verificato: send diretto `delivered` + probe funzione + OTP magic-link ok.
 - [ ] 🟡 **Irrigidire il DMARC** — oggi `p=none` (solo monitoraggio). Dopo qualche settimana di reputazione del dominio, passare a `p=quarantine` poi `p=reject`. Record: `_dmarc.rekey.city`.
 - [ ] 🟡 **Reputazione dominio nuovo** — `rekey.city` e' nuovo; con Yahoo/alcuni provider la consegna puo' richiedere qualche giorno di "warm-up" (SPF+DKIM+DMARC gia' a posto).
 
@@ -92,7 +92,8 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 - [x] ✅ 🟠 **Error tracking** (2026-06-12) — tabella `client_errors` con RLS + `ErrorBoundary.tsx` che logga errori nel DB.
 - [x] ✅ 🟠 **Alerting fallimenti cron** (2026-06-12) — pg_cron daily job che controlla fallimenti nelle ultime 24h e invia alert via Resend.
 - [x] ✅ **Logging edge function** — coperte le funzioni critiche; le pubbliche di lettura (`get-stripe-price`/`geocode-search`) restano leggere (accettabile).
-- [ ] 🟡 **Monitoraggio DLQ email** — code `auth_emails`/`transactional_emails` + `_dlq` esistono ma **vuote/dormienti** (email transazionali non cablate, vedi §4). Nulla da monitorare finché non si attivano.
+- [ ] 🟡 **Monitoraggio DLQ email** — code `auth_emails`/`transactional_emails` + `_dlq` esistono ma **vuote/dormienti**: le email transazionali (§4) inviano in modo diretto via `send-transactional-email`, senza coda. Gli esiti stanno in `email_send_log` (status `sent`/`failed`/`suppressed`). Nulla da monitorare nelle DLQ finché non si adotta il worker.
+- [ ] 🟡 **Alerting cron — settare i DB settings** — `check_cron_failures()` legge `app.resend_api_key` e `app.admin_email` ma **non sono ancora impostati** (non settabili dai canali CLI autorizzati). Una tantum dal SQL editor: `ALTER DATABASE postgres SET app.resend_api_key = '<key>'; ALTER DATABASE postgres SET app.admin_email = '<email>';`
 
 ---
 
@@ -152,7 +153,7 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 - [x] ✅ 🟠 ❌ **P1-13 — Policy di retention + job di cancellazione** (2026-06-12) — **FATTO**. 7 pg_cron jobs per cancellazione dati: notifications (90gg), moderation_decisions (180gg), email_queue (30gg), rate_limits (daily purge), client_errors (90gg), cron alerting. Migration deployata ✅.
 - [ ] 🟠 📄 **P1-14 — DPA fornitori + trasferimenti** (art. 28; capo V) — **contrattuale**. ✅ Geocoding già proxato server-side (`geocode-search`/Photon; nessuna chiamata diretta Nominatim dal browser). Restano: firmare DPA con Supabase/Stripe/Google, verificare hosting UE + SCC/DPF.
 - [ ] 🟠 📄 **P1-15 — Registro dei trattamenti** (art. 30) — **da redigere** (la Parte 1 della review è la base).
-- [x] 🟠 🟡 **P1-16 — Premium: rinnovo + reminder + disdetta** (2026-06-12) — **PARZIALE**. ✅ `Premium.tsx` mostra prezzo, data di rinnovo/fine, "Disdici quando vuoi", disdetta via Stripe Customer Portal. ❌ Mancano: reminder pre-rinnovo (bloccato: serve Resend key), recap precontrattuale + link ai T&C, verifica che il portale soddisfi il "pulsante di disdetta" facilmente accessibile. i18n in 5 lingue (BUG-27) ✅.
+- [x] 🟠 🟡 **P1-16 — Premium: rinnovo + reminder + disdetta** (2026-06-12) — **PARZIALE**. ✅ `Premium.tsx` mostra prezzo, data di rinnovo/fine, "Disdici quando vuoi", disdetta via Stripe Customer Portal. ❌ Mancano: reminder pre-rinnovo (**sbloccato** dal 2026-06-09: Resend key attiva, vedi §4 — resta da implementare), recap precontrattuale + link ai T&C, verifica che il portale soddisfi il "pulsante di disdetta" facilmente accessibile. i18n in 5 lingue (BUG-27) ✅.
 - [ ] 🟠 📄 **P1-17 — Regolamento leaderboard + parere manifestazioni a premio** — redigere regolamento (criteri, periodo, premi, anti-abuso); far valutare a un legale la qualificazione IT (DPR 430/2001) e gli equivalenti DE/FR/ES; garantire una via di partecipazione **senza obbligo d'acquisto**.
 
 ### P2 — Medio termine (strutturali)

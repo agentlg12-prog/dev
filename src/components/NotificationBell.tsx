@@ -1,4 +1,4 @@
-import { Bell, Package, Heart, MessageSquare, MessageCircle } from "lucide-react";
+import { Bell, Package, Heart, MessageSquare, MessageCircle, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -13,6 +13,8 @@ const iconFor = (type: Notification["type"]) => {
     case "like_received": return <Heart className="w-4 h-4 text-primary" />;
     case "public_question": return <MessageSquare className="w-4 h-4 text-primary" />;
     case "private_message": return <MessageCircle className="w-4 h-4 text-primary" />;
+    case "keys_purchased": return <KeyRound className="w-4 h-4 text-primary" />;
+    default: return <Bell className="w-4 h-4 text-primary" />;
   }
 };
 

@@ -5,7 +5,7 @@
 > Snapshot operativo per agenti e umani. Il dettaglio dei lavori è in [TODO.md](./TODO.md); i bug e i fix in [audits/BUG_AUDIT.md](./audits/BUG_AUDIT.md).
 
 ## In una riga
-App **live e funzionante** su https://rekey.city, dietro **beta gate** (password). Pagamenti in **test mode**. Hosting 100% Cloudflare + Supabase, ma il backend dipende ancora da `LOVABLE_API_KEY` per email/Stripe/AI → vedi [exit plan](./audits/LOVABLE_EXIT_PLAN.md).
+App **live e funzionante** su https://rekey.city, dietro **beta gate** (password). Pagamenti in **test mode**. Hosting 100% Cloudflare + Supabase; runtime **100% de-Lovable** (email via Resend, Stripe nativo, AI via Gemini — 0 riferimenti a `LOVABLE_API_KEY`).
 
 ## Ambienti
 | Ambiente | URL | Note |
@@ -20,23 +20,23 @@ App **live e funzionante** su https://rekey.city, dietro **beta gate** (password
 - ✅ **Admin** — dashboard, moderazione, utenti, ricorsi + KPI di compliance.
 - ✅ **Moderazione AI** server-side (`moderate-item`) + idempotenza webhook Stripe.
 - ✅ **Privacy/legale in codice** — Privacy, Terms (+ checkbox al signup), consent banner + geo-gating, mascheramento posizione, export dati (GDPR 15/20), cancellazione account completa (art. 17), DPIA, pagina DSA moderazione, retention via pg_cron, FK `ON DELETE CASCADE`, rate limiting, error tracking + alerting cron.
+- ✅ **Email transazionali** (2026-06-09) — notifica → email via Resend per: nuova richiesta di ritiro, promemoria ritiro (day1/day2), conferma acquisto Key. Trigger `trg_dispatch_email` → edge function `send-transactional-email`. Magic link e auth email già su Resend.
 
 ## In corso / prossimi (dettaglio in TODO)
 - 🔴 **Stripe LIVE** — oggi è in test mode; servono chiavi/prezzi/webhook live (TODO §2).
-- 🟠 **Email transazionali** — infrastruttura pronta ma dormiente.
 - 🟠 **Push notifications** — codice pronto, manca solo il progetto Firebase.
-- 🟠 **Uscita da Lovable** — eliminare `LOVABLE_API_KEY` (email/Stripe/AI) → [LOVABLE_EXIT_PLAN.md](./audits/LOVABLE_EXIT_PLAN.md).
+- 🟡 **Reminder pre-rinnovo Premium** — ora sbloccato (Resend key attiva), da implementare (TODO §12 P1-16).
 - 🟡 **Dati legali** — compilare i placeholder `[DA COMPLETARE]` (ragione sociale, indirizzo, email privacy) in Terms/Checkout/Privacy prima del go-live.
 
 ## Blocker noti (dipendenze esterne)
 | Serve… | …per sbloccare |
 |---|---|
-| Resend API key (`emails:send`) | email transazionali + reminder Premium |
 | Progetto Firebase (2 credenziali) | push notifications su device reali |
 | Apple Developer (99 $/anno) | login Apple, build iOS firmata, deep-link nativi |
 | Stripe LIVE (keys + prezzi + webhook) | incassi reali |
 
 ## Storia recente
+- **2026-06-09 — email transazionali live**: Resend API key (`emails:send`) fornita e impostata come secret `RESEND_API_KEY`. Nuova edge function `send-transactional-email` (proof-of-trigger come `send-push-notification`, dedup via `email_send_log` + `Idempotency-Key` Resend, suppression list) + trigger `trg_dispatch_email` su `notifications` (migration `20260613000000`) + notifica `keys_purchased` da `payments-webhook`. Il push della migration ha applicato anche `20260612000004_refund_handler` e `20260612000005_compliance_kpis` che risultavano **ancora pendenti sul DB remoto** (il TODO le dava già deployate — ora lo sono davvero). Verificato: invio diretto Resend `delivered`, probe edge function ok, OTP magic-link ok con la nuova chiave. ⚠️ Residuo: i setting DB `app.resend_api_key`/`app.admin_email` per l'alerting cron (`check_cron_failures`) non sono impostabili dai canali CLI — vanno settati una volta dal SQL editor.
 - **2026-06-09 — deploy edge functions in produzione**: `payments-webhook` (refund/chargeback), `moderate-item`, `geocode-search`, `get-stripe-price` (rate limiting) deployate via `npx supabase functions deploy` — la CLI locale è già linkata e autenticata, il "blocker service-role key" non sussisteva. Smoke test ok (la CI continua a NON deployare le edge function: restano deploy manuali).
 - **2026-06-09 — fix pagina bianca** (commit `c65cfe5`): ripristinati gli import mancanti `Index` + `ModerationDSA` in `App.tsx` (un commit "clean unused imports" aveva rimosso `Index`, usato solo nel JSX → `ReferenceError` → schermata bianca).
 - **Batch compliance "code-only"** (15/15 item, vedi TODO): DPIA (P0-8), retention (P1-13), FK cascade, error tracking, refund handler, pagina DSA moderazione, KPI compliance (P2-22), BUG-27 (stringhe i18n), closed-loop Key nei T&C (P2-20).
