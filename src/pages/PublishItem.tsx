@@ -141,10 +141,13 @@ const PublishItem = () => {
       const loc: any = Array.isArray(exact) ? exact[0] : (exact ?? null);
       const lat = loc?.latitude ?? data.latitude ?? null;
       const lng = loc?.longitude ?? data.longitude ?? null;
+      // Also prefill the FULL address (private) so re-editing keeps it.
+      const { data: fullAddr } = await supabase.rpc("get_item_full_address", { p_item_id: editId });
+      const fullAddrStr = (typeof fullAddr === "string" ? fullAddr : null) || data.address || "";
       if (lat != null && lng != null) {
         setCoords({ lat, lng });
         setAddressSelected({
-          display_name: data.address || "",
+          display_name: fullAddrStr,
           short_label: data.address || "",
           lat,
           lng,
@@ -391,6 +394,7 @@ const PublishItem = () => {
           description: description.trim(),
           category,
           address: addressSelected.short_label || address,
+          full_address: addressSelected.display_name || address,
           latitude: coords.lat,
           longitude: coords.lng,
           image_urls: finalUrls,

@@ -81,6 +81,19 @@ const ItemDetail = () => {
   const { questions, askQuestion, answerQuestion } = useItemQuestions(safeId);
   const { data: myRecentQuestions = [] } = useMyRecentQuestions();
   const isOwner = user?.id === item?.user_id;
+
+  // Full address is private: only the owner and the active claimer see it (for
+  // meetup coordination). Everyone else sees the zone-level items.address.
+  const { data: fullAddress } = useQuery({
+    queryKey: ["item-full-address", id],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_item_full_address", { p_item_id: id! });
+      if (error) return null;
+      return (data as string | null) ?? null;
+    },
+    enabled: !!id && !!user && (isOwner || isUserClaimer),
+  });
+  const displayAddress = fullAddress || item?.address || null;
   const currentClaimId = activeClaim?.id ?? userClaim?.id ?? null;
   const { messages, sendMessage, isSending } = useClaimChat(!isOwner && isUserClaimer ? currentClaimId : null);
 
@@ -432,8 +445,8 @@ const ItemDetail = () => {
         <div className="flex items-start justify-between gap-3 mb-2 sm:mb-3">
           <div className="min-w-0">
             <h1 className="text-lg sm:text-2xl font-bold text-foreground truncate">{item.title}</h1>
-            {item.address && (
-              <p className="text-muted-foreground text-xs sm:text-sm mt-0.5 truncate">{item.address}</p>
+            {displayAddress && (
+              <p className="text-muted-foreground text-xs sm:text-sm mt-0.5 truncate">{displayAddress}</p>
             )}
             {item.user_id && (
               <div className="mt-2">

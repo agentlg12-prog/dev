@@ -38,7 +38,8 @@ Deno.serve(async (req) => {
     if (!title) return json(400, { error: "title_required" });
     const description = (b.description ?? "").toString().trim();
     const category = (b.category ?? "altro").toString();
-    const address = (b.address ?? "").toString();
+    const address = (b.address ?? "").toString();           // zone-level (no street)
+    const fullAddress = (b.full_address ?? "").toString();  // full street address (private)
     const latitude = Number(b.latitude);
     const longitude = Number(b.longitude);
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return json(400, { error: "coords_required" });
@@ -94,11 +95,12 @@ Deno.serve(async (req) => {
       itemId = ins.id;
     }
 
-    // Store exact coords (protected) + write the fuzzed point onto the item.
+    // Store exact coords + full address (protected) + write fuzzed point onto item.
     const { error: locErr } = await admin.rpc("set_item_location", {
       p_item_id: itemId,
       p_lat: latitude,
       p_lng: longitude,
+      p_full_address: fullAddress.slice(0, 500) || null,
     });
     if (locErr) throw locErr;
 
