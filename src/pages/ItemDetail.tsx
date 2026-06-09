@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useI18n } from "@/i18n/I18nContext";
@@ -14,7 +14,7 @@ import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import OwnerBadge from "@/components/OwnerBadge";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, type CarouselApi } from "@/components/ui/carousel";
-import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown } from "lucide-react";
+import { Heart, ArrowLeft, Send, MessageCircle, Clock, Lock, Info, XCircle, AlertTriangle, CheckCircle, Bell, BellOff, Crown, MapPin } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,6 +34,9 @@ import { openAppeal } from "@/lib/appeal";
 import keyIcon from "@/assets/logo.svg";
 import { useState, useRef, useEffect } from "react";
 import type { Item } from "@/hooks/useItems";
+import RevealPickupAddressDialog from "@/components/RevealPickupAddressDialog";
+
+const PICKUP_ADDRESS_MSG_PREFIX = "[system:pickup_address] ";
 
 const formatMsgTime = (iso: string) => {
   const d = new Date(iso);
@@ -52,6 +55,7 @@ const ItemDetail = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t } = useI18n();
+  const queryClient = useQueryClient();
   const safeId = id || "";
 
   useEffect(() => {
@@ -82,24 +86,28 @@ const ItemDetail = () => {
   const { data: myRecentQuestions = [] } = useMyRecentQuestions();
   const isOwner = user?.id === item?.user_id;
 
-  // Full address is private: only the owner and the active claimer see it (for
-  // meetup coordination). Everyone else sees the zone-level items.address.
-  const { data: fullAddress } = useQuery({
+  // Full address is private. The OWNER reads it via RPC (to drive the reveal UI:
+  // pre-fill the input if the item was published with a precise address, or open
+  // the typing popup if not). The CLAIMER never reads it directly — it's
+  // delivered inline as a system chat message after the owner unlocks it.
+  const { data: ownerStoredAddress } = useQuery({
     queryKey: ["item-full-address", id],
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_item_full_address", { p_item_id: id! });
       if (error) return null;
       return (data as string | null) ?? null;
     },
-    enabled: !!id && !!user && (isOwner || isUserClaimer),
+    enabled: !!id && !!user && isOwner,
   });
-  const displayAddress = fullAddress || item?.address || null;
+  const displayAddress = item?.address || null; // zone label only, public
   const currentClaimId = activeClaim?.id ?? userClaim?.id ?? null;
   const { messages, sendMessage, isSending } = useClaimChat(!isOwner && isUserClaimer ? currentClaimId : null);
 
   const [chatInput, setChatInput] = useState("");
   const [notifyEnabled, setNotifyEnabled] = useState(false);
   const [notifyToggling, setNotifyToggling] = useState(false);
+  const [revealOpen, setRevealOpen] = useState(false);
+  const pickupRevealed = !!(activeClaim?.pickup_address_revealed_at ?? userClaim?.pickup_address_revealed_at);
 
   useEffect(() => {
     if (!user || !id) return;
@@ -582,21 +590,51 @@ const ItemDetail = () => {
                 <Lock className="w-4 h-4" />
                 {t("item.private_chat")}
               </h3>
+              {isOwner && isInNegotiation && !pickupRevealed && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="rounded-lg gap-1.5 h-7 text-xs"
+                  onClick={() => setRevealOpen(true)}
+                >
+                  <MapPin className="w-3.5 h-3.5" />
+                  {t("pickup.reveal.button")}
+                </Button>
+              )}
             </div>
             <div className="h-32 sm:h-48 overflow-y-auto p-3 space-y-2">
               {activeChat.messages.length === 0 && (
                 <p className="text-muted-foreground text-sm text-center py-8">{t("item.chat_empty")}</p>
               )}
-              {activeChat.messages.map((msg) => (
-                <div key={msg.id} className={`flex ${msg.sender_id === user?.id ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[75%] rounded-lg px-3 py-2 text-sm ${msg.sender_id === user?.id ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"}`}>
-                    <div>{msg.content}</div>
-                    <div className={`text-[10px] mt-1 text-right ${msg.sender_id === user?.id ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
-                      {formatMsgTime(msg.created_at)}
+              {activeChat.messages.map((msg) => {
+                if (msg.content.startsWith(PICKUP_ADDRESS_MSG_PREFIX)) {
+                  const addr = msg.content.slice(PICKUP_ADDRESS_MSG_PREFIX.length);
+                  return (
+                    <div key={msg.id} className="flex justify-center">
+                      <div className="max-w-[90%] w-full rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
+                        <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-primary mb-1">
+                          <MapPin className="w-3.5 h-3.5" />
+                          {t("pickup.reveal.message_label")}
+                        </div>
+                        <div className="text-foreground break-words">{addr}</div>
+                        <div className="text-[10px] mt-1 text-right text-muted-foreground">
+                          {formatMsgTime(msg.created_at)}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+                return (
+                  <div key={msg.id} className={`flex ${msg.sender_id === user?.id ? "justify-end" : "justify-start"}`}>
+                    <div className={`max-w-[75%] rounded-lg px-3 py-2 text-sm ${msg.sender_id === user?.id ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"}`}>
+                      <div>{msg.content}</div>
+                      <div className={`text-[10px] mt-1 text-right ${msg.sender_id === user?.id ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                        {formatMsgTime(msg.created_at)}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
               <div ref={chatEndRef} />
             </div>
             <form className="border-t border-border p-3 flex gap-2" onSubmit={handleSendChat}>
@@ -877,6 +915,21 @@ const ItemDetail = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Owner reveals the precise pickup address to the active claimer. */}
+      {isOwner && currentClaimId && (
+        <RevealPickupAddressDialog
+          open={revealOpen}
+          onOpenChange={setRevealOpen}
+          claimId={currentClaimId}
+          storedAddress={ownerStoredAddress ?? null}
+          onRevealed={() => {
+            queryClient.invalidateQueries({ queryKey: ["item-active-claim", id] });
+            queryClient.invalidateQueries({ queryKey: ["user-claim", id, user?.id] });
+            queryClient.invalidateQueries({ queryKey: ["claim-messages", currentClaimId] });
+          }}
+        />
+      )}
 
     </div>
   );

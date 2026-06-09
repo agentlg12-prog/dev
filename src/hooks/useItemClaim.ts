@@ -14,6 +14,7 @@ export interface Claim {
   status: string;
   expires_at: string;
   created_at: string;
+  pickup_address_revealed_at?: string | null;
 }
 
 export const useItemClaim = (itemId: string) => {
