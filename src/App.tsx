@@ -10,6 +10,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ConsentProvider } from "@/contexts/ConsentContext";
 import ScrollToTop from "@/components/ScrollToTop";
 import ErrorBoundary from "@/components/ErrorBoundary";
+import Index from "./pages/Index.tsx";
 import AppealDialog from "./components/AppealDialog";
 
 // Index stays eager (landing page → instant first paint). Everything else is
@@ -35,6 +36,7 @@ const AdminUsers = lazy(() => import("./pages/admin/AdminUsers.tsx"));
 const Privacy = lazy(() => import("./pages/Privacy.tsx"));
 const Terms = lazy(() => import("./pages/Terms.tsx"));
 const DPIA = lazy(() => import("./pages/DPIA.tsx"));
+const ModerationDSA = lazy(() => import("./pages/ModerationDSA.tsx"));
 
 const queryClient = new QueryClient();
 
