@@ -10,6 +10,29 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Rate limiting: max 30 calls per 60 seconds per IP
+  try {
+    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "0.0.0.0";
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseService = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2.45.0");
+    const adminClient = createClient(supabaseUrl, supabaseService);
+    const { data: allowed } = await adminClient.rpc("check_rate_limit", {
+      p_function_name: "geocode-search",
+      p_client_ip: clientIp,
+      p_window_seconds: 60,
+      p_max_calls: 30,
+    });
+    if (!allowed) {
+      return new Response(JSON.stringify({ error: "rate_limit_exceeded" }), {
+        status: 429,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+  } catch (_) {
+    // fail-open
+  }
+
   // Identify ourselves properly to the upstream geocoders (Nominatim's usage
   // policy requires a valid User-Agent with a contact URL).
   const UA = "RE-KEY/1.0 (+https://rekey.city)";

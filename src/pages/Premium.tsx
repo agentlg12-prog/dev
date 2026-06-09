@@ -11,6 +11,7 @@ import { Sparkles, Check, Crown, Settings } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getStripeEnvironment } from "@/lib/stripe";
 import { toast } from "@/hooks/use-toast";
+import { t } from "@/i18n";
 
 export default function Premium() {
   const { user, loading } = useAuth();
@@ -30,10 +31,10 @@ export default function Premium() {
           returnUrl: `${window.location.origin}/premium`,
         },
       });
-      if (error || !data?.url) throw new Error(error?.message || "Errore portale");
+      if (error || !data?.url) throw new Error(error?.message || t("general.portal_error"));
       window.open(data.url, "_blank");
     } catch (e: any) {
-      toast({ title: "Errore", description: e.message, variant: "destructive" });
+      toast({ title: t("general.error"), description: e.message, variant: "destructive" });
     } finally {
       setOpeningPortal(false);
     }
@@ -54,9 +55,9 @@ export default function Premium() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-4">
             <Crown className="w-8 h-8 text-primary" />
           </div>
-          <h1 className="text-3xl font-bold text-foreground mb-2">Premium</h1>
+          <h1 className="text-3xl font-bold text-foreground mb-2">{t("premium.title")}</h1>
           <p className="text-muted-foreground">
-            1 sblocco gratis al giorno senza spendere Token
+            {t("premium.subtitle")}
           </p>
         </div>
 
@@ -64,31 +65,31 @@ export default function Premium() {
           <div className="ui-card rounded-2xl border border-primary/40 bg-primary/5 p-6 text-center space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium">
               <Sparkles className="w-4 h-4" />
-              Premium attivo
+              {t("premium.active")}
             </div>
             <p className="text-foreground">
               {usedToday
-                ? "Hai già usato il tuo sblocco gratuito di oggi. Si ricarica a mezzanotte."
-                : "Hai 1 sblocco gratuito disponibile oggi."}
+                ? t("premium.used_today")
+                : t("premium.available_today")}
             </p>
             {subscription?.current_period_end && (
               <p className="text-sm text-muted-foreground">
                 {subscription.cancel_at_period_end
-                  ? `Termina il ${new Date(subscription.current_period_end).toLocaleDateString("it-IT")}`
-                  : `Si rinnova il ${new Date(subscription.current_period_end).toLocaleDateString("it-IT")}`}
+                  ? t("premium.cancel_at", { date: new Date(subscription.current_period_end).toLocaleDateString("it-IT") })
+                  : t("premium.renews_at", { date: new Date(subscription.current_period_end).toLocaleDateString("it-IT") })}
               </p>
             )}
             <div className="flex flex-col sm:flex-row gap-2 justify-center pt-2">
               <Button className="rounded-lg gap-2" onClick={handleManage} disabled={openingPortal}>
                 <Settings className="w-4 h-4" />
-                {openingPortal ? "Apertura..." : "Gestisci abbonamento"}
+                {openingPortal ? t("premium.managing") : t("premium.manage")}
               </Button>
               <Button variant="outline" className="rounded-lg" onClick={() => navigate("/profile")}>
-                Torna al profilo
+                {t("premium.back_profile")}
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Il portale si apre in una nuova scheda. Per cambiare piano, aggiornare il metodo di pagamento o annullare.
+              {t("premium.portal_note")}
             </p>
           </div>
         ) : showCheckout ? (
@@ -105,20 +106,17 @@ export default function Premium() {
             <div className="relative bg-gradient-to-br from-primary/15 to-accent/40 px-6 pt-6 pb-5 text-center border-b border-border">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 mb-3 rounded-full bg-primary text-primary-foreground text-[11px] font-bold uppercase tracking-wide shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
                 <Crown className="w-3.5 h-3.5" />
-                Premium
+                {t("premium.title")}
               </div>
               <p className="text-4xl font-bold text-foreground">
-                €4,99<span className="text-base font-normal text-muted-foreground">/mese</span>
+                €4,99<span className="text-base font-normal text-muted-foreground">{t("premium.price_per_month")}</span>
               </p>
-              <p className="text-xs text-muted-foreground mt-1">Disdici quando vuoi, nessun vincolo</p>
+              <p className="text-xs text-muted-foreground mt-1">{t("premium.cancel_anytime")}</p>
             </div>
 
             <div className="p-6 space-y-5">
               <ul className="space-y-3">
-                {[
-                  "1 sblocco gratis al giorno: nessun Token da spendere",
-                  "Badge Premium sul profilo",
-                ].map((benefit) => (
+                {[t("premium.benefit_unlock"), t("premium.benefit_badge")].map((benefit) => (
                   <li key={benefit} className="flex items-start gap-3">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
                       <Check className="h-3.5 w-3.5" />
@@ -133,7 +131,7 @@ export default function Premium() {
                 onClick={() => setShowCheckout(true)}
               >
                 <Sparkles className="w-4 h-4" />
-                Diventa Premium
+                {t("premium.become")}
               </Button>
             </div>
           </div>
