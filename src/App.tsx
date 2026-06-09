@@ -10,7 +10,8 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ConsentProvider } from "@/contexts/ConsentContext";
 import ScrollToTop from "@/components/ScrollToTop";
 import ErrorBoundary from "@/components/ErrorBoundary";
-import Index from "./pages/Index.tsx";
+import DPIA from "./pages/DPIA.tsx";
+import ModerationDSA from "./pages/ModerationDSA.tsx";
 import AppealDialog from "./components/AppealDialog";
 
 // Index stays eager (landing page → instant first paint). Everything else is
@@ -79,6 +80,7 @@ const App = () => (
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/dpia" element={<DPIA />} />
+              <Route path="/moderation-info" element={<ModerationDSA />} />
               <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />
                 <Route path="moderation" element={<AdminModeration />} />
