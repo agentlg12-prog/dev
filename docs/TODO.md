@@ -117,6 +117,8 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 
 ## 11. Housekeeping
 
+- [ ] 🟠 **GitHub Actions su Node 20 deprecato — aggiornare entro il 16/06/2026** — `deploy.yml` usa `actions/checkout@v4`, `actions/setup-node@v4`, `cloudflare/wrangler-action@v3` (girano su Node 20). Dal **16 giugno 2026** GitHub forza Node 24 (e dal 16/09 rimuove Node 20 dai runner) → rischio rottura della pipeline di deploy. Aggiornare a `checkout@v5`/`setup-node@v5`/wrangler-action recente; controllare anche `build-apk.yml`. Il push del fix su main è esso stesso il test (auto-deploy).
+- [ ] 🟡 **Rigenerare `src/integrations/supabase/types.ts`** — il file auto-generato è stantio: manca `client_errors` (e probabilmente altre tabelle recenti) → `npx tsc --noEmit -p tsconfig.app.json` fallisce su `ErrorBoundary.tsx` (~L29). Fix: `npx supabase gen types typescript --linked > src/integrations/supabase/types.ts` dalla cartella del progetto, poi verificare tsc + build. Non editare a mano.
 - [ ] 🟡 **Ragione sociale / dati legali** — placeholder `[DA COMPLETARE]` presenti in Terms.tsx, Checkout.tsx (identità venditore) e Privacy.tsx. Da compilare con ragione sociale, indirizzo, email privacy prima del go-live.
 - [ ] 🟡 **File "fantasma" nella cartella padre** — `C:\Users\djlor\Desktop\Claude\{package.json, vite.config.ts, vitest.config.ts}` sono **fuori dal repo** e sembrano accidentali (causavano il fallimento dei test, ora aggirato con `root: __dirname`). Valutare di eliminarli.
 - [ ] 🟡 **Revocare il Cloudflare API token** condiviso per aggiungere il DMARC, se non più necessario.
