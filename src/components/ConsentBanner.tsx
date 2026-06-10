@@ -57,36 +57,35 @@ const ConsentBanner = ({ dialogOpen, onDialogOpenChange, focusCategory }: Consen
         <div
           role="dialog"
           aria-label={t("consent.banner_title")}
-          className="fixed inset-x-0 bottom-0 z-[1100] border-t border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80"
+          className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[380px] z-[1100] panel-bump-static p-3"
         >
-          <div className="mx-auto max-w-4xl px-4 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="text-sm text-muted-foreground">
-              <p className="font-medium text-foreground mb-0.5">{t("consent.banner_title")}</p>
-              <p>
-                {t("consent.banner_text")} {privacyLink}.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2 shrink-0">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="rounded-lg"
-                onClick={() => onDialogOpenChange(true)}
-              >
-                {t("consent.customize")}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="rounded-lg"
-                onClick={() => rejectNonEssential()}
-              >
-                {t("consent.reject")}
-              </Button>
-              <Button size="sm" className="rounded-lg" onClick={() => acceptAll()}>
-                {t("consent.accept_all")}
-              </Button>
-            </div>
+          <p className="text-xs text-muted-foreground leading-snug">
+            {t("consent.banner_text")}{" "}
+            <Link to="/privacy" className="underline hover:text-foreground">
+              {t("consent.privacy_link_short")}
+            </Link>
+            .
+          </p>
+          <div className="mt-2.5 flex gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="rounded-lg flex-1 px-2 h-8 text-xs"
+              onClick={() => onDialogOpenChange(true)}
+            >
+              {t("consent.customize")}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-lg flex-1 px-2 h-8 text-xs"
+              onClick={() => rejectNonEssential()}
+            >
+              {t("consent.reject_short")}
+            </Button>
+            <Button size="sm" className="rounded-lg flex-1 px-2 h-8 text-xs" onClick={() => acceptAll()}>
+              {t("consent.accept_all")}
+            </Button>
           </div>
         </div>
       )}
