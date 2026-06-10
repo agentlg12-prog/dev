@@ -249,7 +249,9 @@ const ItemsMap = ({ items, userPosition, radiusKm, onUserPositionChange }: Items
 
   return (
     <>
-      <div ref={containerRef} className="relative z-0 w-full h-[60vh] sm:h-[70vh] rounded-xl overflow-hidden border border-border" />
+      <div className="panel-bump-static relative z-0 p-2.5">
+        <div ref={containerRef} className="relative z-0 w-full h-[60vh] sm:h-[70vh] rounded-[0.625rem] overflow-hidden" />
+      </div>
       <Dialog open={askLocationOpen} onOpenChange={setAskLocationOpen}>
         <DialogContent className="z-[1000]">
           <DialogHeader>
