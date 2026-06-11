@@ -81,6 +81,23 @@ Legend: 🔴 high · 🟠 medium · 🟡 low · Status: ☐ open · ☑ fixed ·
 - **File:** `supabase/functions/payments-webhook/index.ts` (`handleSubscriptionUpsert`)
 - Read `current_period_start/end` only from the subscription object. Recent Stripe API versions put these on the subscription **item**; if null, `useSubscription` treats the sub as valid forever (`!current_period_end` → active). Fix: fallback to `item.current_period_*`. Deployed.
 
+#### BUG-30 — Cron jobs notturni che crashano in produzione ☑ FIXED (2026-06-11, ⏳ da deployare) 🔴/🟠
+> Fix in `supabase/migrations/20260613000001_fix_retention_and_cron_alerting.sql`, validato col simulatore. **Scoperto anche un 2° bug latente** in `check_cron_failures` (`body := …::text` verso `net.http_post` che vuole `jsonb`, mai colpito perché la funzione crashava prima sul `json_agg`) → ora `::jsonb`.
+> Trovati dal **simulatore di piattaforma** (`sim/`, vedi `sim/README.md`), che esegue i veri `pg_cron` job mentre l'orologio avanza, con `cron.job_run_details` che riproduce **fedelmente** le colonne reali di pg_cron. Tre job falliscono ad **ogni** esecuzione. Dettagli operativi + fix in [`TODO.md` §8 e §13](../TODO.md).
+- 🔴 **`check_cron_failures()`** legge `jrd.job_name` e `jrd.error` da `cron.job_run_details`, colonne **inesistenti** in pg_cron (sono `jobid` → join a `cron.job`, e `return_message`). Crasha alle 6:00 → **l'alerting dei fallimenti cron non parte mai** (il guardiano dei cron è esso stesso un cron che fallisce). Fix: `join cron.job using (jobid)`, usare `j.jobname` + `jrd.return_message`.
+- 🟠 **`purge_old_moderation_decisions()`** usa `decided_at` ma la colonna è `created_at` → `retention-moderation` (4:30) crasha; le decisioni di moderazione non vengono mai purgate.
+- 🟠 **`purge_email_queue()`** cancella da `transactional_emails`/`auth_emails` come relazioni dirette, inesistenti con pgmq → `retention-email-queue` (4:30) crasha (impatto limitato finché le code email restano dormienti).
+
+#### BUG-31 — Refund/chargeback Stripe non revoca mai le chiavi ☑ FIXED (2026-06-11, ⏳ da deployare) 🟠
+> Fix in `supabase/migrations/20260613000002_refund_key_ledger.sql`: ledger `key_credits` popolato da `credit_keys_for_stripe_event`, letto/stornato da `revoke_keys_for_charge_event` (saldo clamp a 0, niente scrittura su `token_burns`, idempotente). Validato col simulatore (credit→10, refund→0, doppio dispute→0).
+> Trovato dal simulatore eseguendo il path di chargeback reale.
+- **File:** `revoke_keys_for_charge_event` (`20260612000004_refund_handler.sql`) + `add_user_tokens`/`add_user_keys`.
+- La funzione interroga `user_tokens.amount`, `user_tokens.stripe_event_id`, `user_tokens.metadata`: **nessuna esiste** (`user_tokens` = id, user_id, balance, created_at, updated_at). Va in errore `column "amount" does not exist`. Inoltre `add_user_keys/tokens` **ignorano `p_metadata`**, quindi `stripe_charge_id` non viene mai persistito → anche correggendo le SELECT non ci sarebbe nulla da cui revocare. Effetto: un chargeback/dispute non toglie mai le chiavi accreditate.
+- **Fix suggerito:** introdurre un ledger (`key_credits`: user_id, amount, stripe_charge_id, stripe_event_id, created_at) popolato da `credit_keys_for_stripe_event`; `revoke_keys_for_charge_event` legge/storna da lì.
+
+#### BUG-32 — Catena migration non rigiocabile da zero (drift prod/repo) ☐ OPEN (sim 2026-06-10) 🟠
+> Il simulatore applica tutte le 92 migration su un DB pulito; 3 falliscono per firme di funzione errate in GRANT/REVOKE/COMMENT (workaround documentati in `sim/src/compat.ts`). Significa che un nuovo ambiente **non** è ricreabile dalle sole migration. Dettagli e fix in [`TODO.md` §13](../TODO.md).
+
 #### BUG-8 — Cosmetic / minor ☑ FIXED (2026-06-05)
 - ✅ `geocode-search` User-Agent updated `lovable.app` → `RE-KEY/1.0 (+https://rekey.city)`.
 - ✅ **`useItemClaim` `premium_daily_limit_reached` was genuinely mis-handled**: `onError` early-returned on the **exact** match, which *shadowed* the `.includes()` branch below → that branch was dead AND the server-side/race rejection was swallowed silently (no toast/refresh). Unified: removed the duplicate inline pre-check toast and let `onError` handle both the client pre-check and the server raise (single toast + `refreshPremiumDaily`).

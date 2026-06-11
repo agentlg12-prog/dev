@@ -91,6 +91,9 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 > **Area N auditata (2026-06-05):** aggiunto logging d'errore alle funzioni "soldi" mute (`create-checkout`/`create-portal-session`) + tolto il leak di `error.message`. Il resto richiede servizi esterni → sotto.
 - [x] ✅ 🟠 **Error tracking** (2026-06-12) — tabella `client_errors` con RLS + `ErrorBoundary.tsx` che logga errori nel DB.
 - [x] ✅ 🟠 **Alerting fallimenti cron** (2026-06-12) — pg_cron daily job che controlla fallimenti nelle ultime 24h e invia alert via Resend.
+- [x] ✅ 🔴 **`check_cron_failures()` ROTTO — alerting non parte** (fix 2026-06-11, ⏳ da deployare) — la query leggeva `jrd.job_name`/`jrd.error` (inesistenti in pg_cron). Fix in `20260613000001_fix_retention_and_cron_alerting.sql`: `from cron.job_run_details jrd join cron.job j using (jobid)` + `j.jobname`/`jrd.return_message`, e corretto il `limit 10` (limitava l'aggregato a 1 riga). **Trovato un 2° bug latente**: il `body := …::text` passato a `net.http_post` (che vuole `jsonb`) — mai colpito prima perché il job crashava sul `json_agg`; ora `::jsonb`. Validato col simulatore (conta i failure + invia l'alert Resend). *Resta:* settare `app.resend_api_key`/`app.admin_email` (vedi sotto).
+- [x] ✅ 🟠 **`purge_old_moderation_decisions()` ROTTO** (fix 2026-06-11, ⏳ da deployare) — `decided_at` → `created_at`. Stessa migration `20260613000001`. Validato dal sim (gira, 0 righe).
+- [x] ✅ 🟠 **`purge_email_queue()` ROTTO** (fix 2026-06-11, ⏳ da deployare) — riscritta in `20260613000001`: cicla sulle 4 code (`transactional_emails(_dlq)`, `auth_emails(_dlq)`), per ciascuna purga `pgmq.q_<nome>` per `enqueued_at < now()-72h`, **guardata da `to_regclass`** così una coda assente è un no-op invece di un crash. No-op finché le code restano dormienti; corretta quando si adotterà un worker. Validato dal sim.
 - [x] ✅ **Logging edge function** — coperte le funzioni critiche; le pubbliche di lettura (`get-stripe-price`/`geocode-search`) restano leggere (accettabile).
 - [ ] 🟡 **Monitoraggio DLQ email** — code `auth_emails`/`transactional_emails` + `_dlq` esistono ma **vuote/dormienti**: le email transazionali (§4) inviano in modo diretto via `send-transactional-email`, senza coda. Gli esiti stanno in `email_send_log` (status `sent`/`failed`/`suppressed`). Nulla da monitorare nelle DLQ finché non si adotta il worker.
 - [ ] 🟡 **Alerting cron — settare i DB settings** — `check_cron_failures()` legge `app.resend_api_key` e `app.admin_email` ma **non sono ancora impostati** (non settabili dai canali CLI autorizzati). Una tantum dal SQL editor: `ALTER DATABASE postgres SET app.resend_api_key = '<key>'; ALTER DATABASE postgres SET app.admin_email = '<email>';`
@@ -118,12 +121,33 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 
 ## 11. Housekeeping
 
-- [ ] 🟠 **GitHub Actions su Node 20 deprecato — aggiornare entro il 16/06/2026** — `deploy.yml` usa `actions/checkout@v4`, `actions/setup-node@v4`, `cloudflare/wrangler-action@v3` (girano su Node 20). Dal **16 giugno 2026** GitHub forza Node 24 (e dal 16/09 rimuove Node 20 dai runner) → rischio rottura della pipeline di deploy. Aggiornare a `checkout@v5`/`setup-node@v5`/wrangler-action recente; controllare anche `build-apk.yml`. Il push del fix su main è esso stesso il test (auto-deploy).
+- [x] ✅ 🟠 **GitHub Actions su Node 20 deprecato** (fix 2026-06-11, ⏳ push su main = test/deploy) — `deploy.yml`: `checkout@v4`→`v5`, `setup-node@v4`→`v5`, `cloudflare/wrangler-action@v3`→`v4` (node24; `wranglerVersion` resta pinnato a `4.98.0` quindi il cambio di default di v4 non lo tocca). `build-apk.yml`: `upload-artifact@v4`→`v7` (node24); checkout/setup-node/setup-java erano già su v5. Il push su main è esso stesso il test (auto-deploy).
 - [ ] 🟡 **Rigenerare `src/integrations/supabase/types.ts`** — il file auto-generato è stantio: manca `client_errors` (e probabilmente altre tabelle recenti) → `npx tsc --noEmit -p tsconfig.app.json` fallisce su `ErrorBoundary.tsx` (~L29). Fix: `npx supabase gen types typescript --linked > src/integrations/supabase/types.ts` dalla cartella del progetto, poi verificare tsc + build. Non editare a mano.
 - [ ] 🟡 **Ragione sociale / dati legali** — placeholder `[DA COMPLETARE]` presenti in Terms.tsx, Checkout.tsx (identità venditore) e Privacy.tsx. Da compilare con ragione sociale, indirizzo, email privacy prima del go-live.
 - [ ] 🟡 **File "fantasma" nella cartella padre** — `C:\Users\djlor\Desktop\Claude\{package.json, vite.config.ts, vitest.config.ts}` sono **fuori dal repo** e sembrano accidentali (causavano il fallimento dei test, ora aggirato con `root: __dirname`). Valutare di eliminarli.
 - [ ] 🟡 **Revocare il Cloudflare API token** condiviso per aggiungere il DMARC, se non più necessario.
 - [ ] 🟡 **Setup Stripe LIVE** (vedi sezione 2) — promemoria pre-go-live.
+
+---
+
+## 13. Simulatore di piattaforma (`sim/`)
+
+> Tool di load/functional testing che genera migliaia di account sintetici contro lo
+> **schema di produzione reale** (92 migration su PGlite, RPC vere, RLS e privilegi di
+> ruolo applicati). Vedi [`sim/README.md`](../sim/README.md). Produce report HTML/CSV/JSON
+> con KPI economici, calibrazione reward e bug. Eseguito la prima volta il 2026-06-10.
+
+- [ ] 🟠 **Drift migration: catena non rigiocabile da zero** (sim) — 3 file falliscono se si replayano le migration su un DB pulito, per firme di funzione errate in GRANT/REVOKE/COMMENT (documentato in `sim/src/compat.ts`):
+  - `20260601200000_rebrand_token_to_key_aliases.sql` — `add_user_keys` wrappa `add_user_tokens(uuid,int,jsonb)` ma **nessuna migration crea l'overload a 3 arg**; i GRANT/COMMENT puntano a `(uuid,integer)`.
+  - `20260605120000_stripe_webhook_idempotency.sql` — GRANT/COMMENT su `credit_keys_for_stripe_event(text,uuid,integer)` mentre la funzione ha 4 arg.
+  - `20260605180000_lock_key_minting_rpcs.sql` — REVOKE/GRANT su `add_user_keys(uuid,integer)` inesistente.
+  > Probabile causa: oggetti creati out-of-band o file editati dopo l'applicazione. Allineare le firme così il DB è ricreabile da zero (utile per i nuovi ambienti).
+- [x] ✅ 🟠 **Refund/chargeback path ROTTO** (fix 2026-06-11, ⏳ da deployare) — risolto in `20260613000002_refund_key_ledger.sql`: nuova tabella ledger **`key_credits`** (user_id, amount, stripe_charge_id, stripe_event_id, revoked_at) con RLS (l'utente legge i propri, solo service_role scrive). `credit_keys_for_stripe_event` ora popola il ledger + accredita il saldo (upsert inline, idempotente per event_id); `revoke_keys_for_charge_event` somma le chiavi del charge, decrementa il saldo (clamp a 0, **niente** scrittura su `token_burns`/pool premi) e marca le righe revocate (idempotente sui doppi eventi dispute). Validato col simulatore: credit→saldo 10, refund→saldo 0, secondo dispute→0. *Nota drift:* la catena resta non rigiocabile da zero (la migration di fix gira troppo tardi per sanare i GRANT storici su firme errate — vedi item sotto); il fix corregge la **correttezza funzionale** in prod.
+- [x] ✅ **Cron rotti** — vedi §8 (`check_cron_failures`, `purge_old_moderation_decisions`, `purge_email_queue`): tutti trovati dal simulatore.
+- [ ] 🟡 **Calibrazione reward classifica** (sim) — il policy lab conferma che il modello attuale `Pool = max(floor(β·NetBurned), BaseFloor)` con **β=0.5** tiene l'indice deflazionario ben sotto 1 (~0.3–0.7 negli scenari testati). β fino a ~0.75 resta deflazionario; β=1.0 lo sfora. Tenere β≤0.5 come scelta conservativa; rivalutare su dati reali. Tabella completa in `sim/output/<config>/report.html`.
+- [ ] 🟡 **`recompute_clusters` — watch-item di scalabilità** (sim) — il job di clustering giornaliero fa un self-join O(celle²) su `tmp_cellact` con `km_distance()` per ogni coppia (`20260601090100`, ~righe 86-94). Nella simulazione **non fallisce** (gira correttamente), ma è il candidato naturale a diventare un hotspot al crescere degli utenti attivi. Da profilare su dati reali; eventualmente indicizzare per cella / limitare il raggio con un pre-filtro a griglia.
+- [ ] 🟡 **Limite ambientale PGlite del simulatore** (sim) — il simulatore tocca un `stack depth limit exceeded` di PGlite (Postgres in WASM) intorno a ~2000+ account totali (stesso punto a 2MB e 4MB → una query la cui profondità scala coi dati supera comunque lo stack WASM). **Non è un bug della piattaforma** (Postgres reale ha stack più ampio), ma limita la singola run. Mitigato col **checkpoint del report ogni 10 giorni** (l'ultimo report sano resta su disco) e con una config a crescita ridotta (`extended-90d`) per l'arco completo. Per run più grandi: valutare Postgres reale invece di PGlite, o partizionare la run.
+- [ ] 🟡 **Estendere il simulatore** — non coperti (vivono fuori dal DB): filtri di moderazione testo (`_shared/text-filters.ts`), UI checkout Stripe, flussi auth email reali. Valutare test E2E separati per questi.
 
 ---
 
