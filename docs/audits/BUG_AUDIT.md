@@ -131,9 +131,9 @@ Each area is a checklist to sweep systematically. We tackle one area at a time; 
 - [x] Publisher reward (1 key / 3 completed pickups): bounded by token_burns; documented deflationary math (worst case 83% < 100%). Farming costs the claimer a key each pickup. Low risk ✓
 - [x] Negative balance guard: `balance < 1` check before decrement ✓ (no negative possible)
 
-### C. Auth & sessions ☑ DONE (deep re-check 2026-06-05 — BUG-13 fixed, BUG-14 open)
+### C. Auth & sessions ☑ DONE (deep re-check 2026-06-05 — BUG-13 fixed; BUG-14 fixed 2026-06-11)
 - [x] Magic link + Google web flow: works (signInWithOtp / native OAuth; session via AuthContext detectSessionInUrl) ✓
-- [x] **OAuth/magic-link on native Capacitor app: BROKEN (BUG-14)** — no `App.addListener('appUrlOpen')` / deep-link handler (only push listeners exist). The OAuth redirect & magic-link open the web URL, never landing the session in the native app. Web unaffected. Mobile-only; fix before iOS/Android release (add deep-link handler + universal/app links + `exchangeCodeForSession`). 🟠
+- [x] **OAuth/magic-link on native Capacitor app: FIXED (BUG-14, 2026-06-11)** — was: no `App.addListener('appUrlOpen')` / deep-link handler, so OAuth/magic-link opened the web URL and never landed the session in the native app. Fix: custom URL scheme `app.re_key.exchange://auth-callback` + `src/lib/nativeAuth.ts` (appUrlOpen → `setSession`/`exchangeCodeForSession`, in-app Browser for Google), scheme registered in AndroidManifest + Info.plist, `@capacitor/app`+`@capacitor/browser` added. Web unaffected. Residual: add the deep link to Supabase Auth redirect allowlist; device test gated on release signing. See TODO §3. 🟠
 - [x] `mailer_autoconfirm = false` ✓ (email confirmation required)
 - [x] Session persistence/refresh: AuthContext uses onAuthStateChange + getSession with INITIAL_SESSION-null guard ✓
 - [x] Protected routes: AdminLayout gates client-side; **server-side is the real gate** (RLS + admin RPCs) ✓

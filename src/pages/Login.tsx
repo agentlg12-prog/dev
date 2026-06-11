@@ -8,6 +8,7 @@ import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useI18n } from "@/i18n/I18nContext";
+import { isNativeAuth, nativeRedirectUrl, nativeSignInWithGoogle } from "@/lib/nativeAuth";
 
 const Login = () => {
   const { user } = useAuth();
@@ -34,8 +35,11 @@ const Login = () => {
     return () => clearTimeout(id);
   }, [resendCooldown]);
 
-  // Where the magic link sends the user back after they click it.
+  // Where the magic link sends the user back after they click it. On the native
+  // app this is a custom-scheme deep link so the session lands in the WebView
+  // instead of the system browser (BUG-14).
   const buildRedirectUrl = () => {
+    if (isNativeAuth()) return nativeRedirectUrl(locale);
     const url = new URL(window.location.origin + (redirectTo || "/"));
     url.searchParams.set("lang", locale);
     return url.toString();
@@ -54,6 +58,13 @@ const Login = () => {
   const handleGoogleLogin = async () => {
     if (!accepted) {
       toast.error(t("login.accept_required"));
+      return;
+    }
+    // Native: Google blocks OAuth inside a WebView, so launch the system
+    // browser and finish via the deep-link callback (BUG-14).
+    if (isNativeAuth()) {
+      const ok = await nativeSignInWithGoogle(locale);
+      if (!ok) toast.error(t("login.auth_error"));
       return;
     }
     const { error } = await supabase.auth.signInWithOAuth({

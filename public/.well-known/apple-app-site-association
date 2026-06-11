@@ -1,0 +1,11 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "__APPLE_TEAM_ID__.app.re_key.exchange",
+        "paths": ["/auth-callback", "/auth-callback/*"]
+      }
+    ]
+  }
+}

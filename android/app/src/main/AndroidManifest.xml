@@ -22,6 +22,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Deep-link auth callback (BUG-14): custom URL scheme so the
+                 magic-link / Google OAuth session lands back in the app. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="app.re_key.exchange" android:host="auth-callback" />
+            </intent-filter>
+
         </activity>
 
         <provider

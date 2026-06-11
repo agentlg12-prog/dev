@@ -47,5 +47,18 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<!-- Deep-link auth callback (BUG-14): custom URL scheme so the magic-link /
+	     Google OAuth session lands back in the app. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>app.re_key.exchange.auth</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>app.re_key.exchange</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
