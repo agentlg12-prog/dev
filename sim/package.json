@@ -1,0 +1,21 @@
+{
+  "name": "rekey-sim",
+  "version": "1.0.0",
+  "description": "RE-KEY platform simulator: synthetic accounts, economy stats, bug finder",
+  "main": "index.js",
+  "scripts": {
+    "check": "node src/check-migrations.ts",
+    "sim": "node src/main.ts",
+    "dashboard": "node src/dashboard.ts",
+    "vec": "node src/vec-main.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.5.1",
+    "embedded-postgres": "^18.4.0-beta.17",
+    "pg": "^8.21.0"
+  }
+}

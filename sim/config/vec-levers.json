@@ -1,0 +1,53 @@
+{
+  "name": "vec-levers",
+  "seed": 42,
+  "startDate": "2026-07-01T00:00:00Z",
+  "days": 30,
+  "initialUsers": 4000,
+  "dailyNewUsers": 0,
+  "pricing": {
+    "basePriceEUR": 0.99,
+    "packs": {
+      "token_1": {
+        "keys": 1,
+        "discount": 0,
+        "weight": 50
+      },
+      "token_5": {
+        "keys": 5,
+        "discount": 0.1,
+        "weight": 22
+      },
+      "token_10": {
+        "keys": 10,
+        "discount": 0.15,
+        "weight": 20
+      },
+      "token_20": {
+        "keys": 20,
+        "discount": 0.25,
+        "weight": 8
+      }
+    },
+    "premiumMonthlyEUR": 4.99,
+    "stripeFeePct": 0.015,
+    "stripeFeeFixedEUR": 0.25
+  },
+  "rates": {
+    "dailyActiveFrac": 0.22,
+    "publishFrac": 0.1,
+    "claimFrac": 0.16,
+    "subscribeFrac": 0.004,
+    "premiumCapFrac": 0.06,
+    "completeFrac": 0.82,
+    "cancelFrac": 0.07,
+    "ghostOwnerFrac": 0.1,
+    "chargebackFrac": 0.002,
+    "monthlySubChurnFrac": 0.07,
+    "proactiveBuyFrac": 0.022,
+    "payerFrac": 0.3,
+    "dailyChurnFrac": 0.01
+  },
+  "growthMode": "rate",
+  "dailyGrowthPct": 3
+}

@@ -1,0 +1,8 @@
+node_modules/
+output/
+config/smoke-run.json
+config/mid-run.json
+config/vec-small.json
+config/dash-test.json
+config/run-*.json
+*.log

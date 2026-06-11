@@ -1,0 +1,45 @@
+{
+  "name": "baseline",
+  "seed": 42,
+  "startDate": "2026-07-01T00:00:00Z",
+  "days": 90,
+  "initialUsers": 300,
+  "dailyNewUsers": { "from": 20, "to": 60 },
+  "pricing": {
+    "basePriceEUR": 0.99,
+    "packs": {
+      "token_1": { "keys": 1, "discount": 0 },
+      "token_5": { "keys": 5, "discount": 0.1 },
+      "token_10": { "keys": 10, "discount": 0.15 },
+      "token_20": { "keys": 20, "discount": 0.25 }
+    },
+    "premiumMonthlyEUR": 4.99,
+    "stripeFeePct": 0.015,
+    "stripeFeeFixedEUR": 0.25
+  },
+  "chargebackProb": 0.002,
+  "monthlySubChurnProb": 0.07,
+  "personaWeights": {
+    "casual": 0.4,
+    "hunter": 0.2,
+    "donor": 0.15,
+    "premium_regular": 0.08,
+    "whale": 0.04,
+    "churner": 0.1,
+    "abuser": 0.03
+  },
+  "cities": [
+    { "name": "Milano", "country": "IT", "lat": 45.4642, "lng": 9.19, "weight": 18 },
+    { "name": "Roma", "country": "IT", "lat": 41.9028, "lng": 12.4964, "weight": 20 },
+    { "name": "Napoli", "country": "IT", "lat": 40.8518, "lng": 14.2681, "weight": 10 },
+    { "name": "Torino", "country": "IT", "lat": 45.0703, "lng": 7.6869, "weight": 9 },
+    { "name": "Bologna", "country": "IT", "lat": 44.4949, "lng": 11.3426, "weight": 7 },
+    { "name": "Firenze", "country": "IT", "lat": 43.7696, "lng": 11.2558, "weight": 6 },
+    { "name": "Palermo", "country": "IT", "lat": 38.1157, "lng": 13.3615, "weight": 5 },
+    { "name": "Genova", "country": "IT", "lat": 44.4056, "lng": 8.9463, "weight": 4 },
+    { "name": "Bari", "country": "IT", "lat": 41.1171, "lng": 16.8719, "weight": 4 },
+    { "name": "Verona", "country": "IT", "lat": 45.4384, "lng": 10.9916, "weight": 3 },
+    { "name": "Cagliari", "country": "IT", "lat": 39.2238, "lng": 9.1217, "weight": 2 },
+    { "name": "Trento", "country": "IT", "lat": 46.0748, "lng": 11.1217, "weight": 2 }
+  ]
+}
