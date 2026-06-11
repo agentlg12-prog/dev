@@ -87,8 +87,8 @@ export default function AdminAppeals() {
     setAppeals((prev) => prev.filter((a) => a.id !== id));
   };
 
-  const tabLabel = (t: typeof tabs[number]) =>
-    t === "pending" ? t("admin.status_pending") : t === "approved" ? t("admin.status_approved") : t("admin.status_rejected");
+  const tabLabel = (tab: typeof tabs[number]) =>
+    tab === "pending" ? t("admin.status_pending") : tab === "approved" ? t("admin.status_approved") : t("admin.status_rejected");
 
   return (
     <div>
