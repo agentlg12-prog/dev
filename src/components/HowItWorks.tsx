@@ -26,7 +26,7 @@ const HowItWorks = () => {
         <ol className="flex flex-col sm:flex-row sm:items-stretch gap-5 sm:gap-3">
           {steps.map((step, i) => (
             <li key={i} className="contents">
-              <div className="ui-card group relative flex-1 rounded-2xl border border-border bg-card pt-8 pb-6 px-5 hover:-translate-y-1">
+              <div className="panel-bump group flex-1 pt-8 pb-6 px-5">
                 {/* Coin-style step number, half-overlapping the card edge */}
                 <div className="absolute -top-5 left-5">
                   <div className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-b from-primary to-amber-600 text-primary-foreground font-extrabold text-sm ring-1 ring-amber-700/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_5px_12px_-3px_hsl(var(--primary)/0.6)]">

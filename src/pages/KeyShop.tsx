@@ -130,10 +130,10 @@ const KeyShop = () => {
             const isBest = pkg.amount === 20;
 
             return (
-              <Card
+              <div
                 key={pkg.amount}
-                className={`overflow-hidden transition-all hover:shadow-lg flex flex-col cursor-pointer ${
-                  isBest ? "border-primary ring-2 ring-primary/20" : "border-border"
+                className={`panel-bump overflow-hidden flex flex-col cursor-pointer border-2 ${
+                  isBest ? "border-primary/60" : "border-transparent"
                 }`}
                 onClick={() => handlePurchase(pkg.amount)}
               >
@@ -174,7 +174,7 @@ const KeyShop = () => {
                     {formatPrice(price, symbol)}
                   </p>
                 </CardContent>
-              </Card>
+              </div>
             );
           })}
         </div>

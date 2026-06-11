@@ -40,7 +40,7 @@ export default function CheckoutReturn() {
       <Header />
       <main className="max-w-lg mx-auto px-4 py-16 text-center">
         {sessionId ? (
-          <div className="space-y-6">
+          <div className="panel-bump-static p-8 space-y-6">
             <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto">
               <Check className="w-8 h-8 text-primary" />
             </div>

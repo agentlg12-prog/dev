@@ -99,6 +99,7 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 
 ## 9. Fix cosmetici (BUG-8) ✅ FATTO (2026-06-05)
 
+- [ ] **Variante bump per card tinte** — le card con sfondo tinto (balance e banner premium in `KeyShop.tsx`, card premium-attivo in `Premium.tsx`, box consenso in `Checkout.tsx`) sono rimaste `ui-card`/`Card`: il `background: hsl(var(--card))` di `.panel-bump*` sovrascriverebbe la tinta (CSS custom non-layered vince sulle utility Tailwind). Se si vuole il bump anche lì, serve una variante senza background (es. `.panel-bump-tinted`) o spostare la tinta su un layer interno. Nota: mai impilare `panel-bump` con `ui-card`/`<Card>` shadcn (il box-shadow di `.ui-card`, definito dopo in `index.css`, vince a riposo).
 - [x] ✅ `geocode-search` — User-Agent aggiornato a `RE-KEY/1.0 (+https://rekey.city)`.
 - [x] ✅ `useItemClaim.ts` — gestione `premium_daily_limit_reached` unificata (il branch era oscurato dal match esatto → la rejection server/race veniva ingoiata in silenzio; ora toast+refresh per entrambi i percorsi).
 - [x] ✅ Chiamate dirette a Nominatim dal browser (erano **5**, non 1) tutte instradate via `geocode-search` (aggiunta modalità **reverse** lato server). Nessun `nominatim.openstreetmap.org` rimasto in `src/`.

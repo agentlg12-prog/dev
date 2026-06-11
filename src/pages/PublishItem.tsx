@@ -459,7 +459,7 @@ const PublishItem = () => {
 
         {/* Publisher reward milestone */}
         {!editId && (
-          <div className="ui-card rounded-xl border border-primary/20 px-4 py-3 flex items-center gap-3 mb-5">
+          <div className="panel-bump-static px-4 py-3 flex items-center gap-3 mb-5">
             <div className="relative w-9 h-9 rounded-full flex items-center justify-center shrink-0">
               <span aria-hidden className="absolute inset-0 rounded-full bg-primary/60 animate-key-radar" />
               <span
@@ -498,7 +498,7 @@ const PublishItem = () => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="ui-card rounded-2xl border border-border p-5 sm:p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="panel-bump-static p-5 sm:p-6 space-y-5">
           {/* Photo */}
           <div>
             <Label className="mb-2 block">{t("publish.photo")}</Label>

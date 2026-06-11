@@ -102,7 +102,7 @@ export default function Premium() {
             returnUrl={`${window.location.origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}`}
           />
         ) : (
-          <div className="ui-card rounded-2xl border border-border overflow-hidden">
+          <div className="panel-bump-static overflow-hidden">
             {/* Gradient header — gold/token accent */}
             <div className="relative bg-gradient-to-br from-primary/15 to-accent/40 px-6 pt-6 pb-5 text-center border-b border-border">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 mb-3 rounded-full bg-primary text-primary-foreground text-[11px] font-bold uppercase tracking-wide shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">

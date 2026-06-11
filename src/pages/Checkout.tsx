@@ -56,7 +56,7 @@ export default function Checkout() {
           </h1>
 
           {/* Pre-contractual info */}
-          <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+          <div className="panel-bump-static p-5 space-y-4">
             <h2 className="font-semibold text-foreground text-sm">{t("checkout.consent_summary")}</h2>
             <div className="space-y-2 text-sm text-muted-foreground">
               <div className="flex justify-between">
@@ -77,7 +77,7 @@ export default function Checkout() {
           </div>
 
           {/* Key nature & conditions */}
-          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+          <div className="panel-bump-static p-5 space-y-3">
             <h2 className="font-semibold text-foreground text-sm">{t("checkout.consent_key_info_title")}</h2>
             <ul className="space-y-2 text-sm text-muted-foreground list-disc list-inside">
               <li>{t("checkout.consent_key_info_1")}</li>
@@ -87,7 +87,7 @@ export default function Checkout() {
           </div>
 
           {/* Professional identity */}
-          <div className="rounded-xl border border-border bg-card p-5 space-y-2">
+          <div className="panel-bump-static p-5 space-y-2">
             <h2 className="font-semibold text-foreground text-sm">{t("checkout.consent_seller_title")}</h2>
             <p className="text-sm text-muted-foreground">{t("checkout.consent_seller_info")}</p>
           </div>

@@ -108,6 +108,7 @@ const Login = () => {
           {sentEmail ? t("login.check_email_title") : subtitle}
         </p>
 
+        <div className="panel-bump-static p-5 sm:p-6">
         {sentEmail ? (
           <div className="flex flex-col gap-4 text-left">
             <div className="rounded-lg border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
@@ -184,7 +185,7 @@ const Login = () => {
                 <span className="w-full border-t border-border" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-2 text-muted-foreground">{t("login.or")}</span>
+                <span className="bg-card px-2 text-muted-foreground">{t("login.or")}</span>
               </div>
             </div>
 
@@ -215,6 +216,7 @@ const Login = () => {
             </div>
           </>
         )}
+        </div>
       </div>
     </div>
   );
