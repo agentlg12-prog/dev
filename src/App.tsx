@@ -32,6 +32,7 @@ const AdminAppeals = lazy(() => import("./pages/AdminAppeals.tsx"));
 const AdminLayout = lazy(() => import("./pages/admin/AdminLayout.tsx"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard.tsx"));
 const AdminModeration = lazy(() => import("./pages/admin/AdminModeration.tsx"));
+const AdminReports = lazy(() => import("./pages/admin/AdminReports.tsx"));
 const AdminUsers = lazy(() => import("./pages/admin/AdminUsers.tsx"));
 const Privacy = lazy(() => import("./pages/Privacy.tsx"));
 const Terms = lazy(() => import("./pages/Terms.tsx"));
@@ -84,6 +85,7 @@ const App = () => (
               <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />
                 <Route path="moderation" element={<AdminModeration />} />
+                <Route path="reports" element={<AdminReports />} />
                 <Route path="appeals" element={<AdminAppeals />} />
                 <Route path="users" element={<AdminUsers />} />
               </Route>

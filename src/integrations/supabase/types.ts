@@ -562,6 +562,51 @@ export type Database = {
         }
         Relationships: []
       }
+      content_reports: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          item_id: string | null
+          reason_category: string
+          reporter_id: string
+          reviewed_at: string | null
+          reviewer_id: string | null
+          reviewer_note: string | null
+          status: string
+          target_id: string
+          target_type: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          item_id?: string | null
+          reason_category: string
+          reporter_id: string
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          reviewer_note?: string | null
+          status?: string
+          target_id: string
+          target_type: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          item_id?: string | null
+          reason_category?: string
+          reporter_id?: string
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          reviewer_note?: string | null
+          status?: string
+          target_id?: string
+          target_type?: string
+        }
+        Relationships: []
+      }
       monthly_winners: {
         Row: {
           created_at: string
@@ -932,6 +977,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      action_content_report: {
+        Args: { p_action: string; p_note?: string; p_report_id: string }
+        Returns: undefined
+      }
       add_user_tokens: {
         Args: { p_amount: number; p_user_id: string }
         Returns: undefined

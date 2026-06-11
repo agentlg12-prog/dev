@@ -14,6 +14,8 @@ export interface Notification {
     | "public_question"
     | "private_message"
     | "keys_purchased"
+    | "moderation_action"
+    | "admin_report"
     | (string & {});
   content: string;
   link: string | null;

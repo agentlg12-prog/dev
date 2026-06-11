@@ -35,6 +35,7 @@ import keyIcon from "@/assets/logo.svg";
 import { useState, useRef, useEffect } from "react";
 import type { Item } from "@/hooks/useItems";
 import RevealPickupAddressDialog from "@/components/RevealPickupAddressDialog";
+import ReportDialog from "@/components/ReportDialog";
 
 const PICKUP_ADDRESS_MSG_PREFIX = "[system:pickup_address] ";
 
@@ -471,6 +472,11 @@ const ItemDetail = () => {
             {item.description && (
               <p className="hidden sm:block text-foreground/80 mt-3">{item.description}</p>
             )}
+            {user && !isOwner && (
+              <div className="mt-3">
+                <ReportDialog targetType="item" targetId={item.id} itemId={item.id} />
+              </div>
+            )}
           </div>
           {isOwner ? (
             <div className="flex flex-col items-center gap-0.5 shrink-0 pt-1">
@@ -765,7 +771,12 @@ const ItemDetail = () => {
                   <div key={q.id} className="space-y-2">
                     <div className="bg-secondary rounded-lg px-3 py-2">
                       <p className="text-sm text-foreground">{q.content}</p>
-                      <p className="text-xs text-muted-foreground mt-1">{t("item.anonymous")} · {formatMsgTime(q.created_at)}</p>
+                      <div className="flex items-center justify-between mt-1">
+                        <p className="text-xs text-muted-foreground">{t("item.anonymous")} · {formatMsgTime(q.created_at)}</p>
+                        {user && !isOwner && (
+                          <ReportDialog targetType="question" targetId={q.id} itemId={item.id} variant="icon" />
+                        )}
+                      </div>
                     </div>
                     {q.answer && (
                       <div className="bg-accent rounded-lg px-3 py-2 ml-4">

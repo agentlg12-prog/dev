@@ -3,11 +3,12 @@ import { useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import Header from "@/components/Header";
-import { LayoutDashboard, ShieldAlert, ShieldCheck, Users } from "lucide-react";
+import { LayoutDashboard, ShieldAlert, ShieldCheck, Users, Flag } from "lucide-react";
 
 const links = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/admin/moderation", label: "Moderazione", icon: ShieldAlert, end: false },
+  { to: "/admin/reports", label: "Segnalazioni", icon: Flag, end: false },
   { to: "/admin/appeals", label: "Appelli", icon: ShieldCheck, end: false },
   { to: "/admin/users", label: "Utenti", icon: Users, end: false },
 ];

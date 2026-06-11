@@ -17,6 +17,7 @@ const SUBJECTS: Record<string, string> = {
   pickup_reminder_day1: "Promemoria: rispondi alla richiesta di ritiro",
   pickup_reminder_day2: "Ultimo giorno per rispondere alla richiesta di ritiro",
   keys_purchased: "Acquisto completato",
+  moderation_action: "Aggiornamento sulla moderazione di un tuo contenuto",
 };
 
 const escapeHtml = (s: string) =>

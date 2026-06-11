@@ -8,7 +8,7 @@ import { useMyClaims } from "@/hooks/useMyClaims";
 import { useMyWithdrawnItems } from "@/hooks/useMyWithdrawnItems";
 import Header from "@/components/Header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2, Pencil, RotateCcw, AlertTriangle, LogOut, Trophy, MapPin, Upload, Sparkles, Moon, Sun, Download, Loader2 } from "lucide-react";
+import { User, Package, Heart, ArrowRight, Coins, Clock, CheckCircle, XCircle, Trash2, Pencil, RotateCcw, AlertTriangle, LogOut, Trophy, MapPin, Upload, Sparkles, Moon, Sun, Download, Loader2, Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -55,6 +55,7 @@ const Profile = () => {
   const [itemToDelete, setItemToDelete] = useState<{ id: string; title: string } | null>(null);
   const [deletingItem, setDeletingItem] = useState(false);
   const [republishConfirm, setRepublishConfirm] = useState<{ id: string; title: string } | null>(null);
+  const [myReports, setMyReports] = useState<Array<{ id: string; reason_category: string; status: string; created_at: string }>>([]);
 
   const { data: myProfile, refetch: refetchProfile } = useMyProfile() as { data: any; refetch: () => void };
   const { data: urbanAreas = [] } = useUrbanAreas();
@@ -74,6 +75,19 @@ const Profile = () => {
   useEffect(() => {
     if (!loading && !user) navigate("/login", { state: { from: location.pathname + location.search, reason: "profile" } });
   }, [loading, user, navigate, location]);
+
+  // Le mie segnalazioni (DSA Notice & Action) — RLS limita alle proprie.
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const { data } = await supabase
+        .from("content_reports")
+        .select("id, reason_category, status, created_at")
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (data) setMyReports(data);
+    })();
+  }, [user]);
 
   // Scroll to a section if requested via navigation state
   useEffect(() => {
@@ -603,6 +617,36 @@ const Profile = () => {
                 {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
                 {exporting ? t("profile.exporting") : t("profile.export_button")}
               </Button>
+            </div>
+
+            {/* My reports (DSA Notice & Action) */}
+            <div className="rounded-xl border border-border p-4">
+              <h2 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                <Flag className="w-4 h-4" />
+                {t("profile.my_reports_title")}
+              </h2>
+              <p className="text-sm text-muted-foreground mb-3">{t("profile.my_reports_desc")}</p>
+              {myReports.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t("profile.my_reports_empty")}</p>
+              ) : (
+                <ul className="space-y-2">
+                  {myReports.map((r) => (
+                    <li key={r.id} className="flex items-center justify-between gap-2 text-sm rounded-lg bg-muted/50 px-3 py-2">
+                      <span className="truncate">{t(`report.cat_${r.reason_category}`)}</span>
+                      <span className="flex items-center gap-2 shrink-0">
+                        <span className={`text-xs px-2 py-0.5 rounded-full ${
+                          r.status === "actioned" ? "bg-primary/10 text-primary"
+                          : r.status === "dismissed" ? "bg-muted text-muted-foreground"
+                          : "bg-amber-500/10 text-amber-600"
+                        }`}>
+                          {t(`report.status_${r.status}`)}
+                        </span>
+                        <span className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString(locale)}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             {/* Delete account */}

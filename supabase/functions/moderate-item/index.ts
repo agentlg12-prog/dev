@@ -323,6 +323,40 @@ Inspect the ${images.length} attached image(s) and the text. Decide allow/reject
 
     const latencyMs = Date.now() - startedAt;
     const decisionId = userId ? await logDecision(parsed, latencyMs, MODEL) : null;
+
+    // Statement of reasons (DSA art. 17) per le decisioni AUTOMATIZZATE: quando
+    // il contenuto è bloccato, recapita all'autore una notifica (→ email) con
+    // regola violata, indicazione che la decisione è automatica e mezzi di
+    // ricorso. Guard anti-spam: salta se una notifica analoga è già stata creata
+    // negli ultimi 10 minuti (evita un'email per ogni retry di pubblicazione).
+    if (userId && parsed.allowed === false) {
+      try {
+        const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+        const { data: recent } = await adminClient
+          .from("notifications")
+          .select("id")
+          .eq("user_id", userId)
+          .eq("type", "moderation_action")
+          .gte("created_at", since)
+          .limit(1)
+          .maybeSingle();
+        if (!recent) {
+          await adminClient.from("notifications").insert({
+            user_id: userId,
+            type: "moderation_action",
+            content:
+              "Il tuo annuncio non è stato pubblicato perché viola le nostre regole sui contenuti" +
+              (parsed.category && parsed.category !== "ok" ? ` (categoria: ${parsed.category})` : "") +
+              ". Questa è una decisione automatica del sistema di moderazione. " +
+              "Puoi presentare ricorso dalla pagina Ricorsi del tuo profilo.",
+            link: "/appeals",
+          });
+        }
+      } catch (e) {
+        console.warn("[moderate-item] statement-of-reasons notify failed", e);
+      }
+    }
+
     console.log("[moderate-item] decision", {
       userId,
       decisionId,
