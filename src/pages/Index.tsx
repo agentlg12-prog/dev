@@ -307,6 +307,12 @@ const Index = () => {
           <Link to="/dpia" className="hover:text-foreground transition-colors">
             DPIA
           </Link>
+          <Link to="/moderazione-info" className="hover:text-foreground transition-colors">
+            {t("footer.moderation")}
+          </Link>
+          <Link to="/impressum" className="hover:text-foreground transition-colors">
+            Impressum
+          </Link>
           <button
             type="button"
             onClick={() => openPreferences()}
