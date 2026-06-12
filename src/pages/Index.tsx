@@ -7,7 +7,7 @@ import CategoryFilter from "@/components/CategoryFilter";
 import LocationFilter from "@/components/LocationFilter";
 import { useItems } from "@/hooks/useItems";
 import { useI18n } from "@/i18n/I18nContext";
-import { useState, useCallback, useMemo, useEffect, lazy, Suspense } from "react";
+import { useState, useCallback, useMemo, useEffect, lazy, Suspense, useRef } from "react";
 
 // Leaflet (+ react-leaflet) is heavy and only needed in map view, which is not
 // the default. Lazy-load it so list-view visitors never download the map bundle.
@@ -31,20 +31,7 @@ const FALLBACK_ITEMS = [
   { id: "00000000-0000-0000-0000-000000000006", title: "Bicicletta da città", address: "5,1 km", image_url: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=600&h=450&fit=crop", category: "sport", latitude: 41.9150, longitude: 12.5000 },
 ];
 
-// Haversine distance in km
-const distanceKm = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
-  const R = 6371;
-  const toRad = (d: number) => (d * Math.PI) / 180;
-  const dLat = toRad(b.lat - a.lat);
-  const dLng = toRad(b.lng - a.lng);
-  const lat1 = toRad(a.lat);
-  const lat2 = toRad(b.lat);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
-};
-
 const Index = () => {
-  const { data: items, isLoading } = useItems();
   const { t } = useI18n();
   const { openPreferences } = useConsent();
   const location = useLocation();
@@ -56,25 +43,53 @@ const Index = () => {
   const [manualOpen, setManualOpen] = useState(false);
   const [manualSelected, setManualSelected] = useState<AddressSuggestion | null>(null);
   const [geoDenied, setGeoDenied] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
-  const displayItems = items && items.length > 0 ? items : FALLBACK_ITEMS;
+  // Paginated query — server-side filtering by category + distance
+  const {
+    data,
+    isLoading,
+    isFetchingNextPage,
+    fetchNextPage,
+    hasNextPage,
+  } = useItems({
+    category,
+    userLat: userPos?.lat ?? null,
+    userLng: userPos?.lng ?? null,
+    radiusKm: userPos ? radius : null,
+  });
 
-  const filteredItems = useMemo(() => {
-    let list: any[] = displayItems;
-    if (category !== "all") list = list.filter((item) => item.category === category);
-    if (userPos) {
-      list = list.filter((item) => {
-        if (item.latitude == null || item.longitude == null) return false;
-        return distanceKm(userPos, { lat: item.latitude, lng: item.longitude }) <= radius;
-      });
-    }
-    return list;
-  }, [displayItems, category, userPos, radius]);
+  // Flatten all pages into a single list
+  const allItems = useMemo(() => {
+    if (!data) return [];
+    return data.pages.flatMap((page) => page.items);
+  }, [data]);
+
+  const totalCount = data?.pages?.[0]?.total_count ?? 0;
+
+  // Use fallback items when no real data is available
+  const displayItems = allItems.length > 0 ? allItems : FALLBACK_ITEMS;
+
+  // Infinite scroll: observe sentinel element
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      { rootMargin: "200px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const reverseGeocode = useCallback(async (lat: number, lng: number) => {
     try {
-      // Route reverse geocoding through our edge function (server-side Nominatim
-      // with a proper User-Agent) instead of hitting Nominatim from the browser.
       const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
       const res = await fetch(
         `${supabaseUrl}/functions/v1/geocode-search?lat=${lat}&lon=${lng}&lang=it`
@@ -92,9 +107,6 @@ const Index = () => {
   }, []);
 
   const handleLocateMe = useCallback(() => {
-    // ePrivacy: don't touch the device location without prior consent. If the
-    // user hasn't granted geolocation, open the consent dialog instead of
-    // triggering the browser's native permission prompt.
     if (!geolocationAllowed()) {
       openPreferences("geolocation");
       return;
@@ -128,8 +140,7 @@ const Index = () => {
     setGeoDenied(false);
   };
 
-  // Prefetch geolocation silently on mount so the map view opens instantly.
-  // Only if the user has consented to geolocation (ePrivacy art. 5(3)).
+  // Prefetch geolocation silently on mount
   useEffect(() => {
     if (userPos) return;
     if (!geolocationAllowed()) return;
@@ -233,7 +244,7 @@ const Index = () => {
               }
             >
               <ItemsMap
-                items={filteredItems.map((i: any) => ({
+                items={displayItems.map((i: any) => ({
                   id: i.id,
                   title: i.title,
                   latitude: i.latitude ?? null,
@@ -250,20 +261,34 @@ const Index = () => {
               />
             </Suspense>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {filteredItems.map((item, idx) => (
-                <ItemCard
-                  key={item.id}
-                  id={item.id}
-                  title={item.title}
-                  distance={item.address || t("items.near_you")}
-                  imageUrl={item.image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop"}
-                  userId={(item as any).user_id}
-                  createdAt={(item as any).created_at}
-                  index={idx}
-                />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                {displayItems.map((item: any, idx: number) => (
+                  <ItemCard
+                    key={item.id}
+                    id={item.id}
+                    title={item.title}
+                    distance={item.address || item.distance_km != null ? `${item.distance_km} km` : t("items.near_you")}
+                    imageUrl={item.image_url || "https://images.unsplash.com/photo-1503602642458-232111445657?w=600&h=450&fit=crop"}
+                    userId={item.user_id}
+                    createdAt={item.created_at}
+                    index={idx}
+                  />
+                ))}
+              </div>
+
+              {/* Infinite scroll sentinel */}
+              {allItems.length > 0 && (
+                <div ref={sentinelRef} className="py-8 flex justify-center">
+                  {isFetchingNextPage && (
+                    <div className="text-muted-foreground text-sm">{t("items.loading")}</div>
+                  )}
+                  {!hasNextPage && allItems.length > 0 && (
+                    <div className="text-muted-foreground text-sm">{t("items.no_more")}</div>
+                  )}
+                </div>
+              )}
+            </>
           )}
         </section>
       </main>
