@@ -46,6 +46,23 @@ export const useNotifications = () => {
     enabled: !!user,
   });
 
+  // Unread badge counts ALL unread rows server-side, not just the latest 50
+  // loaded above (otherwise older unread notifications were never counted).
+  const { data: unreadCount = 0 } = useQuery({
+    queryKey: ["notifications-unread", user?.id],
+    queryFn: async () => {
+      if (!user) return 0;
+      const { count, error } = await supabase
+        .from("notifications")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("read", false);
+      if (error) throw error;
+      return count ?? 0;
+    },
+    enabled: !!user,
+  });
+
   useEffect(() => {
     if (!user) return;
     const channel = supabase.channel(`notif-${user.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
@@ -53,18 +70,26 @@ export const useNotifications = () => {
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` },
-        () => qc.invalidateQueries({ queryKey: ["notifications", user.id] })
+        () => {
+          qc.invalidateQueries({ queryKey: ["notifications", user.id] });
+          qc.invalidateQueries({ queryKey: ["notifications-unread", user.id] });
+        }
       )
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [user?.id, qc]);
+
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["notifications", user?.id] });
+    qc.invalidateQueries({ queryKey: ["notifications-unread", user?.id] });
+  };
 
   const markAsRead = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("notifications").update({ read: true }).eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications", user?.id] }),
+    onSuccess: invalidate,
   });
 
   const markAllAsRead = useMutation({
@@ -77,10 +102,8 @@ export const useNotifications = () => {
         .eq("read", false);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications", user?.id] }),
+    onSuccess: invalidate,
   });
-
-  const unreadCount = notifications.filter((n) => !n.read).length;
 
   return { notifications, unreadCount, isLoading, markAsRead: markAsRead.mutate, markAllAsRead: markAllAsRead.mutate };
 };

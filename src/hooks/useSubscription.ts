@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { getStripeEnvironment } from "@/lib/stripe";
 
 export interface Subscription {
   id: string;
@@ -14,15 +15,17 @@ export interface Subscription {
 
 export function useSubscription() {
   const { user } = useAuth();
+  const environment = getStripeEnvironment();
 
   const { data: subscription, isLoading } = useQuery({
-    queryKey: ["subscription", user?.id],
+    queryKey: ["subscription", user?.id, environment],
     queryFn: async () => {
       if (!user) return null;
       const { data, error } = await supabase
         .from("subscriptions")
         .select("*")
         .eq("user_id", user.id)
+        .eq("environment", environment)
         .order("updated_at", { ascending: false })
         .limit(1)
         .maybeSingle();
