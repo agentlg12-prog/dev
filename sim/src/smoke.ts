@@ -86,8 +86,10 @@ console.log("republish OK");
 
 // chargeback probe on bruno's purchase (BUG-33 fixed: revocation must now fire
 // via the webhook glue — payment_intent match — and clamp the balance to 0).
+await actAsService(db); // read truth unfiltered by RLS (prev step impersonated alice)
 const balBefore = await db.query<{ b: number }>("SELECT balance AS b FROM user_tokens WHERE user_id = $1", [bruno.userId]);
 const cbRes = (await A.chargeback(db, bruno.userId, p, pricing, "token_5", "dispute")) as { revoked: number };
+await actAsService(db);
 const balAfter = await db.query<{ b: number }>("SELECT balance AS b FROM user_tokens WHERE user_id = $1", [bruno.userId]);
 console.log("chargeback result:", JSON.stringify(cbRes), "| balance", balBefore.rows[0].b, "→", balAfter.rows[0].b);
 console.log("  revoked > 0:", cbRes.revoked > 0, "(BUG-33: must be true) | balance clamped to 0:", balAfter.rows[0].b === 0);
