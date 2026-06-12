@@ -77,11 +77,11 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 
 ## 6. Performance & build (raccomandazioni)
 
-- [ ] 🟡 **Hero image in WebP/AVIF** — `src/assets/hero-pixel-city.png` è 487 KB (l'asset più pesante spedito dopo il JS). Convertire in WebP/AVIF lossless (preserva il pixel-art) → ~250 KB risparmiati.
-- [ ] 🟡 **Paginazione del feed** — `useItems`/`useLeaderboard` caricano tutto senza limite (ok ora, cresce linearmente). Aggiungere `.range()`/infinite query prima della scala.
-- [ ] 🟡 **Ridurre il chunk principale** (585 KB) — Header/HeroSection/i18n/supabase sono eager; valutare ulteriore splitting.
+- [x] ✅ 🟡 **Hero image in WebP** (2026-06-12) — `hero-pixel-city.png` (1529 KB, era stimato 487 KB) convertito in WebP q90 (`src/assets/hero-pixel-city.webp`, 248 KB); il `vite-plugin-image-optimizer` lo ricomprime a build (q65) → **asset spedito 113 KB** (−93%). PNG rimosso, import aggiornati in `HeroSection.tsx` + `NotFound.tsx`. Scelto WebP (non AVIF) per supporto universale anche nella WebView Capacitor. Visivamente identico (sfondo decorativo dietro overlay 50%).
+- [ ] 🟡 **Paginazione del feed** — `useItems` carica tutti gli item `available` senza limite (`useLeaderboard` ha già `p_limit: 50`). ⚠️ **Catch architetturale:** `Index.tsx` filtra per categoria **e distanza** lato client su tutto il set (`filteredItems`); con paginazione a pagine di N un filtro distanza ("vicino a te") mostrerebbe una lista sparsa mentre item vicini restano in pagine non ancora caricate. Per farlo bene serve spostare i filtri (categoria + geo) server-side → decisione di prodotto, non un semplice cleanup perf.
+- [x] ✅ 🟡 **Ridurre il chunk principale** (2026-06-12) — il chunk `index` è passato da **648 KB → 300 KB** (gzip 187→87 KB): in `vite.config.ts` aggiunti `manualChunks` per i vendor pesanti ma eager (`@supabase`→`supabase-vendor` 197 KB, `@radix-ui`→`radix-vendor` 142 KB, `@tanstack`→`query-vendor` 39 KB). Ora scaricano in parallelo e restano cache-stabili tra deploy (un edit a `translations.ts` non invalida più il chunk supabase). Warning >500 KB sul main chunk sparito.
 - [x] ✅ 🟡 **Rimuovere `lovable-tagger`** (2026-06-12) — rimosso da `vite.config.ts`.
-- [ ] 🟡 **`npm audit fix`** (senza `--force`) — pulisce le vuln **solo dev/build** (vitest, postcss, minimatch, ws, yaml); nessuna arriva in produzione → rischio reale basso.
+- [x] ✅ 🟡 **`npm audit fix`** (2026-06-12) — eseguito senza `--force`: 15 vuln → **0** (incl. la critica vitest <3.2.6). Solo `package-lock.json` toccato (nessun bump di dipendenze dichiarate in `package.json`); build + test + `npm test` (vitest 3.2.6) verdi.
 
 ---
 

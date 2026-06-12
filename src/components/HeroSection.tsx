@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Trophy } from "lucide-react";
 import keyIcon from "@/assets/logo.svg";
-import heroBg from "@/assets/hero-pixel-city.png";
+import heroBg from "@/assets/hero-pixel-city.webp";
 import { useI18n } from "@/i18n/I18nContext";
 import { useNavigate } from "react-router-dom";
 import { scrollToSection } from "@/lib/scrollToSection";

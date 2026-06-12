@@ -77,11 +77,18 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (!id.includes("node_modules")) return;
           if (
             /[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)
           ) {
             return "react-vendor";
           }
+          // Heavy libraries that are eager (needed by the landing page / app shell):
+          // split into their own chunks so they download in parallel and stay
+          // cached across deploys instead of bloating the monolithic index chunk.
+          if (id.includes("@supabase")) return "supabase-vendor";
+          if (id.includes("@tanstack")) return "query-vendor";
+          if (id.includes("@radix-ui")) return "radix-vendor";
         },
       },
     },

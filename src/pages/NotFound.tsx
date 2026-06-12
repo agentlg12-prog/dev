@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import Header from "@/components/Header";
 import { useI18n } from "@/i18n/I18nContext";
 import logoImg from "@/assets/logo.svg";
-import heroBg from "@/assets/hero-pixel-city.png";
+import heroBg from "@/assets/hero-pixel-city.webp";
 
 const NotFound = () => {
   const location = useLocation();
