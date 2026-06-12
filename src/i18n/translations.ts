@@ -457,6 +457,9 @@ export const translations: Record<Locale, Record<string, string>> = {
     "premium.benefit_unlock": "1 sblocco gratis al giorno: nessun Token da spendere",
     "premium.benefit_badge": "Badge Premium sul profilo",
     "premium.become": "Diventa Premium",
+    "premium.renewal_reminder_title": "Il tuo abbonamento Premium si rinnova a breve",
+    "premium.renewal_reminder_body": "Il tuo abbonamento Premium si rinnova il {date}. Puoi gestire o disdire dal tuo profilo.",
+    "premium.renewal_reminder_cta": "Gestisci abbonamento",
     // Appeal
     "appeal.login_required": "Devi essere connesso per richiedere un riesame.",
     "appeal.min_chars": "Spiega in almeno 10 caratteri perché ritieni la decisione errata.",
@@ -968,6 +971,9 @@ export const translations: Record<Locale, Record<string, string>> = {
     "premium.benefit_unlock": "1 free unlock per day: no Tokens to spend",
     "premium.benefit_badge": "Premium badge on profile",
     "premium.become": "Go Premium",
+    "premium.renewal_reminder_title": "Your Premium subscription renews soon",
+    "premium.renewal_reminder_body": "Your Premium subscription renews on {date}. You can manage or cancel from your profile.",
+    "premium.renewal_reminder_cta": "Manage subscription",
     // Appeal
     "appeal.login_required": "You must be logged in to request a review.",
     "appeal.min_chars": "Explain in at least 10 characters why you believe the decision is wrong.",
@@ -1479,6 +1485,9 @@ export const translations: Record<Locale, Record<string, string>> = {
     "premium.benefit_unlock": "1 Freischaltung pro Tag: keine Token nötig",
     "premium.benefit_badge": "Premium-Abzeichen im Profil",
     "premium.become": "Premium werden",
+    "premium.renewal_reminder_title": "Dein Premium-Abonnement verlängert sich bald",
+    "premium.renewal_reminder_body": "Dein Premium-Abonnement verlängert sich am {date}. Du kannst es in deinem Profil verwalten oder kündigen.",
+    "premium.renewal_reminder_cta": "Abonnement verwalten",
     // Appeal
     "appeal.login_required": "Du musst angemeldet sein, um eine Überprüfung zu beantragen.",
     "appeal.min_chars": "Erkläre in mindestens 10 Zeichen, warum die Entscheidung falsch ist.",
@@ -1970,6 +1979,9 @@ export const translations: Record<Locale, Record<string, string>> = {
     "premium.benefit_unlock": "1 desbloqueo gratis al día: sin gastar Tokens",
     "premium.benefit_badge": "Insignia Premium en el perfil",
     "premium.become": "Hazte Premium",
+    "premium.renewal_reminder_title": "Tu suscripción Premium se renueva pronto",
+    "premium.renewal_reminder_body": "Tu suscripción Premium se renueva el {date}. Puedes gestionarla o cancelarla desde tu perfil.",
+    "premium.renewal_reminder_cta": "Gestionar suscripción",
     // Appeal
     "appeal.login_required": "Debes iniciar sesión para solicitar una revisión.",
     "appeal.min_chars": "Explica en al menos 10 caracteres por qué crees que la decisión es incorrecta.",
@@ -2461,6 +2473,9 @@ export const translations: Record<Locale, Record<string, string>> = {
     "premium.benefit_unlock": "1 déverrouillage gratuit par jour : aucun Token à dépenser",
     "premium.benefit_badge": "Badge Premium sur le profil",
     "premium.become": "Devenir Premium",
+    "premium.renewal_reminder_title": "Ton abonnement Premium se renouvelle bientôt",
+    "premium.renewal_reminder_body": "Ton abonnement Premium se renouvelle le {date}. Tu peux le gérer ou l'annuler depuis ton profil.",
+    "premium.renewal_reminder_cta": "Gérer l'abonnement",
     // Appeal
     "appeal.login_required": "Tu dois être connecté pour demander une révision.",
     "appeal.min_chars": "Explique en au moins 10 caractères pourquoi tu penses que la décision est erronée.",

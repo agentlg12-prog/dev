@@ -18,6 +18,7 @@ const SUBJECTS: Record<string, string> = {
   pickup_reminder_day2: "Ultimo giorno per rispondere alla richiesta di ritiro",
   keys_purchased: "Acquisto completato",
   moderation_action: "Aggiornamento sulla moderazione di un tuo contenuto",
+  premium_renewal_reminder: "Il tuo abbonamento Premium si rinnova a breve",
 };
 
 const escapeHtml = (s: string) =>

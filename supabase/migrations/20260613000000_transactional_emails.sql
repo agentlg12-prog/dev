@@ -29,7 +29,8 @@ BEGIN
     'claim_request',
     'pickup_reminder_day1',
     'pickup_reminder_day2',
-    'keys_purchased'
+    'keys_purchased',
+    'premium_renewal_reminder'
   ) THEN
     RETURN NEW;
   END IF;
