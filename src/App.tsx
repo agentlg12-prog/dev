@@ -38,6 +38,7 @@ const Privacy = lazy(() => import("./pages/Privacy.tsx"));
 const Terms = lazy(() => import("./pages/Terms.tsx"));
 const DPIA = lazy(() => import("./pages/DPIA.tsx"));
 const ModerationDSA = lazy(() => import("./pages/ModerationDSA.tsx"));
+const Impressum = lazy(() => import("./pages/Impressum.tsx"));
 
 const queryClient = new QueryClient();
 
@@ -81,7 +82,8 @@ const App = () => (
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/dpia" element={<DPIA />} />
-              <Route path="/moderation-info" element={<ModerationDSA />} />
+              <Route path="/moderazione-info" element={<ModerationDSA />} />
+              <Route path="/impressum" element={<Impressum />} />
               <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />
                 <Route path="moderation" element={<AdminModeration />} />
