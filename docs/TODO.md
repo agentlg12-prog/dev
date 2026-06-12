@@ -220,7 +220,7 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 - [x] 🟠 📄 **P1-15 — Registro dei trattamenti** (art. 30, rif. §12) — **FATTO** (2026-06-14): documento completo in `docs/legal/REGISTRO_TRATTAMENTI.md`. Copre 10 attività di trattamento: account, oggetti, pagamenti, moderazione AI, geolocalizzazione, push, leaderboard, email, frodi, conformità fiscale. **Residuo:** compilare placeholder `[DA COMPLETARE]` (titolare, DPO) dopo costituzione società.
 - [x] 🟠 📄 **P1-17 — Regolamento leaderboard** (rif. §12) — **FATTO** (2026-06-14): documento completo in `docs/legal/REGOLO_LEADERBOARD.md`. Copre: partecipazione automatica, calcolo punti, premi (1°/2°/3° posto + premi speciali), anti-abuso, trasparenza, protezione dati, legge italiana + DPR 430/2001. **Residuo:** compilare placeholder premi e contatti; parere legale raccomandato.
 - [ ] 🟡 ❌ **P2-19 — Localizzare i testi legali per paese** (incl. Impressum DE, rif. §12) — dipende da P0-1/P0-2 (già fatti in IT/EN nel codice). Traduzione/adattamento per le 5 lingue.
-- [ ] 🟡 **Paginazione del feed** (rif. §6) — decisione di prodotto (filtri categoria+geo server-side) che conviene chiudere prima di scalare il traffico reale.
+- [x] 🟡 **Paginazione del feed** (rif. §6) — **FATTO** (2026-06-14): RPC `get_items_paginated()` con filtri server-side (categoria + distanza Haversine), paginazione cursor-based (created_at, id), `useInfiniteQuery` in `useItems`, infinite scroll via `IntersectionObserver` in `Index.tsx`. Fallback items preservati. ⚠️ Deploy: `npx supabase db push`.
 
 ---
 
