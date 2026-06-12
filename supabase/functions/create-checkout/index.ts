@@ -98,12 +98,27 @@ serve(async (req) => {
       }
     }
 
+    // Reuse existing Stripe customer to avoid duplicates on re-subscription.
+    const { data: existingSub } = await authClient
+      .from("subscriptions")
+      .select("stripe_customer_id")
+      .eq("user_id", authUserId)
+      .eq("environment", env)
+      .not("stripe_customer_id", "is", null)
+      .order("updated_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    const existingCustomerId = existingSub?.stripe_customer_id || undefined;
+
     const session = await stripe.checkout.sessions.create({
       line_items: [{ price: stripePrice.id, quantity: 1 }],
       mode: isRecurring ? "subscription" : "payment",
       ui_mode: "embedded",
       return_url: returnUrl || `${req.headers.get("origin")}/checkout/return?session_id={CHECKOUT_SESSION_ID}`,
-      ...(authEmail && { customer_email: authEmail }),
+      ...(existingCustomerId
+        ? { customer: existingCustomerId }
+        : authEmail ? { customer_email: authEmail } : {}),
       metadata: {
         userId: authUserId,
         ...(resolvedTokenAmount && { tokenAmount: String(resolvedTokenAmount) }),
