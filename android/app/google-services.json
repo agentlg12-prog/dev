@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "523219885988",
+    "project_id": "re-key-a9b42",
+    "storage_bucket": "re-key-a9b42.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:523219885988:android:878407d1e68b9ffa85eb31",
+        "android_client_info": {
+          "package_name": "app.re_key.exchange"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBYAPAHJPSM-2pNkQmZqscp6SL4b31Lcw8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
