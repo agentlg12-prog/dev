@@ -208,3 +208,46 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 - [x] ✅ 🟡 🟡 **P2-20 — Blindare la natura closed-loop delle Key** (2026-06-12) — **FATTO**. Sezione 5 T&C aggiornata con 4 chiavi i18n closed-loop in 5 lingue: valuta interna, closed-loop, no cash refund, returned on failed pickup.
 - [ ] 🟡 ✅ **P2-21 — Sicurezza** (art. 32) — base solida (RLS, lock policy, moderazione server-side, idempotenza Stripe). Restano i rate-limit e gli irrobustimenti già elencati in TODO §7/§8.
 - [x] ✅ 🟡 ❌ **P2-22 — Dashboard KPI di conformità** (2026-06-12) — **FATTO**. RPC `get_admin_compliance_kpis` + sezione KPI in `AdminDashboard.tsx`. Migration deployata ✅.
+
+---
+
+## 14. 🚦 Requirements to go LIVE — da affrontare prima del lancio
+
+> **Cosa va qui:** lavori **non ancora fatti** che sono **fattibili adesso** (non bloccati da società/account esterni) ma che **devono essere chiusi prima di andare live**. Si possono affrontare in qualsiasi momento; sono i prerequisiti "nostri". Gli item bloccati da società/account esterni stanno invece nella §15.
+> **Regola:** quando emerge un nuovo prerequisito di lancio che dipende solo da noi → aggiungilo qui. Quando è fatto → spostalo/spuntalo nella sua sezione tematica di riferimento.
+
+- [ ] 🟠 **P1-16 — Reminder pre-rinnovo Premium** (rif. §12) — sbloccato dal 2026-06-09 (Resend attivo): implementare il reminder pre-rinnovo + recap precontrattuale con link ai T&C. Non richiede account esterni.
+- [ ] 🟠 📄 **P1-15 — Registro dei trattamenti** (art. 30, rif. §12) — da redigere (la Parte 1 della review è la base). Documento, fattibile ora.
+- [ ] 🟠 📄 **P1-17 — Regolamento leaderboard** (rif. §12) — redigere il regolamento (criteri, periodo, premi, anti-abuso, via di partecipazione senza obbligo d'acquisto). La stesura è nostra; resta poi il parere legale.
+- [ ] 🟡 ❌ **P2-19 — Localizzare i testi legali per paese** (incl. Impressum DE, rif. §12) — dipende da P0-1/P0-2 (già fatti in IT/EN nel codice). Traduzione/adattamento per le 5 lingue.
+- [ ] 🟡 **Paginazione del feed** (rif. §6) — decisione di prodotto (filtri categoria+geo server-side) che conviene chiudere prima di scalare il traffico reale.
+
+---
+
+## 15. 🔒 Bloccato fino al GO LIVE — richiede società / account esterni / decisione di lanciare
+
+> **Cosa va qui:** cose che **non posso fare finché non sono pronto e deciso ad andare live**, perché richiedono una **società costituita** (pagamenti reali, dati legali del venditore), **account esterni a pagamento** (Apple Developer, Google Play), o vanno fatte **solo a ridosso del lancio** (warm-up dominio, revoca token). Non si toccano adesso: questa sezione è un **parcheggio** da riempire man mano che salta fuori qualcosa che ricade in questa categoria.
+> **Regola:** se durante il lavoro emerge un blocco "serve la società / serve un account dev / si fa solo al go-live" → annotalo qui invece di lasciarlo sparso.
+
+### Richiede società costituita / dati legali reali
+- [ ] 🔴 💸 **Attivare Stripe in modalità LIVE** (rif. §2) — chiavi `sk_live`/`pk_live`, ricreare i price in live, webhook endpoint live + signing secret, secret live nelle env (Supabase functions + frontend). Richiede conto/identità aziendale verificata su Stripe. Il codice è già pronto end-to-end.
+- [ ] 🔴 **Compilare i placeholder `[DA COMPLETARE]` nei documenti legali** (rif. §11, P0-7) — ragione sociale, indirizzo, email privacy, identità del venditore in `Terms.tsx`, `Privacy.tsx`, `Checkout.tsx`. Richiede la società registrata.
+- [ ] 🟠 📄 **P1-14 — DPA fornitori + trasferimenti** (art. 28; capo V, rif. §12) — firmare i DPA con Supabase/Stripe/Google, verificare hosting UE + SCC/DPF. Contrattuale, in capo alla società.
+- [ ] 🟡 📄 **P2-18 — DPO/referente privacy + procedura data breach** (artt. 33-34, rif. §12) — governance, in capo alla società.
+
+### Richiede Apple Developer Program (💸 99 $/anno)
+- [ ] 🟠 🔒 💸 **Login con Apple** (rif. §1) — pulsante già pronto e nascosto in `Login.tsx`; iscrizione Apple Developer → Service ID + key → provider `apple` in Supabase → ripristino bottone. (App Store 4.8 lo obbliga se offri altri social login.)
+- [ ] 🟠 🔒 💸 **Push notifications iOS — APNs** (rif. §3) — caricare l'APNs auth key in Firebase, abilitare la Push capability + entitlement in Xcode. Nessun codice in più, solo credenziali.
+- [ ] 🟠 🔒 💸 **Firma di release iOS** (rif. §3) — certificati + provisioning per build firmate (oggi `CODE_SIGNING_ALLOWED=NO`).
+
+### Richiede Google Play / keystore di release
+- [ ] 🟠 🔒 💸 **Firma di release Android + pubblicazione** (rif. §3) — keystore Android per l'AAB firmato (oggi `assembleDebug`), account Google Play per la pubblicazione. **Sblocca anche il test push Android su device reale** (rif. §3).
+
+### Richiede app esterna (Meta)
+- [ ] 🟡 🔒 **Login con Facebook** (rif. §1) — pulsante già pronto e nascosto in `Login.tsx`; creare l'app su Meta for Developers → provider `facebook` in Supabase (App ID + secret) → ripristino bottone.
+
+### Da fare solo a ridosso / dopo il go-live
+- [ ] 🟡 **Irrigidire il DMARC** (rif. §4) — `p=none` → `quarantine` → `reject` dopo qualche settimana di reputazione del dominio in produzione.
+- [ ] 🟡 **Warm-up reputazione dominio** (rif. §4) — `rekey.city` è nuovo; la consegna con alcuni provider può richiedere giorni di warm-up una volta partito il traffico reale.
+- [ ] 🟡 **Decisione architetturale wrapper vs bundle** (rif. §3) — `server.url` (wrapper remoto) vs `webDir` (asset bundlati) per ridurre il rischio rifiuto store / abilitare offline. Da decidere prima di sottomettere agli store.
+- [ ] 🟡 **Revocare il Cloudflare API token** condiviso per il DMARC (rif. §11), se non più necessario.
