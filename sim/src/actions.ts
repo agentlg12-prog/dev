@@ -3,6 +3,7 @@
 // exactly like PostgREST would with a JWT.
 import type { Db } from "./db.ts";
 import { actAs, actAsService } from "./db.ts";
+import * as W from "./stripeWebhook.ts";
 
 // Business errors the production functions raise on purpose: these are valid
 // outcomes, not bugs. Anything else bubbling out of an action IS a finding.
@@ -207,15 +208,21 @@ export async function purchasePack(
   userId: string,
   pack: string,
   pricing: Pricing
-): Promise<{ eventId: string; chargeId: string; credited: boolean }> {
+): Promise<{ eventId: string; chargeId: string; paymentIntentId: string; credited: boolean }> {
   const eventId = nextId("evt");
   const chargeId = nextId("ch");
+  const paymentIntentId = nextId("pi");
   const def = pricing.packs[pack];
   await actAs(db, null); // service-role path: webhook, not user JWT
   try {
+    // Go through the webhook glue: build the event Stripe actually delivers and
+    // extract the payment_intent the same way the handler does (BUG-33 guard) —
+    // not by passing a known id straight to the RPC.
+    const session = W.checkoutSessionCompleted({ paymentIntentId });
+    const piForCredit = W.extractPaymentIntentFromSession(session);
     const r = await db.query<{ credited: boolean }>(
-      "SELECT public.credit_keys_for_stripe_event($1, $2, $3, $4) AS credited",
-      [eventId, userId, def.keys, chargeId]
+      "SELECT public.credit_keys_for_stripe_event($1, $2, $3, $4, $5) AS credited",
+      [eventId, userId, def.keys, null, piForCredit]
     );
     const gross = packGross(pricing, pack);
     const fee = stripeFee(pricing, gross);
@@ -224,7 +231,7 @@ export async function purchasePack(
        VALUES (sim.now(), $1, 'pack', $2, $3, $4, $5, $6, $7, $8)`,
       [userId, pack, def.keys, gross, fee, Math.round((gross - fee) * 100) / 100, eventId, chargeId]
     );
-    return { eventId, chargeId, credited: r.rows[0].credited };
+    return { eventId, chargeId, paymentIntentId, credited: r.rows[0].credited };
   } catch (e) {
     throw classify(e, "purchasePack", { userId, pack });
   }
@@ -284,23 +291,40 @@ async function recordSubPayment(db: Db, userId: string, kind: string, pricing: P
   );
 }
 
-/** Chargeback via the production revoke path. Returns the RPC result or throws. */
-export async function chargeback(db: Db, userId: string, chargeId: string, pricing: Pricing, pack: string): Promise<unknown> {
+/**
+ * Chargeback via the production revoke path. Builds the Stripe event Stripe
+ * actually delivers (a Charge for a refund, a Dispute for a chargeback — whose
+ * `.id` is dp_…, NOT a charge id) and extracts the payment_intent the same way
+ * the webhook handler does, so this exercises the glue, not just the RPC (BUG-33).
+ */
+export async function chargeback(
+  db: Db,
+  userId: string,
+  purchase: { chargeId: string; paymentIntentId: string },
+  pricing: Pricing,
+  pack: string,
+  kind: "refund" | "dispute" = "dispute"
+): Promise<unknown> {
   await actAs(db, null);
   try {
+    const event =
+      kind === "refund"
+        ? W.chargeRefunded({ chargeId: purchase.chargeId, paymentIntentId: purchase.paymentIntentId })
+        : W.chargeDispute({ disputeId: nextId("dp"), paymentIntentId: purchase.paymentIntentId });
+    const piForRevoke = W.extractPaymentIntentFromChargeEvent(event);
     const r = await db.query<{ res: unknown }>(
       "SELECT public.revoke_keys_for_charge_event($1, $2) AS res",
-      [chargeId, nextId("evt")]
+      [piForRevoke, nextId("evt")]
     );
     const gross = packGross(pricing, pack);
     await db.query(
       `INSERT INTO sim.payments (at, user_id, kind, pack, keys, gross_eur, fee_eur, net_eur, stripe_charge_id)
        VALUES (sim.now(), $1, 'refund', $2, 0, $3, 0, $4, $5)`,
-      [userId, pack, -gross, -gross, chargeId]
+      [userId, pack, -gross, -gross, purchase.chargeId]
     );
     return r.rows[0].res;
   } catch (e) {
-    throw classify(e, "chargeback", { userId, chargeId });
+    throw classify(e, "chargeback", { userId, chargeId: purchase.chargeId });
   }
 }
 

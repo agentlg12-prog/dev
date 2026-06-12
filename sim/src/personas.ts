@@ -91,7 +91,7 @@ export interface Agent {
   premiumSubId: string | null;
   premiumActive: boolean;
   keysBoughtTotal: number;
-  lastPurchase: { chargeId: string; pack: string } | null;
+  lastPurchase: { chargeId: string; paymentIntentId: string; pack: string } | null;
   joinedDay: number;
 }
 

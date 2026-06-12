@@ -188,7 +188,7 @@ export class Engine {
     const res = await this.track(() => A.purchasePack(this.db, agent.userId, agent.persona.preferredPack, this.cfg.pricing));
     if (res) {
       agent.keysBoughtTotal += this.cfg.pricing.packs[agent.persona.preferredPack].keys;
-      agent.lastPurchase = { chargeId: res.chargeId, pack: agent.persona.preferredPack };
+      agent.lastPurchase = { chargeId: res.chargeId, paymentIntentId: res.paymentIntentId, pack: agent.persona.preferredPack };
     }
   }
 
@@ -241,11 +241,11 @@ export class Engine {
     this.state.openClaims = still;
   }
 
-  // chargebacks on recent purchases (production path; currently broken → finding)
+  // chargebacks on recent purchases (production path, BUG-33 fixed: now revokes)
   private async processChargebacks(): Promise<void> {
     for (const agent of this.state.agents) {
       if (agent.lastPurchase && chance(this.rng, this.cfg.chargebackProb)) {
-        await this.track(() => A.chargeback(this.db, agent.userId, agent.lastPurchase!.chargeId, this.cfg.pricing, agent.lastPurchase!.pack));
+        await this.track(() => A.chargeback(this.db, agent.userId, agent.lastPurchase!, this.cfg.pricing, agent.lastPurchase!.pack));
         agent.lastPurchase = null;
       }
     }

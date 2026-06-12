@@ -39,7 +39,7 @@ console.log("claim OK:", claim1.slice(0, 8));
 // replay the same Stripe event → must NOT credit twice (service path: webhook)
 await actAsService(db);
 const replay = await db.query<{ credited: boolean }>(
-  "SELECT public.credit_keys_for_stripe_event($1, $2, 5, $3) AS credited", [p.eventId, bruno.userId, p.chargeId]
+  "SELECT public.credit_keys_for_stripe_event($1, $2, 5, NULL, $3) AS credited", [p.eventId, bruno.userId, p.paymentIntentId]
 );
 console.log("stripe replay credited:", replay.rows[0].credited, "(must be false)");
 
@@ -84,13 +84,16 @@ console.log("claim2 after 72h:", c2.rows[0].s, "/", c2.rows[0].r, "| item2:", i2
 await A.republishItem(db, alice.userId, item2);
 console.log("republish OK");
 
-// chargeback probe on bruno's purchase (repo schema says this must explode)
-try {
-  const res = await A.chargeback(db, bruno.userId, p.chargeId, pricing, "token_5");
-  console.log("chargeback result:", JSON.stringify(res));
-} catch (e) {
-  console.log("chargeback ERROR (expected per repo schema):", (e as A.ActionError).code.slice(0, 120));
-}
+// chargeback probe on bruno's purchase (BUG-33 fixed: revocation must now fire
+// via the webhook glue — payment_intent match — and clamp the balance to 0).
+const balBefore = await db.query<{ b: number }>("SELECT balance AS b FROM user_tokens WHERE user_id = $1", [bruno.userId]);
+const cbRes = (await A.chargeback(db, bruno.userId, p, pricing, "token_5", "dispute")) as { revoked: number };
+const balAfter = await db.query<{ b: number }>("SELECT balance AS b FROM user_tokens WHERE user_id = $1", [bruno.userId]);
+console.log("chargeback result:", JSON.stringify(cbRes), "| balance", balBefore.rows[0].b, "→", balAfter.rows[0].b);
+console.log("  revoked > 0:", cbRes.revoked > 0, "(BUG-33: must be true) | balance clamped to 0:", balAfter.rows[0].b === 0);
+// a 2nd event for the same payment_intent (dispute.closed) must be idempotent: revoke nothing
+const cbAgain = (await A.chargeback(db, bruno.userId, p, pricing, "token_5", "dispute")) as { revoked: number };
+console.log("  second dispute idempotent:", cbAgain.revoked === 0, "(must be true)");
 
 // leaderboard sanity
 await actAsService(db);

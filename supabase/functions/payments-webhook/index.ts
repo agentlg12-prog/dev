@@ -66,12 +66,20 @@ async function handleCheckoutCompleted(eventId: string, session: any) {
 
   // Idempotent credit: dedups by Stripe event id and credits in one transaction.
   // Throws on DB error → outer handler returns non-2xx → Stripe retries safely.
-  const chargeId = session.payment_intent?.charges?.data?.[0]?.id;
+  //
+  // In checkout.session.completed the webhook body is parsed raw (no `expand`),
+  // so session.payment_intent is a string id (pi_…), not an expanded object —
+  // capture it as the stable key the refund/chargeback path matches on (BUG-33).
+  const paymentIntentId =
+    typeof session.payment_intent === "string"
+      ? session.payment_intent
+      : session.payment_intent?.id ?? null;
   const { data: credited, error: rpcError } = await supabase.rpc("credit_keys_for_stripe_event", {
     p_event_id: eventId,
     p_user_id: userId,
     p_amount: keyAmount,
-    p_charge_id: chargeId || null,
+    p_charge_id: null,
+    p_payment_intent: paymentIntentId,
   });
   if (rpcError) {
     throw new Error(`Failed to credit keys for event ${eventId}: ${rpcError.message}`);
@@ -143,17 +151,28 @@ async function handleSubscriptionDeleted(subscription: any, env: StripeEnv) {
   if (error) throw new Error(`Subscription delete failed for ${subscription.id}: ${error.message}`);
 }
 
-async function handleChargeback(eventId: string, eventType: string, charge: any) {
-  console.log("Chargeback/refund event:", eventType, "for charge:", charge.id);
+async function handleChargeback(eventId: string, eventType: string, obj: any) {
+  // obj is a Charge (charge.refunded) or a Dispute (charge.dispute.*). Match on
+  // payment_intent (pi_…), which both expose and which we stored at credit time —
+  // obj.id differs by type (ch_… vs dp_…) and would never match (BUG-33).
+  const paymentIntentId =
+    typeof obj.payment_intent === "string"
+      ? obj.payment_intent
+      : obj.payment_intent?.id ?? null;
+  console.log("Chargeback/refund event:", eventType, "payment_intent:", paymentIntentId);
 
-  const chargeId = charge.id;
+  if (!paymentIntentId) {
+    console.error(`No payment_intent on ${eventType} event ${eventId}; cannot revoke keys`);
+    return;
+  }
+
   const { data: result, error: rpcError } = await supabase.rpc("revoke_keys_for_charge_event", {
-    p_charge_id: chargeId,
+    p_payment_intent: paymentIntentId,
     p_stripe_event_id: eventId,
   });
 
   if (rpcError) {
-    throw new Error(`Failed to revoke keys for charge ${chargeId}: ${rpcError.message}`);
+    throw new Error(`Failed to revoke keys for payment_intent ${paymentIntentId}: ${rpcError.message}`);
   }
   console.log("Chargeback handled:", result);
 }
