@@ -88,9 +88,9 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 ## 7. Sicurezza — irrobustimenti (bassi/rimandati)
 
 - [x] ✅ 🟡 **Rate limiting** (2026-06-12) — tabella `rate_limits` + RPC `check_rate_limit()` + pg_cron daily purge. Edge functions aggiornate (moderate-item: 10/min, geocode-search: 30/min, get-stripe-price: 20/min). Migration deployata; **edge functions deployate in produzione il 2026-06-09**.
-- [ ] 🟡 **Appeal spam** — l'INSERT su `moderation_appeals` non verifica che la decisione appartenga a chi fa ricorso → spam di appelli. Aggiungere il controllo di ownership.
-- [ ] 🟡 **Storage `item-images`** — l'upload non è ristretto alla cartella dell'utente (solo abuso di storage, basso). Valutare policy folder-scoped come per `avatars`.
-- [ ] 🟡 **send-push** — invia il `link` passato nella richiesta invece del `notif.link` verificato (resta comunque solo path interni).
+- [x] ✅ 🟡 **Appeal spam** (2026-06-12) — la INSERT policy `Users create own appeals` ora oltre a `auth.uid() = user_id` verifica che la decisione referenziata appartenga all'appellante (`EXISTS` su `moderation_decisions`/`message_moderation_decisions` per `decision_kind`). Migration `20260613140000_security_hardening_appeals_storage.sql`. ⚠️ Deploy manuale: `npx supabase db push`.
+- [x] ✅ 🟡 **Storage `item-images`** (2026-06-12) — la INSERT policy di upload ora è **folder-scoped** (`(auth.uid())::text = (storage.foldername(name))[1]`), come UPDATE/SELECT. Il client carica già su `${user.id}/...` → non-breaking. Stessa migration `20260613140000`.
+- [x] ✅ 🟡 **send-push** (2026-06-12) — `send-push-notification` ora usa `notif.link` **verificato dal DB** (non più il `link` arbitrario della richiesta), mantenendo il guard "solo path interni". ⚠️ Deploy manuale: `npx supabase functions deploy send-push-notification`.
 
 ---
 

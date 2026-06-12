@@ -56,16 +56,12 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { user_id, content, link, type, notification_id } = await req.json();
+    const { user_id, content, type, notification_id } = await req.json();
     if (!user_id || !content || !notification_id) {
       return new Response(JSON.stringify({ error: "missing fields" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-
-    // Validate link is an internal app path only (no external phishing redirects).
-    const safeLink =
-      typeof link === "string" && link.startsWith("/") && !link.startsWith("//") ? link : "";
 
     const saRaw = Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON");
     if (!saRaw) {
@@ -96,6 +92,13 @@ Deno.serve(async (req) => {
         status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    // Use the DB-verified link (not the caller-supplied one), and still require
+    // an internal app path only (no external phishing redirects).
+    const safeLink =
+      typeof notif.link === "string" && notif.link.startsWith("/") && !notif.link.startsWith("//")
+        ? notif.link
+        : "";
 
     const { data: tokens, error } = await supabase
       .from("device_tokens")
