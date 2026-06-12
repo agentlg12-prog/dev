@@ -24,15 +24,15 @@ App **live e funzionante** su https://rekey.city, dietro **beta gate** (password
 
 ## In corso / prossimi (dettaglio in TODO)
 - 🔴 **Stripe LIVE** — oggi è in test mode; servono chiavi/prezzi/webhook live (TODO §2).
-- 🟠 **Push notifications** — codice pronto, manca solo il progetto Firebase.
+- 🟠 **Push notifications Android** — ✅ FCM configurato (progetto `re-key-a9b42`, `google-services.json` committato, secret `FIREBASE_SERVICE_ACCOUNT_JSON` impostato, function live). Resta solo il test su device reale (dietro firma di release). **iOS** ancora bloccato da Apple Developer (APNs).
 - 🟡 **Reminder pre-rinnovo Premium** — ora sbloccato (Resend key attiva), da implementare (TODO §12 P1-16).
 - 🟡 **Dati legali** — compilare i placeholder `[DA COMPLETARE]` (ragione sociale, indirizzo, email privacy) in Terms/Checkout/Privacy prima del go-live.
 
 ## Blocker noti (dipendenze esterne)
 | Serve… | …per sbloccare |
 |---|---|
-| Progetto Firebase (2 credenziali) | push notifications su device reali |
-| Apple Developer (99 $/anno) | login Apple, build iOS firmata, deep-link nativi |
+| ~~Progetto Firebase (2 credenziali)~~ ✅ fatto (`re-key-a9b42`, 2026-06-12) | ~~push Android~~ → ora serve solo la firma di release per il test su device |
+| Apple Developer (99 $/anno) | login Apple, build iOS firmata, deep-link nativi, **push iOS (APNs)** |
 | Stripe LIVE (keys + prezzi + webhook) | incassi reali |
 
 ## Storia recente

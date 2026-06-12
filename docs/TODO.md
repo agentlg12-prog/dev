@@ -34,21 +34,19 @@ Legenda priorità: 🔴 alta · 🟠 media · 🟡 bassa · 🔒 = bloccato da a
 
 > Architettura attuale: `capacitor.config.ts` usa `server.url = https://rekey.city` → l'app nativa è un **wrapper che carica il sito live**. Da valutare per il rischio rifiuto App Store (Apple 4.2 "minimum functionality").
 
-- [ ] 🟠 🔒 **Push notifications — attivare Firebase (Android) + APNs (iOS)** (BUG-23) — oggi **non funzionano su device reali**. **Tutto il codice è già pronto**, manca solo creare il progetto Firebase e fornire 2 credenziali.
+- [x] ✅ 🟠 **Push notifications Android — FCM configurato end-to-end** (BUG-23, **fatto 2026-06-12**) — progetto Firebase **`re-key-a9b42`** creato; entrambe le credenziali in posto. **Resta solo il test su device reale** (🔒 dietro la firma di release, §3) e **iOS** (🔒💸 sotto).
 
-  **✅ Già fatto (lato progetto, 2026-06-05):** package allineato a `app.re_key.exchange` (Android+iOS), permesso `POST_NOTIFICATIONS`, plugin `@capacitor/push-notifications`, hook `usePushNotifications`, RPC `register_device_token` (BUG-24), funzione `send-push-notification` (FCM HTTP v1), trigger DB `notifica→push`, `build.gradle` applica il plugin Google se trova `google-services.json` (file **non** gitignorato → la CI lo usa in automatico).
+  **✅ Già fatto (lato progetto, 2026-06-05):** package allineato a `app.re_key.exchange` (Android+iOS), permesso `POST_NOTIFICATIONS`, plugin `@capacitor/push-notifications`, hook `usePushNotifications`, RPC `register_device_token` (BUG-24), funzione `send-push-notification` (FCM HTTP v1, deployata in prod), trigger DB `notifica→push`, `build.gradle` applica il plugin Google se trova `google-services.json` (file **non** gitignorato → la CI lo usa in automatico).
 
-  **👉 Da fare nella console Firebase (FCM = gratis):**
-  1. **console.firebase.google.com** → Aggiungi progetto (es. "RE-KEY", Analytics opzionale).
-  2. Aggiungi app → **Android** → **Nome pacchetto = `app.re_key.exchange`** (esatto) → SHA-1 si può saltare → **scarica `google-services.json`**.
-  3. Metti `google-services.json` in `android/app/` (o passalo a Claude per committarlo). *(Non è segreto: finisce nell'APK.)* → la CI rebuilda l'APK con push attive.
-  4. ⚙️ Impostazioni progetto → **Account di servizio** → **Genera nuova chiave privata** → JSON. ⚠️ **Segreto (chiave privata): NON committare.** Impostalo come secret Supabase:
-     ```
-     npx supabase secrets set FIREBASE_SERVICE_ACCOUNT_JSON="$(cat percorso/serviceAccountKey.json)"
-     ```
-  5. Avvisa Claude: committa `google-services.json` + (ri)deploia `send-push-notification` → push end-to-end su Android.
+  **✅ Fatto (2026-06-12):**
+  1. Progetto Firebase **`re-key-a9b42`** creato (FCM gratis).
+  2. App Android registrata con package `app.re_key.exchange` → `google-services.json` **committato** in `android/app/` (commit `ca9a6a2`, pushato su `main` → APK ribuildato col plugin Google attivo).
+  3. Service account → chiave privata generata → impostata come secret Supabase **`FIREBASE_SERVICE_ACCOUNT_JSON`** (`project_id: re-key-a9b42`, verificato che combaci col `google-services.json`).
+  4. `send-push-notification` già live in prod (i secret sono iniettati a runtime → nessun redeploy necessario). Catena server-side completa: `register_device_token` → notifica DB → trigger → FCM.
 
-  **iOS (dopo, 🔒💸 richiede Apple Developer):** in Firebase → Cloud Messaging carica una **APNs auth key** (creata su Apple Developer), abilita la Push capability in Xcode + entitlement `aps-environment`. Lo stesso `send-push-notification` invia anche a iOS (instrada via FCM).
+  **👉 Resta da fare:** installare l'APK ribuildato su un device Android reale e verificare la ricezione (il test pieno è 🔒 dietro la **firma di release**, §3).
+
+- [ ] 🟠 🔒💸 **Push notifications iOS — APNs** (BUG-23, parte iOS) — richiede **Apple Developer**: in Firebase → Cloud Messaging carica una **APNs auth key** (creata su Apple Developer), abilita la Push capability in Xcode + entitlement `aps-environment`. Lo stesso `send-push-notification` instrada anche iOS via FCM → nessun codice in più, solo le credenziali.
 - [x] ✅ 🟠 **Deep-link return per login nativo** (BUG-14, codice 2026-06-11) — **risolto via custom URL scheme** `app.re_key.exchange://auth-callback` (scelto al posto di Universal/App Links perché *non* richiede Apple Developer né keystore firmato — gli stessi item ancora bloccati). Fatto:
   - `src/lib/nativeAuth.ts`: listener `App.addListener('appUrlOpen', …)` che completa la sessione — gestisce sia il flusso **implicit** (`#access_token`/`refresh_token` → `setSession`, lo stesso che l'app usa sul web) sia **PKCE** (`?code` → `exchangeCodeForSession`); chiude l'in-app Browser; inizializzato in `main.tsx`.
   - `Login.tsx`: su native il magic-link usa il deep link come `emailRedirectTo`, e Google OAuth parte nel **browser di sistema** (`@capacitor/browser`, `skipBrowserRedirect`) — Google blocca l'OAuth nelle WebView.
